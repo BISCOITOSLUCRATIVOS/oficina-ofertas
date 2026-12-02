@@ -1,0 +1,2885 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Método Reset da Abundância — Versão Mobile</title>
+<style>@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,600&family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&display=swap');
+:root {
+  --roxo-profundo:#241044;
+  --roxo-ametista:#55217D;
+  --roxo-secundario:#75469A;
+  --dourado:#D4A64A;
+  --dourado-claro:#E8CC83;
+  --creme:#F8F1E9;
+  --marfim:#FFFDF9;
+  --rosa-suave:#F1DFE8;
+  --texto:#302637;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { scroll-behavior: smooth; }
+body {
+  margin:0; padding:0;
+  font-family:"Montserrat", -apple-system, "Segoe UI", sans-serif;
+  background: var(--marfim);
+  color: var(--texto);
+  font-size: 17px;
+  line-height: 1.62;
+  -webkit-font-smoothing: antialiased;
+}
+h1,h2,h3,.font-display { font-family:"Playfair Display", Georgia, serif; font-weight:700; margin:0; }
+.font-italic { font-family:"Playfair Display", Georgia, serif; font-style:italic; font-weight:500; }
+
+a { color: inherit; }
+.wrap { max-width: 620px; margin: 0 auto; padding: 0 18px 60px 18px; }
+
+/* ---------- Top bar ---------- */
+.topbar {
+  position: sticky; top:0; z-index:50;
+  background: rgba(36,16,68,.97);
+  color: var(--marfim);
+  backdrop-filter: blur(6px);
+  padding: 10px 16px;
+  display:flex; align-items:center; justify-content:space-between;
+  box-shadow: 0 2px 10px rgba(0,0,0,.15);
+}
+.topbar .tb-title { font-family:"Playfair Display",serif; font-weight:700; font-size:15px; letter-spacing:.3px; }
+.topbar .tb-menu-btn { background:none; border:1px solid var(--dourado-claro); color:var(--dourado-claro); font-size:12px; letter-spacing:1px; text-transform:uppercase; padding:6px 12px; border-radius:20px; }
+
+.daynav {
+  position: sticky; top:42px; z-index:49;
+  display:flex; overflow-x:auto; gap:8px;
+  background: var(--roxo-profundo);
+  padding: 8px 12px; -webkit-overflow-scrolling: touch;
+  scrollbar-width:none;
+}
+.daynav::-webkit-scrollbar { display:none; }
+.daynav a {
+  flex: 0 0 auto; text-decoration:none;
+  font-size:12.5px; letter-spacing:.3px; color: var(--rosa-suave);
+  background: rgba(255,255,255,.07); border:1px solid rgba(232,204,131,.35);
+  padding:6px 12px; border-radius:16px; white-space:nowrap;
+}
+.daynav a.active { background: var(--dourado); color: var(--roxo-profundo); font-weight:600; border-color:var(--dourado); }
+
+/* ---------- Hero / cover ---------- */
+.hero {
+  background: radial-gradient(ellipse at 30% 0%, var(--roxo-ametista) 0%, var(--roxo-profundo) 70%);
+  color: var(--marfim);
+  text-align:center;
+  padding: 56px 24px 46px 24px;
+  margin: 0 0 8px 0;
+}
+.hero .eyebrow { letter-spacing:3px; font-size:11px; color: var(--dourado-claro); text-transform:uppercase; margin-bottom:14px; }
+.hero h1 { font-size: 34px; line-height:1.15; margin-bottom:10px; }
+.hero h1 .accent { color: var(--dourado-claro); display:block; font-size: 0.98em; }
+.hero .sub { font-family:"Playfair Display",serif; font-weight:600; letter-spacing:1px; font-size:15px; color: var(--dourado-claro); margin:18px 0 4px 0; }
+.hero .destaque { font-size:12.5px; letter-spacing:.5px; color: var(--rosa-suave); }
+.hero .orn { margin: 20px 0; opacity:.95; }
+.hero .orn svg { width:52px; height:52px; }
+
+/* ---------- Generic section ---------- */
+.section { padding: 34px 0; border-bottom: 1px solid #EFE4D4; }
+.section:last-child { border-bottom:none; }
+.kicker { text-align:center; font-size:11.5px; letter-spacing:2px; text-transform:uppercase; color: var(--dourado); margin-bottom:6px; }
+.sec-title { text-align:center; font-size:24px; color: var(--roxo-profundo); margin-bottom:14px; }
+.sec-body p { margin:0 0 13px 0; font-size:16px; }
+.sec-body { text-align:left; }
+
+.gold-list, .numbered-list { list-style:none; margin:0; padding:0; }
+.gold-list li { position:relative; padding-left:22px; margin-bottom:10px; }
+.gold-list li::before { content:"\25C6"; color:var(--dourado); font-size:10px; position:absolute; left:0; top:5px; }
+.numbered-list { counter-reset: ni; }
+.numbered-list li { counter-increment: ni; position:relative; padding-left:34px; margin-bottom:14px; }
+.numbered-list li::before { content: counter(ni); position:absolute; left:0; top:-2px; width:24px; height:24px; border:1.5px solid var(--dourado); border-radius:50%; color:var(--roxo-ametista); font-family:"Playfair Display",serif; font-weight:700; font-size:13px; display:flex; align-items:center; justify-content:center; }
+
+.callout { background: var(--rosa-suave); border-left:3px solid var(--dourado); padding:14px 16px; border-radius:0 8px 8px 0; margin-top:16px; font-size:15px; }
+.callout .label { display:block; font-weight:700; color:var(--roxo-ametista); text-transform:uppercase; font-size:11px; letter-spacing:1px; margin-bottom:4px; }
+
+/* ---------- Journey header ---------- */
+.journey-hero {
+  border-radius: 16px;
+  padding: 30px 20px;
+  text-align:center;
+  color: var(--marfim);
+  margin: 26px 0 18px 0;
+  position:relative;
+  overflow:hidden;
+}
+.journey-hero .day-eyebrow { letter-spacing:2.5px; font-size:11.5px; text-transform:uppercase; color: var(--dourado-claro); margin-bottom:10px; }
+.journey-hero .icon-big svg { width:46px; height:46px; margin-bottom:10px; }
+.journey-hero h2 { font-size:23px; line-height:1.2; margin-bottom:10px; }
+.journey-hero .tema { font-family:"Playfair Display",serif; font-style:italic; font-size:14px; color: var(--rosa-suave); margin-bottom:12px; }
+.journey-hero .intro { font-size:14.5px; line-height:1.65; color: var(--creme); margin-bottom:14px; }
+.journey-hero .range-badge { display:inline-block; border:1px solid var(--dourado); border-radius:20px; padding:5px 16px; font-size:12px; letter-spacing:1px; color:var(--dourado-claro); text-transform:uppercase; }
+
+/* ---------- Ritual card (accordion) ---------- */
+.ritual-card {
+  background: var(--marfim);
+  border: 1px solid #EEE1CB;
+  border-radius: 14px;
+  margin-bottom: 14px;
+  overflow:hidden;
+  box-shadow: 0 2px 10px rgba(85,33,125,.06);
+}
+.ritual-summary {
+  display:flex; align-items:center; gap:12px; padding:14px 16px; cursor:pointer;
+  list-style:none;
+}
+.ritual-summary::-webkit-details-marker { display:none; }
+.ritual-summary .num {
+  flex:0 0 auto; width:34px; height:34px; border-radius:50%;
+  border: 1.5px solid var(--dourado); color: var(--roxo-ametista);
+  font-family:"Playfair Display",serif; font-weight:700; font-size:14px;
+  display:flex; align-items:center; justify-content:center;
+}
+.ritual-summary .htxt { flex:1; min-width:0; }
+.ritual-summary .cat { font-size:10.5px; letter-spacing:1px; text-transform:uppercase; color:var(--dourado); }
+.ritual-summary .ttl { font-family:"Playfair Display",serif; font-weight:700; font-size:17px; color:var(--roxo-profundo); line-height:1.25; }
+.ritual-summary .chev { flex:0 0 auto; color: var(--roxo-secundario); transition: transform .2s; font-size:14px; }
+details[open] .chev { transform: rotate(90deg); }
+
+.ritual-body { padding: 0 16px 18px 16px; }
+.meta-chips { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:12px; }
+.meta-chip { flex:1 1 0; background: var(--creme); border:1px solid #EEE1CB; border-radius:8px; padding:8px 10px; min-width:120px; }
+.meta-chip .k { display:block; font-size:10px; text-transform:uppercase; letter-spacing:.8px; color:var(--roxo-secundario); margin-bottom:2px; }
+.meta-chip .v { font-size:14px; }
+.sec-lbl { font-size:11px; letter-spacing:1.3px; text-transform:uppercase; color:var(--roxo-ametista); font-weight:700; margin:14px 0 6px 0; }
+.prep { font-family:"Playfair Display",serif; font-style:italic; color:var(--roxo-secundario); font-size:14.5px; line-height:1.5; margin:0 0 4px 0; }
+.steps { list-style:none; counter-reset: st; margin:0; padding:0; }
+.steps li { counter-increment: st; position:relative; padding-left:28px; margin-bottom:9px; font-size:15px; line-height:1.45; }
+.steps li::before { content: counter(st); position:absolute; left:0; top:-1px; width:20px; height:20px; background: var(--roxo-ametista); color:var(--marfim); border-radius:50%; font-size:11px; font-family:"Playfair Display",serif; font-weight:700; display:flex; align-items:center; justify-content:center; }
+.rb-grid { display:flex; flex-direction:column; gap:10px; margin-top:12px; }
+.reflection-box { background: var(--creme); border-radius:8px; padding:10px 12px; font-size:14.5px; }
+.action-box { background: var(--rosa-suave); border-radius:8px; padding:10px 12px; font-size:14.5px; }
+.affirmation { text-align:center; padding:14px 6px 4px 6px; font-family:"Playfair Display",serif; font-style:italic; color:var(--roxo-ametista); font-size:16.5px; line-height:1.4; }
+.notes-area { margin-top:14px; }
+.notes-area .ln { border-bottom:1px solid #E7D9BC; height:26px; }
+
+/* ---------- Tracker / closing ---------- */
+.tracker { width:100%; border-collapse:collapse; font-size:14px; margin-top:10px; }
+.tracker th,.tracker td { border:1px solid #EEE1CB; padding:9px 8px; text-align:left; }
+.tracker th { background:var(--creme); color:var(--roxo-ametista); font-size:11px; text-transform:uppercase; }
+.tracker td.chk { text-align:center; width:60px; }
+.checkbox { display:inline-block; width:16px; height:16px; border:1.5px solid var(--roxo-ametista); border-radius:3px; }
+
+.writing .ln { border-bottom:1px solid #E7D9BC; height:30px; margin-bottom:10px; }
+.sig-row { display:flex; justify-content:space-between; gap:20px; margin-top:34px; }
+.sig-row .sig { flex:1; border-top:1px solid var(--texto); padding-top:6px; font-size:12px; text-align:center; color:var(--roxo-secundario); }
+
+.back-top {
+  position: fixed; right:16px; bottom:16px; z-index:60;
+  width:44px; height:44px; border-radius:50%;
+  background: var(--roxo-ametista); color: var(--marfim);
+  display:flex; align-items:center; justify-content:center;
+  box-shadow: 0 3px 12px rgba(0,0,0,.25);
+  text-decoration:none; font-size:18px; opacity:.9;
+}
+.footer-note { text-align:center; font-size:12px; color: var(--roxo-secundario); padding: 26px 0 8px 0; }
+
+/* ---------- Save-as-PDF button ---------- */
+.pdf-btn {
+  position: fixed; right:16px; bottom:70px; z-index:60;
+  display:flex; align-items:center; gap:8px;
+  background: var(--dourado); color: var(--roxo-profundo);
+  border:none; border-radius:24px; padding:11px 18px;
+  font-family:"Montserrat",sans-serif; font-weight:600; font-size:13px;
+  box-shadow: 0 4px 14px rgba(0,0,0,.28);
+  cursor:pointer;
+}
+.pdf-btn svg { width:16px; height:16px; flex:0 0 auto; }
+
+/* ---------- Print / Save as PDF ---------- */
+@media print {
+  @page { size: A4; margin: 14mm; }
+  html, body { background: var(--marfim) !important; font-size: 11.5pt; line-height:1.5; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .topbar, .daynav, .back-top, .pdf-btn { display:none !important; }
+  .wrap { max-width:none !important; padding:0 !important; }
+  .hero { padding:30px 18px; }
+  details.ritual-card { break-inside: avoid; page-break-inside: avoid; border:1px solid #EEE1CB; box-shadow:none; margin-bottom:10mm; }
+  details.ritual-card > summary.ritual-summary::-webkit-details-marker,
+  details.ritual-card > summary.ritual-summary { list-style:none; }
+  details.ritual-card:not([open]) { display: block !important; }
+  details.ritual-card > *:not(summary) { display:block !important; }
+  details.ritual-card::details-content {
+    content-visibility: visible !important;
+    block-size: auto !important;
+    overflow: visible !important;
+  }
+  .chev { display:none !important; }
+  .journey-hero { break-before: page; page-break-before: page; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .journey-hero:first-of-type { break-before: auto; page-break-before: auto; }
+  .section { break-inside: avoid-page; }
+  a.back-top { display:none !important; }
+}
+</style>
+</head>
+<body>
+<div class="wrap" style="max-width:none;padding:0;">
+
+<div class="topbar">
+  <span class="tb-title">Método Reset da Abundância</span>
+</div>
+<nav class="daynav">
+  <a href="#topo">Início</a>
+  <a href="#jornada1">Dia 1</a><a href="#jornada2">Dia 2</a><a href="#jornada3">Dia 3</a><a href="#jornada4">Dia 4</a><a href="#jornada5">Dia 5</a><a href="#jornada6">Dia 6</a><a href="#jornada7">Dia 7</a>
+  <a href="#encerramento">Fechamento</a>
+</nav>
+<section class="hero" id="topo">
+  <div class="eyebrow">Projeto Editorial Premium</div>
+  <h1>MÉTODO<span class="accent">Reset da Abundância</span></h1>
+  <div class="orn"><svg class="orn-icon" width="52" height="52" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M32 54C32 54 14 46 14 30C14 22 20 16 24 16C28 16 32 22 32 30C32 22 36 16 40 16C44 16 50 22 50 30C50 46 32 54 32 54Z" stroke="#E8CC83" stroke-width="1.3"/>
+<path d="M32 54C32 54 20 44 24 32C26.5 24.5 32 22 32 22C32 22 37.5 24.5 40 32C44 44 32 54 32 54Z" stroke="#E8CC83" stroke-width="1.3"/>
+<path d="M32 54V24" stroke="#E8CC83" stroke-width="1.1"/>
+<path d="M10 40C10 40 16 44 22 42" stroke="#E8CC83" stroke-width="1" stroke-linecap="round"/>
+<path d="M54 40C54 40 48 44 42 42" stroke="#E8CC83" stroke-width="1" stroke-linecap="round"/>
+</svg></div>
+  <div class="sub">PROTOCOLO DE 7 DIAS</div>
+  <div class="destaque">77 RITUAIS DE ATIVAÇÃO DA PROSPERIDADE</div>
+</section><section class="section">
+  <div class="kicker">Para Começar</div>
+  <h2 class="sec-title">Boas-vindas</h2>
+  <div class="sec-body"><p>Seja bem-vindo(a) a esta jornada de sete dias.</p><p>Você está prestes a iniciar um processo de autoconhecimento e desenvolvimento pessoal, construído para ajudá-lo(a) a observar, com mais clareza, a sua relação com o dinheiro, o merecimento, as emoções, as oportunidades e a realização pessoal.</p><p>Este não é um caminho de promessas rápidas ou fórmulas mágicas. É um convite à reflexão honesta, à prática consistente e ao cuidado com os pequenos passos que, somados, constroem mudanças reais.</p><p>Reserve um tempo só para si. Tenha por perto um caderno, uma caneta, e a disposição de olhar para dentro com curiosidade e gentileza.</p><p>Que estes sete dias sejam o início de uma nova forma de se relacionar com a sua própria prosperidade.</p></div>
+</section><section class="section">
+  <div class="kicker">Sobre o Método</div>
+  <h2 class="sec-title">O que é o Método</h2>
+  <div class="sec-body"><p>O Método Reset da Abundância é um protocolo estruturado de sete dias, composto por 77 rituais de autoconhecimento e reflexão, organizados em sete jornadas temáticas.</p><p>Cada jornada aborda uma camada diferente da relação com a prosperidade: crenças, autoestima, experiências passadas, medo de receber, relações, energia vital e identidade.</p><p>Os rituais combinam escrita reflexiva, exercícios de observação, visualizações guiadas, respiração consciente, planejamento e pequenas ações práticas — sempre com linguagem acessível e propósito claro.</p><p>Este método não promete enriquecimento, cura emocional ou resultados financeiros garantidos. Ele oferece um espaço estruturado para autoconhecimento, reflexão e mudança gradual de hábitos e percepções.</p></div>
+</section><section class="section">
+  <div class="kicker">Orientações Gerais</div>
+  <h2 class="sec-title">Como Utilizar o Protocolo</h2>
+  <div class="sec-body"><ol class="numbered-list"><li>Separe de 15 a 20 minutos por dia, sempre que possível no mesmo horário.</li><li>Escolha o ritual do dia, seguindo a ordem sugerida ou personalizando conforme sua necessidade.</li><li>Realize a prática com presença e intenção, sem pressa para terminar.</li><li>Registre seus insights no seu Caderno de Ativação pessoal.</li><li>Repita por 7 dias, completando as 7 jornadas, uma de cada vez.</li></ol><div class="callout"><span class="label">Dica de Ouro</span>O poder deste protocolo está na constância e na atenção plena — não na perfeição.</div></div>
+</section><section class="section">
+  <div class="kicker">Estrutura dos Rituais</div>
+  <h2 class="sec-title">Como Realizar os Rituais</h2>
+  <div class="sec-body"><p>Cada um dos 77 rituais segue a mesma estrutura, para que você sempre saiba o que esperar:</p><p>Objetivo — o que aquele ritual pretende trabalhar. Tempo estimado — quanto tempo reservar. Materiais necessários — o que separar antes de começar. Preparação — como se posicionar antes da prática. Passo a passo — as instruções, em ordem. Pergunta de reflexão — um convite para olhar para dentro. Afirmação do dia — uma frase para repetir e absorver. Ação prática — um pequeno gesto para levar a reflexão ao cotidiano.</p><p>Use sempre o mesmo caderno. Ele se tornará, ao final dos sete dias, um registro valioso da sua própria jornada.</p></div>
+</section><section class="section">
+  <div class="kicker">Antes de Começar</div>
+  <h2 class="sec-title">Materiais Necessários</h2>
+  <div class="sec-body"><ul class="gold-list"><li>Um caderno dedicado — o seu Caderno de Ativação.</li><li>Uma caneta de sua preferência.</li><li>Um espaço tranquilo, ainda que simples.</li><li>Opcionais: uma vela, um cristal de ametista, flores ou algum elemento natural de que goste.</li></ul><div class="callout"><span class="label">Observação</span>Nenhum material é obrigatório. A prática funciona plenamente com o que você já tem em mãos.</div></div>
+</section><section class="section">
+  <div class="kicker">Para Aproveitar ao Máximo</div>
+  <h2 class="sec-title">Orientações para os 7 Dias</h2>
+  <div class="sec-body"><ul class="gold-list"><li>Escolha um horário do dia que possa manter com consistência.</li><li>Evite comparar o seu processo com o de outras pessoas.</li><li>Está tudo bem se alguns dias parecerem mais difíceis do que outros.</li><li>Volte a rituais anteriores sempre que sentir necessidade.</li><li>Seja paciente com o processo — mudanças reais acontecem aos poucos.</li></ul></div>
+</section>
+</div>
+<div class="wrap">
+
+<section class="journey-hero" id="jornada1" style="background:linear-gradient(160deg,#55217D 0%,#241044 75%);">
+  <div class="day-eyebrow">Jornada 1 de 7</div>
+  <div class="icon-big"><svg class="orn-icon" width="46" height="46" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+<ellipse cx="32" cy="28" rx="16" ry="20" stroke="#E8CC83" stroke-width="1.3"/>
+<line x1="32" y1="48" x2="32" y2="56" stroke="#E8CC83" stroke-width="1.3"/>
+<line x1="22" y1="56" x2="42" y2="56" stroke="#E8CC83" stroke-width="1.3"/>
+</svg></div>
+  <h2>Quebra da Crença de Escassez</h2>
+  <div class="tema">&ldquo;Reconhecendo padrões e construindo uma nova relação com a prosperidade.&rdquo;</div>
+  <p class="intro">Esta primeira jornada convida você a observar, com honestidade e gentileza, as crenças sobre dinheiro que carrega há anos — muitas vezes sem perceber. Ao longo destes 11 rituais, você vai reconhecer padrões antigos, questionar histórias herdadas e dar os primeiros passos em direção a uma nova relação com a prosperidade. Não é sobre eliminar crenças de uma vez, mas sobre começar a enxergá-las com mais clareza.</p>
+  <span class="range-badge">Rituais 01 a 11</span>
+</section>
+<details class="ritual-card" id="ritual1" open>
+  <summary class="ritual-summary">
+    <span class="num">1</span>
+    <span class="htxt">
+      <span class="cat">Escrita reflexiva</span><br>
+      <span class="ttl">O Espelho da Escassez</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Identificar pensamentos limitantes sobre dinheiro.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">15 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Caderno de ativação, Caneta, Um espaço tranquilo</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Sente-se em um lugar calmo, sem pressa, e reserve alguns instantes para observar sua respiração antes de começar.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Escreva no topo da página: “O que eu penso sobre dinheiro?”</li><li>Liste, sem filtrar, de 8 a 10 frases que vêm à mente quando pensa em dinheiro.</li><li>Releia a lista e marque as frases que parecem mais antigas ou automáticas.</li><li>Para cada frase marcada, escreva de onde ela pode ter vindo.</li><li>Observe se alguma dessas frases ainda faz sentido para você hoje.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> Quais dessas crenças eu realmente escolhi, e quais apenas herdei?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Durante o dia, perceba uma vez em que repetir mentalmente uma dessas frases antigas — e apenas anote, sem julgar.</div>
+    </div>
+    <div class="affirmation">&ldquo;Eu posso observar minhas crenças sem me confundir com elas.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual2" >
+  <summary class="ritual-summary">
+    <span class="num">2</span>
+    <span class="htxt">
+      <span class="cat">Reflexão sobre dinheiro e comportamento</span><br>
+      <span class="ttl">A Origem das Minhas Crenças</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Reconhecer crenças aprendidas ao longo da vida.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">15 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Caderno, Caneta</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Retome a lista de crenças do ritual anterior, ou pense em frases sobre dinheiro que ouviu com frequência quando criança.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Escolha três frases sobre dinheiro que você ouviu repetidamente na infância.</li><li>Para cada uma, escreva quem costumava dizer isso.</li><li>Descreva como essa pessoa parecia se sentir em relação a dinheiro.</li><li>Note se você reproduz atitudes parecidas hoje.</li><li>Escreva uma frase que represente o oposto equilibrado de cada crença.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> O que eu aprendi sobre dinheiro que eu gostaria de atualizar?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Converse, se possível, com alguém da família sobre como o dinheiro era tratado em casa — apenas para ouvir, sem debater.</div>
+    </div>
+    <div class="affirmation">&ldquo;Eu posso manter o que me serve e deixar ir o que não serve mais.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual3" >
+  <summary class="ritual-summary">
+    <span class="num">3</span>
+    <span class="htxt">
+      <span class="cat">Exercício de observação</span><br>
+      <span class="ttl">Libertação das Palavras Limitantes</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Identificar expressões negativas recorrentes.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">10 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Bloco de notas pequeno (papel ou celular)</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Ao longo deste dia, mantenha um bloco por perto para registrar frases sempre que perceber que as disse ou pensou.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Anote toda vez que pensar ou disser algo como “não tenho dinheiro para isso”.</li><li>No fim do dia, reúna todas as frases anotadas.</li><li>Escolha as três que mais se repetiram.</li><li>Reescreva cada uma em uma versão mais neutra e realista.</li><li>Leia as novas versões em voz alta.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> Como essas palavras moldam minhas decisões no dia a dia?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Substitua uma dessas frases pela versão reescrita na próxima vez que perceber o padrão se repetindo.</div>
+    </div>
+    <div class="affirmation">&ldquo;Escolho palavras que abrem caminhos em vez de fechá-los.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual4" >
+  <summary class="ritual-summary">
+    <span class="num">4</span>
+    <span class="htxt">
+      <span class="cat">Reconhecimento pessoal</span><br>
+      <span class="ttl">O Inventário da Abundância</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Reconhecer recursos e conquistas existentes.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">15 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Caderno, Caneta</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Respire fundo três vezes antes de começar, permitindo-se reconhecer o que já conquistou, por menor que pareça.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Liste 10 recursos que você já tem hoje (habilidades, relações, bens, oportunidades).</li><li>Para cada item, escreva uma palavra sobre como ele chegou até você.</li><li>Observe quantos desses recursos você costuma dar como certos.</li><li>Escolha três que raramente reconhece e escreva por que são valiosos.</li><li>Releia a lista inteira em voz alta.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> O que eu já tenho que, se eu reconhecesse mais, mudaria minha relação com a prosperidade?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Escolha um item da lista e agradeça por ele de forma específica, hoje.</div>
+    </div>
+    <div class="affirmation">&ldquo;Eu reconheço a abundância que já existe na minha vida.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual5" >
+  <summary class="ritual-summary">
+    <span class="num">5</span>
+    <span class="htxt">
+      <span class="cat">Escrita reflexiva</span><br>
+      <span class="ttl">A Carta para a Escassez</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Escrever sobre medos e preocupações financeiras.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">20 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Papel avulso, Caneta, Vela (opcional)</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Acenda uma vela, se tiver, e reserve um tempo em que não será interrompido(a).</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Escreva uma carta endereçada à “Escassez”, como se fosse uma figura com quem você conviveu.</li><li>Conte há quanto tempo ela está presente em sua vida.</li><li>Descreva o que ela trouxe de proteção, mesmo que de forma limitante.</li><li>Escreva o que você gostaria de dizer a ela agora.</li><li>Termine a carta com uma frase de encerramento, escolhida por você.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> Que função essa escassez cumpriu até agora — e ela ainda é necessária?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Guarde esta carta em um lugar simbólico ou, se preferir, rasgue-a como gesto de encerramento.</div>
+    </div>
+    <div class="affirmation">&ldquo;Eu posso agradecer o que me protegeu e seguir em frente.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual6" >
+  <summary class="ritual-summary">
+    <span class="num">6</span>
+    <span class="htxt">
+      <span class="cat">Planejamento</span><br>
+      <span class="ttl">A Transformação das Crenças</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Construir pensamentos alternativos mais realistas.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">15 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Caderno, Caneta</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Reúna as crenças identificadas nos rituais 1 a 3 antes de começar.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Escolha as três crenças mais limitantes desta semana.</li><li>Para cada uma, escreva uma versão alternativa realista.</li><li>Avalie, de 0 a 10, o quanto acredita na nova versão hoje.</li><li>Escreva uma pequena evidência da sua vida que sustente a nova crença.</li><li>Escolha a crença que mais quer fortalecer nos próximos dias.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> O que mudaria em minhas decisões se eu acreditasse um pouco mais nessa nova versão?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Escreva a crença escolhida em um papel visível por alguns dias.</div>
+    </div>
+    <div class="affirmation">&ldquo;Minhas crenças podem evoluir conforme eu evoluo.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual7" >
+  <summary class="ritual-summary">
+    <span class="num">7</span>
+    <span class="htxt">
+      <span class="cat">Reconhecimento pessoal</span><br>
+      <span class="ttl">O Ritual da Gratidão Consciente</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Reconhecer aspectos positivos da própria vida.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">10 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Caderno, Caneta</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Sente-se confortavelmente e respire fundo antes de começar a escrever.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Liste cinco coisas pelas quais você é grato(a) hoje.</li><li>Para cada uma, escreva uma frase sobre por que ela importa.</li><li>Escolha a que mais te emociona e descreva com mais detalhes.</li><li>Observe as sensações no corpo enquanto escreve.</li><li>Feche os olhos por alguns instantes e permaneça com essa sensação.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> Como a gratidão muda minha percepção sobre o que eu tenho?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Agradeça em voz alta a uma pessoa específica ainda hoje.</div>
+    </div>
+    <div class="affirmation">&ldquo;Quanto mais presto atenção, mais encontro motivos para agradecer.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual8" >
+  <summary class="ritual-summary">
+    <span class="num">8</span>
+    <span class="htxt">
+      <span class="cat">Exercício de observação</span><br>
+      <span class="ttl">A Quebra do Ciclo da Comparação</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Reduzir comparações improdutivas.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">10 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Caderno, Caneta</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Pense em um momento recente em que se comparou a alguém, sem julgar essa lembrança.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Descreva brevemente a situação de comparação.</li><li>Escreva o que você sentiu naquele momento.</li><li>Identifique o que essa comparação revela sobre um desejo seu.</li><li>Reescreva o desejo de forma pessoal, sem se referir à outra pessoa.</li><li>Guarde essa nova frase como seu próprio objetivo.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> O que eu realmente quero, quando tiro a outra pessoa da equação?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Quando perceber uma comparação surgindo, repita mentalmente a frase reescrita.</div>
+    </div>
+    <div class="affirmation">&ldquo;Meu caminho tem meu próprio ritmo e meu próprio valor.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual9" >
+  <summary class="ritual-summary">
+    <span class="num">9</span>
+    <span class="htxt">
+      <span class="cat">Escrita reflexiva</span><br>
+      <span class="ttl">O Desapego das Velhas Narrativas</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Questionar histórias pessoais limitantes.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">15 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Caderno, Caneta</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Pense em uma frase que você costuma repetir sobre si mesmo(a), relacionada a dinheiro ou sucesso.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Escreva essa narrativa pessoal por completo, como uma pequena história.</li><li>Sublinhe as partes que são fatos e as que são interpretações.</li><li>Escreva uma pergunta que desafie essa narrativa.</li><li>Responda à pergunta com o que você observa na realidade, hoje.</li><li>Escreva uma versão revisada da história, mais curta e mais justa com você.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> Essa história ainda me representa, ou ela descreve quem eu já fui?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Compartilhe a nova versão da história, mesmo que apenas com você mesmo(a), em voz alta.</div>
+    </div>
+    <div class="affirmation">&ldquo;Eu posso reescrever a história que conto sobre mim.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual10" >
+  <summary class="ritual-summary">
+    <span class="num">10</span>
+    <span class="htxt">
+      <span class="cat">Planejamento</span><br>
+      <span class="ttl">A Declaração da Nova Prosperidade</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Definir uma visão pessoal de prosperidade.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">15 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Caderno, Caneta</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Pense em prosperidade além de dinheiro: tempo, saúde, relações, paz.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Escreva o que prosperidade significa para você, em suas próprias palavras.</li><li>Liste três áreas da vida onde deseja mais prosperidade.</li><li>Para cada área, escreva um exemplo concreto do que isso representaria no dia a dia.</li><li>Escreva uma declaração pessoal começando com “Prosperidade para mim é...”.</li><li>Releia a declaração em voz alta, devagar.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> Minha definição de prosperidade é realmente minha, ou de outra pessoa?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Escreva sua declaração em um lugar visível pelos próximos dias.</div>
+    </div>
+    <div class="affirmation">&ldquo;Eu defino o que prosperidade significa para mim.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual11" >
+  <summary class="ritual-summary">
+    <span class="num">11</span>
+    <span class="htxt">
+      <span class="cat">Pequena decisão</span><br>
+      <span class="ttl">O Primeiro Passo da Abundância</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Escolher uma ação concreta para iniciar a mudança.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">10 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Caderno, Caneta</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Revise rapidamente os rituais anteriores deste dia antes de decidir.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Escreva uma mudança pequena e concreta que deseja iniciar esta semana.</li><li>Descreva por que essa mudança importa para você agora.</li><li>Escreva o primeiro passo, bem pequeno, que pode dar ainda hoje.</li><li>Defina quando e como vai dar esse passo.</li><li>Escreva uma frase de compromisso com você mesmo(a).</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> O que me impede de dar esse primeiro passo agora — e isso é realmente um obstáculo?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Execute o primeiro passo definido antes do fim do dia.</div>
+    </div>
+    <div class="affirmation">&ldquo;Pequenos passos constroem mudanças reais.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<section class="journey-hero" id="jornada2" style="background:linear-gradient(160deg,#75469A 0%,#3A1A5C 75%);">
+  <div class="day-eyebrow">Jornada 2 de 7</div>
+  <div class="icon-big"><svg class="orn-icon" width="46" height="46" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M32 54C32 54 14 46 14 30C14 22 20 16 24 16C28 16 32 22 32 30C32 22 36 16 40 16C44 16 50 22 50 30C50 46 32 54 32 54Z" stroke="#E8CC83" stroke-width="1.3"/>
+<path d="M32 54C32 54 20 44 24 32C26.5 24.5 32 22 32 22C32 22 37.5 24.5 40 32C44 44 32 54 32 54Z" stroke="#E8CC83" stroke-width="1.3"/>
+<path d="M32 54V24" stroke="#E8CC83" stroke-width="1.1"/>
+<path d="M10 40C10 40 16 44 22 42" stroke="#E8CC83" stroke-width="1" stroke-linecap="round"/>
+<path d="M54 40C54 40 48 44 42 42" stroke="#E8CC83" stroke-width="1" stroke-linecap="round"/>
+</svg></div>
+  <h2>Reencontro com o Seu Valor</h2>
+  <div class="tema">&ldquo;Reconhecendo merecimento, autoestima e capacidade pessoal.&rdquo;</div>
+  <p class="intro">Nesta jornada, o olhar se volta para dentro: para o seu valor, seu merecimento e sua autoestima. Muitas vezes, a relação com o dinheiro é apenas um reflexo da relação que temos com nós mesmos. Os próximos 11 rituais convidam você a reconhecer suas qualidades, acolher sua autocrítica e fortalecer a confiança necessária para prosperar com mais leveza.</p>
+  <span class="range-badge">Rituais 12 a 22</span>
+</section>
+<details class="ritual-card" id="ritual12" open>
+  <summary class="ritual-summary">
+    <span class="num">12</span>
+    <span class="htxt">
+      <span class="cat">Exercício de observação</span><br>
+      <span class="ttl">O Espelho do Merecimento</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Reconhecer o próprio valor.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">10 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Um espelho, Caderno</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Fique diante de um espelho, em um momento tranquilo, sem pressa.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Olhe-se no espelho por um minuto, apenas respirando.</li><li>Diga em voz alta três qualidades que reconhece em si.</li><li>Observe as reações do corpo ao dizer cada uma.</li><li>Anote o que foi mais fácil e o que foi mais difícil de dizer.</li><li>Repita a qualidade mais difícil mais uma vez, olhando nos próprios olhos.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> Por que é mais fácil reconhecer certas qualidades do que outras?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Repita ao menos uma dessas qualidades em voz alta amanhã de manhã.</div>
+    </div>
+    <div class="affirmation">&ldquo;Eu posso reconhecer meu valor sem precisar provar nada.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual13" >
+  <summary class="ritual-summary">
+    <span class="num">13</span>
+    <span class="htxt">
+      <span class="cat">Escrita reflexiva</span><br>
+      <span class="ttl">A Carta de Amor-Próprio</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Exercitar autocompaixão.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">20 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Papel, Caneta</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Imagine que está escrevendo para um amigo querido — e que esse amigo é você mesmo(a).</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Escreva uma carta para si mesmo(a) reconhecendo um momento difícil recente.</li><li>Escreva o que diria a um amigo que passasse por isso.</li><li>Ofereça a si mesmo(a) a mesma gentileza nas palavras.</li><li>Reconheça um esforço que fez, mesmo que o resultado não tenha sido perfeito.</li><li>Termine com uma frase de cuidado.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> Eu seria tão exigente com um amigo quanto costumo ser comigo mesmo(a)?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Releia esta carta sempre que sentir que está exigindo demais de si mesmo(a).</div>
+    </div>
+    <div class="affirmation">&ldquo;Eu mereço a mesma gentileza que ofereço aos outros.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual14" >
+  <summary class="ritual-summary">
+    <span class="num">14</span>
+    <span class="htxt">
+      <span class="cat">Reconhecimento pessoal</span><br>
+      <span class="ttl">O Inventário das Minhas Qualidades</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Identificar talentos e capacidades.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">15 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Caderno, Caneta</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Pense em elogios que já recebeu ao longo da vida, mesmo que não tenha dado muita importância na hora.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Liste 10 qualidades ou talentos que reconhece em si.</li><li>Para cada um, escreva uma situação em que isso apareceu.</li><li>Peça, se possível, que alguém de confiança mencione uma qualidade sua.</li><li>Adicione essa qualidade à lista, se ainda não estiver nela.</li><li>Escolha três qualidades para lembrar nesta semana.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> Quais dessas qualidades eu uso no meu dia a dia, e quais tenho deixado de lado?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Use conscientemente uma dessas qualidades em uma tarefa hoje.</div>
+    </div>
+    <div class="affirmation">&ldquo;Eu tenho capacidades reais, e posso usá-las com mais confiança.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual15" >
+  <summary class="ritual-summary">
+    <span class="num">15</span>
+    <span class="htxt">
+      <span class="cat">Exercício de observação</span><br>
+      <span class="ttl">A Libertação da Autocrítica</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Reconhecer padrões de autossabotagem.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">15 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Caderno, Caneta</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Pense em uma crítica que você faz a si mesmo(a) com frequência.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Escreva a frase de autocrítica exatamente como ela aparece na sua mente.</li><li>Identifique em que situações ela costuma surgir.</li><li>Escreva o que essa crítica tenta proteger ou evitar.</li><li>Reescreva a frase em um tom mais justo e realista.</li><li>Leia as duas versões lado a lado e observe a diferença.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> Essa autocrítica me ajuda a crescer, ou apenas me paralisa?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Na próxima vez que a crítica surgir, substitua mentalmente pela versão reescrita.</div>
+    </div>
+    <div class="affirmation">&ldquo;Posso me corrigir sem precisar me diminuir.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual16" >
+  <summary class="ritual-summary">
+    <span class="num">16</span>
+    <span class="htxt">
+      <span class="cat">Reconhecimento pessoal</span><br>
+      <span class="ttl">O Reconhecimento das Conquistas</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Valorizar a própria trajetória.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">15 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Caderno, Caneta</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Pense em conquistas de diferentes fases da vida, não apenas as mais recentes.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Liste cinco conquistas, grandes ou pequenas, de diferentes épocas.</li><li>Para cada uma, escreva o esforço que ela exigiu.</li><li>Note como você se sentiu ao conquistá-la.</li><li>Escolha a conquista menos reconhecida e escreva por que ela merece mais crédito.</li><li>Releia toda a lista como se fosse a trajetória de alguém que você admira.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> Eu costumo minimizar minhas conquistas? Por quê?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Comemore, de alguma forma pequena, uma dessas conquistas hoje.</div>
+    </div>
+    <div class="affirmation">&ldquo;Minha trajetória tem valor, mesmo quando ninguém mais percebe.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual17" >
+  <summary class="ritual-summary">
+    <span class="num">17</span>
+    <span class="htxt">
+      <span class="cat">Visualização guiada</span><br>
+      <span class="ttl">O Ritual do Merecimento</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Refletir sobre receber coisas boas.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">10 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Local tranquilo, Cristal ou objeto simbólico (opcional)</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Sente-se confortavelmente e feche os olhos por alguns instantes.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Respire fundo três vezes, soltando a tensão dos ombros.</li><li>Imagine-se recebendo algo bom — um elogio, uma oportunidade, um presente.</li><li>Observe se há resistência em aceitar, e onde ela aparece no corpo.</li><li>Imagine-se recebendo com tranquilidade, sem precisar retribuir de imediato.</li><li>Abra os olhos e anote o que percebeu.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> O que dificulta, para mim, aceitar coisas boas sem desconforto?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Na próxima vez que receber um elogio, apenas agradeça, sem minimizar.</div>
+    </div>
+    <div class="affirmation">&ldquo;Eu posso receber coisas boas com simplicidade.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual18" >
+  <summary class="ritual-summary">
+    <span class="num">18</span>
+    <span class="htxt">
+      <span class="cat">Comunicação consciente</span><br>
+      <span class="ttl">A Voz da Autoconfiança</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Desenvolver uma comunicação interna mais construtiva.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">15 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Caderno, Caneta</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Observe, por alguns minutos, como você fala consigo mesmo(a) ao longo do dia.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Escreva três frases que normalmente diz a si mesmo(a) em momentos de erro.</li><li>Reescreva cada frase como se estivesse falando com alguém que respeita.</li><li>Leia as duas versões em voz alta e note a diferença de tom.</li><li>Escolha a versão mais construtiva para usar primeiro.</li><li>Pratique repetir essa nova frase em voz baixa algumas vezes.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> Que tom de voz interna eu quero cultivar daqui para frente?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Use a nova frase na próxima vez que cometer um erro pequeno.</div>
+    </div>
+    <div class="affirmation">&ldquo;Posso falar comigo com firmeza e respeito ao mesmo tempo.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual19" >
+  <summary class="ritual-summary">
+    <span class="num">19</span>
+    <span class="htxt">
+      <span class="cat">Comunicação consciente</span><br>
+      <span class="ttl">O Limite que Me Protege</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Identificar limites pessoais necessários.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">15 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Caderno, Caneta</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Pense em uma situação recente em que sentiu que um limite seu não foi respeitado.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Descreva a situação brevemente, sem longas justificativas.</li><li>Escreva o que gostaria de ter dito ou feito diferente.</li><li>Identifique um limite específico que precisa estabelecer.</li><li>Escreva uma frase simples e clara para comunicar esse limite.</li><li>Pratique dizer essa frase em voz alta, sozinho(a), antes de usá-la com alguém.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> O que eu temo que aconteça se eu estabelecer esse limite?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Procure uma oportunidade pequena para praticar esse limite esta semana.</div>
+    </div>
+    <div class="affirmation">&ldquo;Posso dizer não com respeito, por mim e pelo outro.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual20" >
+  <summary class="ritual-summary">
+    <span class="num">20</span>
+    <span class="htxt">
+      <span class="cat">Reconhecimento pessoal</span><br>
+      <span class="ttl">A Celebração de Quem Sou</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Reconhecer a própria identidade.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">15 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Caderno, Caneta</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Pense em como você mudou nos últimos anos, para além de conquistas materiais.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Escreva três palavras que descrevem quem você é hoje.</li><li>Para cada palavra, escreva uma pequena história que a comprove.</li><li>Compare com quem você era há cinco anos.</li><li>Reconheça algo que você superou nesse período.</li><li>Escreva uma frase que celebre quem você se tornou.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> O que eu mais me orgulho de ter me tornado?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Compartilhe essa celebração com alguém de confiança, se sentir vontade.</div>
+    </div>
+    <div class="affirmation">&ldquo;Eu celebro quem sou, no processo de me tornar ainda mais.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual21" >
+  <summary class="ritual-summary">
+    <span class="num">21</span>
+    <span class="htxt">
+      <span class="cat">Planejamento</span><br>
+      <span class="ttl">A Permissão para Crescer</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Identificar oportunidades de desenvolvimento.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">15 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Caderno, Caneta</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Pense em uma área da vida em que sente vontade de crescer, mas tem hesitado.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Nomeie essa área de crescimento com clareza.</li><li>Escreva o que te atrai nessa possibilidade.</li><li>Liste o que te faz hesitar ou adiar.</li><li>Escreva uma permissão pessoal, começando com “Eu me permito...”.</li><li>Escolha um pequeno passo possível para esta semana.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> De quem eu preciso de permissão para crescer, além de mim mesmo(a)?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Dê o pequeno passo escolhido antes do fim da semana.</div>
+    </div>
+    <div class="affirmation">&ldquo;Eu me permito crescer no meu próprio ritmo.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual22" >
+  <summary class="ritual-summary">
+    <span class="num">22</span>
+    <span class="htxt">
+      <span class="cat">Pequena decisão</span><br>
+      <span class="ttl">O Compromisso com Meu Valor</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Definir atitudes de valorização pessoal.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">15 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Caderno, Caneta</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Revise rapidamente os rituais 12 a 21 antes de escrever.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Escreva três atitudes práticas que demonstram valorização própria.</li><li>Escolha uma para praticar com mais constância.</li><li>Escreva como vai lembrar de praticá-la no dia a dia.</li><li>Escreva um compromisso pessoal com essa atitude.</li><li>Assine, com seu nome, como um gesto simbólico.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> O que muda quando trato meu valor como algo a ser cuidado, não provado?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Pratique a atitude escolhida hoje mesmo.</div>
+    </div>
+    <div class="affirmation">&ldquo;Eu cuido do meu valor com atitudes diárias, não apenas com palavras.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<section class="journey-hero" id="jornada3" style="background:linear-gradient(160deg,#5A2A7A 0%,#241044 75%);">
+  <div class="day-eyebrow">Jornada 3 de 7</div>
+  <div class="icon-big"><svg class="orn-icon" width="46" height="46" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M32 10C32 10 26 18 26 24C26 27.3 28.7 30 32 30C35.3 30 38 27.3 38 24C38 18 32 10 32 10Z" stroke="#E8CC83" stroke-width="1.3"/>
+<rect x="24" y="32" width="16" height="22" rx="1" stroke="#E8CC83" stroke-width="1.3"/>
+<line x1="20" y1="54" x2="44" y2="54" stroke="#E8CC83" stroke-width="1.3"/>
+</svg></div>
+  <h2>Liberação das Feridas Antigas</h2>
+  <div class="tema">&ldquo;Reconhecendo experiências passadas e abrindo espaço para novas perspectivas.&rdquo;</div>
+  <p class="intro">Esta é uma jornada de acolhimento. Experiências e sentimentos antigos, muitas vezes não totalmente elaborados, podem continuar influenciando decisões no presente. Ao longo dos próximos 11 rituais, você terá espaço para olhar para o passado com mais compreensão, sem pressa e sem a necessidade de resolver tudo de uma vez.</p>
+  <span class="range-badge">Rituais 23 a 33</span>
+</section>
+<details class="ritual-card" id="ritual23" open>
+  <summary class="ritual-summary">
+    <span class="num">23</span>
+    <span class="htxt">
+      <span class="cat">Visualização guiada</span><br>
+      <span class="ttl">A Mala que Eu Carrego</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Identificar sentimentos e experiências não elaboradas.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">15 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Caderno, Caneta</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Imagine que carrega uma mala com experiências não resolvidas; respire fundo antes de abrir essa imagem.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Imagine essa mala e descreva como ela parece (peso, tamanho, cor).</li><li>Liste três “itens” dentro dela — sentimentos ou situações antigas.</li><li>Escreva há quanto tempo carrega cada um.</li><li>Escolha um item para observar com mais atenção hoje.</li><li>Escreva o que esse item precisa para começar a ser solto, mesmo que leve tempo.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> O que eu ganho, e o que eu perco, ao continuar carregando essa mala?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Escolha um objeto físico que simbolize esse item e guarde-o separadamente por hoje.</div>
+    </div>
+    <div class="affirmation">&ldquo;Posso observar o que carrego sem precisar resolver tudo de uma vez.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual24" >
+  <summary class="ritual-summary">
+    <span class="num">24</span>
+    <span class="htxt">
+      <span class="cat">Escrita reflexiva</span><br>
+      <span class="ttl">A Carta ao Meu Passado</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Expressar pensamentos sobre experiências anteriores.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">20 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Papel, Caneta</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Pense em uma fase específica do passado que ainda carrega algum peso emocional.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Escreva uma carta dirigida a essa versão passada de você.</li><li>Descreva o que você vê quando olha para essa pessoa hoje.</li><li>Escreva o que gostaria que ela soubesse.</li><li>Reconheça que ela fez o melhor que podia, com o que tinha.</li><li>Encerre com uma frase de encerramento ou gratidão.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> O que essa versão de mim ainda espera ouvir?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Guarde a carta em um lugar significativo, sem necessidade de reler imediatamente.</div>
+    </div>
+    <div class="affirmation">&ldquo;Eu posso olhar para meu passado com mais compreensão.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual25" >
+  <summary class="ritual-summary">
+    <span class="num">25</span>
+    <span class="htxt">
+      <span class="cat">Reflexão pessoal</span><br>
+      <span class="ttl">O Perdão que Começa em Mim</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Refletir sobre ressentimentos sem forçar reconciliações.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">15 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Caderno, Caneta</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Escolha uma situação de ressentimento leve a moderado — não é preciso trabalhar o mais doloroso agora.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Descreva brevemente a situação e o que sente ao lembrar dela.</li><li>Escreva o que esse ressentimento tem custado para você, não para a outra pessoa.</li><li>Reflita sobre o que significa perdoar, sem significar concordar ou esquecer.</li><li>Escreva uma frase que represente um pequeno movimento de perdão, só para você.</li><li>Reconheça que perdão é processo, e não precisa ser concluído hoje.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> O que eu libero em mim quando escolho não alimentar esse ressentimento?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Se o ressentimento for mais profundo ou antigo, considere buscar apoio profissional para elaborá-lo.</div>
+    </div>
+    <div class="affirmation">&ldquo;Meu perdão é, antes de tudo, um cuidado comigo mesmo(a).&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual26" >
+  <summary class="ritual-summary">
+    <span class="num">26</span>
+    <span class="htxt">
+      <span class="cat">Escrita reflexiva</span><br>
+      <span class="ttl">A Libertação da Culpa</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Diferenciar responsabilidade de autocondenação.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">15 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Caderno, Caneta</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Pense em algo pelo qual você ainda se sente culpado(a).</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Escreva a situação de forma objetiva, como se contasse para um terceiro.</li><li>Separe em duas colunas: “o que era minha responsabilidade” e “o que estava fora do meu controle”.</li><li>Observe o tamanho real da sua parte na situação.</li><li>Escreva o que você aprendeu com essa experiência.</li><li>Escreva uma frase que reconheça o aprendizado sem alimentar a punição.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> Essa culpa ainda cumpre alguma função útil hoje?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Escreva essa situação em um papel e guarde-o como “aprendizado encerrado”.</div>
+    </div>
+    <div class="affirmation">&ldquo;Posso aprender com meus erros sem me condenar por eles.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual27" >
+  <summary class="ritual-summary">
+    <span class="num">27</span>
+    <span class="htxt">
+      <span class="cat">Reconhecimento pessoal</span><br>
+      <span class="ttl">O Abraço à Minha História</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Desenvolver acolhimento da própria trajetória.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">15 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Caderno, Caneta</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Pense na sua trajetória como uma história com capítulos, não apenas momentos isolados.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Divida sua vida em três ou quatro “capítulos” principais.</li><li>Dê um título a cada capítulo.</li><li>Escreva o que cada capítulo te ensinou, mesmo os mais difíceis.</li><li>Observe como os capítulos se conectam até o momento atual.</li><li>Escreva um título provisório para o capítulo que está vivendo agora.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> Como toda a minha história, e não só as partes boas, me trouxe até aqui?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Compartilhe um capítulo da sua história com alguém de confiança.</div>
+    </div>
+    <div class="affirmation">&ldquo;Minha história inteira tem valor na construção de quem sou.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual28" >
+  <summary class="ritual-summary">
+    <span class="num">28</span>
+    <span class="htxt">
+      <span class="cat">Visualização guiada</span><br>
+      <span class="ttl">A Criança que Precisa Ser Ouvida</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Refletir sobre necessidades emocionais antigas.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">15 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Local tranquilo, Caderno</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Lembre-se de uma foto ou lembrança de si mesmo(a) quando criança.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Feche os olhos e visualize essa criança por alguns instantes.</li><li>Pergunte, mentalmente, do que ela mais precisava e não recebeu o suficiente.</li><li>Escreva a resposta que veio, sem julgar o conteúdo.</li><li>Escreva uma frase de acolhimento para essa criança, como um adulto cuidadoso faria.</li><li>Reconheça que você pode oferecer parte desse cuidado a si mesmo(a) hoje.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> De que forma essa necessidade antiga ainda aparece na minha vida adulta?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Ofereça a si mesmo(a), hoje, algo pequeno que essa criança gostaria de receber.</div>
+    </div>
+    <div class="affirmation">&ldquo;Posso acolher partes antigas de mim com cuidado, no meu tempo.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual29" >
+  <summary class="ritual-summary">
+    <span class="num">29</span>
+    <span class="htxt">
+      <span class="cat">Exercício de observação</span><br>
+      <span class="ttl">O Desapego do que Não Posso Mudar</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Diferenciar passado e presente.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">10 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Caderno, Caneta</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Pense em uma situação do passado que você ainda tenta, mentalmente, mudar ou consertar.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Descreva a situação e o desejo de que ela tivesse sido diferente.</li><li>Escreva, com clareza, que esse fato específico não pode mais ser alterado.</li><li>Identifique o que ainda está em suas mãos a partir de hoje.</li><li>Escreva uma frase que separe passado de presente.</li><li>Respire fundo três vezes após escrever essa frase.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> O que eu posso fazer agora, que realmente está ao meu alcance?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Direcione a energia de hoje para uma ação que esteja, de fato, ao seu alcance.</div>
+    </div>
+    <div class="affirmation">&ldquo;Eu não posso mudar o que já aconteceu, mas posso escolher o que faço a seguir.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual30" >
+  <summary class="ritual-summary">
+    <span class="num">30</span>
+    <span class="htxt">
+      <span class="cat">Planejamento</span><br>
+      <span class="ttl">A Reconstrução da Confiança</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Identificar pequenas atitudes de confiança pessoal.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">15 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Caderno, Caneta</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Pense em um momento recente em que confiou em si mesmo(a) e as coisas deram certo.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Descreva esse momento e o que ele mostra sobre sua capacidade.</li><li>Liste três pequenas promessas que pode fazer e cumprir para si mesmo(a) esta semana.</li><li>Escolha uma para começar hoje.</li><li>Escreva como vai saber que cumpriu essa promessa.</li><li>Registre o cumprimento assim que acontecer.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> Como a confiança em mim mesmo(a) se constrói através de pequenas ações cumpridas?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Cumpra a pequena promessa escolhida ainda hoje.</div>
+    </div>
+    <div class="affirmation">&ldquo;Cada pequena promessa cumprida fortalece minha confiança em mim.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual31" >
+  <summary class="ritual-summary">
+    <span class="num">31</span>
+    <span class="htxt">
+      <span class="cat">Ação prática</span><br>
+      <span class="ttl">O Encerramento de um Ciclo</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Simbolizar o fechamento de uma etapa.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">15 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Objeto simbólico, Caderno</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Escolha uma etapa da vida que sente estar pronto(a) para encerrar simbolicamente.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Nomeie essa etapa com clareza.</li><li>Escreva três coisas que ela te ensinou.</li><li>Escolha um gesto simbólico de encerramento.</li><li>Realize esse gesto com atenção plena.</li><li>Escreva como se sente após o gesto.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> O que preciso reconhecer para sentir que este ciclo realmente se encerrou?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Reorganize fisicamente um pequeno espaço que represente essa etapa encerrada.</div>
+    </div>
+    <div class="affirmation">&ldquo;Posso encerrar ciclos com gratidão pelo que vivi.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual32" >
+  <summary class="ritual-summary">
+    <span class="num">32</span>
+    <span class="htxt">
+      <span class="cat">Escrita reflexiva</span><br>
+      <span class="ttl">A Escolha de uma Nova Narrativa</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Construir uma perspectiva mais construtiva sobre si.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">15 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Caderno, Caneta</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Revise brevemente os rituais anteriores deste dia.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Escreva, em poucas linhas, a narrativa antiga sobre essa fase da vida.</li><li>Escreva uma narrativa alternativa, igualmente verdadeira, com outro foco.</li><li>Compare as duas versões lado a lado.</li><li>Escolha qual narrativa quer carregar daqui para frente.</li><li>Escreva essa narrativa escolhida em uma frase curta.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> Que outra história, igualmente real, eu poderia contar sobre essa fase?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Compartilhe a nova narrativa com alguém, ou escreva-a em um lugar visível.</div>
+    </div>
+    <div class="affirmation">&ldquo;Eu escolho a narrativa que me fortalece, sem negar o que vivi.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual33" >
+  <summary class="ritual-summary">
+    <span class="num">33</span>
+    <span class="htxt">
+      <span class="cat">Pequena decisão</span><br>
+      <span class="ttl">O Recomeço Consciente</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Definir um novo começo possível.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">15 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Caderno, Caneta</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Pense em um recomeço que deseja iniciar, por menor que seja.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Escreva o que esse recomeço representa para você.</li><li>Liste o que está disposto(a) a deixar para trás.</li><li>Liste o que quer levar consigo para essa nova fase.</li><li>Escreva a data de hoje como marco simbólico de início.</li><li>Escreva uma frase de intenção para este recomeço.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> O que faz deste momento um bom ponto de partida?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Realize uma pequena ação ainda hoje que represente esse recomeço.</div>
+    </div>
+    <div class="affirmation">&ldquo;Hoje é um ponto de partida possível e suficiente.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<section class="journey-hero" id="jornada4" style="background:linear-gradient(160deg,#6B3A82 0%,#2A1450 75%);">
+  <div class="day-eyebrow">Jornada 4 de 7</div>
+  <div class="icon-big"><svg class="orn-icon" width="46" height="46" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M14 40C14 29 22 20 32 20C42 20 50 29 50 40" stroke="#E8CC83" stroke-width="1.3"/>
+<line x1="8" y1="40" x2="56" y2="40" stroke="#E8CC83" stroke-width="1.3"/>
+<line x1="32" y1="8" x2="32" y2="14" stroke="#E8CC83" stroke-width="1.1"/>
+<line x1="14" y1="14" x2="18" y2="18" stroke="#E8CC83" stroke-width="1.1"/>
+<line x1="50" y1="14" x2="46" y2="18" stroke="#E8CC83" stroke-width="1.1"/>
+<line x1="8" y1="50" x2="56" y2="50" stroke="#E8CC83" stroke-width="0.8"/>
+</svg></div>
+  <h2>Dissolução do Medo de Receber</h2>
+  <div class="tema">&ldquo;Desenvolvendo abertura para oportunidades, reconhecimento e crescimento.&rdquo;</div>
+  <p class="intro">Para muitas pessoas, o desafio não é apenas atrair o que desejam, mas permitir-se recebê-lo. Esta jornada explora o medo de crescer, a autossabotagem e a abertura para oportunidades reais, ajudando você a se preparar, interna e praticamente, para acolher mais prosperidade em sua vida.</p>
+  <span class="range-badge">Rituais 34 a 44</span>
+</section>
+<details class="ritual-card" id="ritual34" open>
+  <summary class="ritual-summary">
+    <span class="num">34</span>
+    <span class="htxt">
+      <span class="cat">Exercício de observação</span><br>
+      <span class="ttl">O Medo de Receber</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Identificar desconfortos relacionados a receber.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">15 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Caderno, Caneta</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Pense em uma vez recente em que recebeu algo (elogio, presente, ajuda) e sentiu desconforto.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Descreva a situação e o desconforto sentido.</li><li>Escreva o que passou pela sua cabeça naquele momento.</li><li>Identifique se esse desconforto aparece também em outras áreas.</li><li>Escreva de onde você acha que esse padrão pode ter vindo.</li><li>Escreva uma frase que represente abertura, mesmo pequena, para receber.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> O que eu temo que signifique, sobre mim, receber algo bom?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Na próxima vez que alguém oferecer ajuda, aceite sem recusar automaticamente.</div>
+    </div>
+    <div class="affirmation">&ldquo;Posso aprender, aos poucos, a receber com mais naturalidade.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual35" >
+  <summary class="ritual-summary">
+    <span class="num">35</span>
+    <span class="htxt">
+      <span class="cat">Planejamento</span><br>
+      <span class="ttl">A Permissão para Prosperar</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Refletir sobre objetivos e possibilidades.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">15 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Caderno, Caneta</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Pense em um objetivo que você tem adiado por achar “grande demais” para você.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Escreva esse objetivo com clareza.</li><li>Escreva o que te faz hesitar em persegui-lo.</li><li>Escreva o que mudaria na sua vida se você se permitisse buscá-lo.</li><li>Escreva uma frase de permissão pessoal relacionada a esse objetivo.</li><li>Escolha um pequeno passo possível em direção a ele.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> De quem é a régua que define o que é “grande demais” para mim?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Dê o pequeno passo escolhido nos próximos dias.</div>
+    </div>
+    <div class="affirmation">&ldquo;Eu me permito buscar o que é importante para mim.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual36" >
+  <summary class="ritual-summary">
+    <span class="num">36</span>
+    <span class="htxt">
+      <span class="cat">Comunicação consciente</span><br>
+      <span class="ttl">O Exercício do Recebimento</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Praticar aceitar elogios e ajuda.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">10 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Nenhum material especial</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Esteja atento(a), ao longo do dia, a situações em que alguém ofereça um elogio ou ajuda.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Quando receber um elogio, respire antes de responder.</li><li>Responda apenas “obrigado(a)”, sem minimizar ou justificar.</li><li>Observe a vontade de desviar o elogio e perceba-a sem agir sobre ela.</li><li>Ao fim do dia, anote quantas vezes praticou isso.</li><li>Escreva como se sentiu ao simplesmente aceitar.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> O que muda em mim quando recebo um elogio sem rebatê-lo?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Repita essa prática em pelo menos três situações diferentes nesta semana.</div>
+    </div>
+    <div class="affirmation">&ldquo;Posso aceitar o que me oferecem com simplicidade e gratidão.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual37" >
+  <summary class="ritual-summary">
+    <span class="num">37</span>
+    <span class="htxt">
+      <span class="cat">Escrita reflexiva</span><br>
+      <span class="ttl">A Quebra do Medo de Crescer</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Identificar receios relacionados ao sucesso.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">15 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Caderno, Caneta</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Pense em um cenário de sucesso real e possível para você, não fantasioso.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Descreva esse cenário de sucesso com detalhes.</li><li>Escreva os primeiros pensamentos ou medos que surgem ao imaginá-lo.</li><li>Escreva o que esse medo tenta evitar ou proteger.</li><li>Avalie se esse medo ainda faz sentido hoje.</li><li>Escreva uma frase que acolha o medo sem deixar que ele decida por você.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> O que meu medo de crescer está tentando me proteger de sentir?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Dê um passo pequeno em direção a esse cenário de sucesso ainda esta semana.</div>
+    </div>
+    <div class="affirmation">&ldquo;Posso crescer e, ao mesmo tempo, cuidar de mim no processo.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual38" >
+  <summary class="ritual-summary">
+    <span class="num">38</span>
+    <span class="htxt">
+      <span class="cat">Exercício de observação</span><br>
+      <span class="ttl">O Desapego da Autossabotagem</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Reconhecer comportamentos que prejudicam objetivos.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">15 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Caderno, Caneta</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Pense em um objetivo importante e em comportamentos que costumam atrapalhá-lo.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Nomeie o objetivo e o comportamento que o prejudica com frequência.</li><li>Escreva em que momentos esse comportamento costuma aparecer.</li><li>Escreva o que esse comportamento te poupa de sentir ou enfrentar.</li><li>Escreva uma alternativa pequena e realista para praticar na próxima vez.</li><li>Escolha um sinal de alerta que vai ajudá-lo(a) a perceber o padrão antes de agir.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> O que eu ganho, de verdade, quando me saboto nesse objetivo?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Use o sinal de alerta definido na próxima vez que perceber o padrão surgindo.</div>
+    </div>
+    <div class="affirmation">&ldquo;Posso perceber meus padrões e escolher agir diferente, aos poucos.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual39" >
+  <summary class="ritual-summary">
+    <span class="num">39</span>
+    <span class="htxt">
+      <span class="cat">Organização prática</span><br>
+      <span class="ttl">A Abertura para Oportunidades</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Identificar oportunidades concretas.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">15 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Caderno, Caneta</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Pense nas últimas semanas e em possíveis oportunidades que deixou passar ou ainda não considerou.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Liste três oportunidades reais que existem hoje ao seu redor.</li><li>Para cada uma, escreva o que te impede de explorá-la.</li><li>Escreva o que seria um primeiro contato possível com cada oportunidade.</li><li>Escolha uma para priorizar esta semana.</li><li>Defina um prazo simples para dar esse primeiro contato.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> Quantas oportunidades eu deixo passar por não olhar com atenção?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Entre em contato, ainda esta semana, com a oportunidade escolhida.</div>
+    </div>
+    <div class="affirmation">&ldquo;Estou atento(a) às oportunidades reais que já existem ao meu redor.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual40" >
+  <summary class="ritual-summary">
+    <span class="num">40</span>
+    <span class="htxt">
+      <span class="cat">Pequena decisão</span><br>
+      <span class="ttl">O Ritual da Coragem</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Escolher uma atitude que vem sendo adiada.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">15 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Caderno, Caneta</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Pense em algo que você vem adiando por medo ou insegurança.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Nomeie essa atitude adiada com clareza.</li><li>Escreva o que te impede de agir até agora.</li><li>Escreva o que aconteceria, realisticamente, se desse errado.</li><li>Escreva o que você ganharia ao simplesmente tentar.</li><li>Defina o momento exato em que vai agir.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> O que essa atitude adiada representa para o meu crescimento?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Realize a atitude definida no prazo que você mesmo(a) estabeleceu.</div>
+    </div>
+    <div class="affirmation">&ldquo;Tenho coragem suficiente para dar este passo, mesmo com receio.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual41" >
+  <summary class="ritual-summary">
+    <span class="num">41</span>
+    <span class="htxt">
+      <span class="cat">Planejamento</span><br>
+      <span class="ttl">A Mentalidade de Possibilidades</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Construir alternativas diante de dificuldades.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">15 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Caderno, Caneta</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Pense em uma dificuldade atual que parece ter apenas um caminho possível.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Descreva a dificuldade com objetividade.</li><li>Liste três possibilidades diferentes de lidar com ela, mesmo que pareçam incomuns.</li><li>Avalie prós e contras de cada possibilidade, sem descartar nenhuma de imediato.</li><li>Escolha a possibilidade que parece mais viável agora.</li><li>Escreva o primeiro passo dessa possibilidade escolhida.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> Que outras opções existem quando eu paro de olhar só para um caminho?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Dê o primeiro passo da possibilidade escolhida nos próximos dias.</div>
+    </div>
+    <div class="affirmation">&ldquo;Sempre existe mais de um caminho possível à minha frente.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual42" >
+  <summary class="ritual-summary">
+    <span class="num">42</span>
+    <span class="htxt">
+      <span class="cat">Reconhecimento pessoal</span><br>
+      <span class="ttl">O Valor da Minha Contribuição</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Reconhecer o valor do próprio trabalho.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">15 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Caderno, Caneta</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Pense no trabalho ou atividade principal que você realiza hoje.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Descreva, em detalhes, o que seu trabalho oferece a outras pessoas.</li><li>Liste três habilidades que você usa para realizá-lo bem.</li><li>Escreva um retorno positivo que já recebeu por esse trabalho.</li><li>Avalie se você reconhece esse valor tanto quanto deveria.</li><li>Escreva uma frase que afirme o valor da sua contribuição.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> Eu reconheço o impacto real do que faço, ou costumo minimizá-lo?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Observe, ao longo do dia, um momento em que sua contribuição fez diferença.</div>
+    </div>
+    <div class="affirmation">&ldquo;Meu trabalho tem valor real para quem o recebe.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual43" >
+  <summary class="ritual-summary">
+    <span class="num">43</span>
+    <span class="htxt">
+      <span class="cat">Organização prática</span><br>
+      <span class="ttl">A Organização para Receber</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Preparar-se para administrar recursos e oportunidades.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">15 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Caderno, Caneta, Extrato ou planilha simples (opcional)</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Reserve um momento tranquilo para olhar, sem julgamento, para sua relação prática com dinheiro.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Escreva como está, hoje, sua organização financeira básica.</li><li>Identifique um ponto simples que poderia melhorar essa organização.</li><li>Escreva por que estar organizado(a) ajuda a acolher mais oportunidades.</li><li>Escolha uma pequena ação de organização para realizar esta semana.</li><li>Agende um momento específico para realizá-la.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> Como a desorganização pode, sem querer, afastar oportunidades?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Realize a pequena ação de organização financeira definida.</div>
+    </div>
+    <div class="affirmation">&ldquo;Eu me organizo para acolher bem o que já tenho e o que está por vir.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual44" >
+  <summary class="ritual-summary">
+    <span class="num">44</span>
+    <span class="htxt">
+      <span class="cat">Pequena decisão</span><br>
+      <span class="ttl">O Compromisso com o Crescimento</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Definir uma meta prática de evolução.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">15 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Caderno, Caneta</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Revise os rituais 34 a 43 antes de escrever.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Escreva uma meta prática de crescimento para os próximos 30 dias.</li><li>Escreva por que essa meta importa para você agora.</li><li>Liste os três primeiros passos para alcançá-la.</li><li>Escolha como vai acompanhar seu progresso.</li><li>Escreva um compromisso pessoal com essa meta.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> O que eu preciso priorizar para sustentar este crescimento?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Dê o primeiro dos três passos definidos ainda esta semana.</div>
+    </div>
+    <div class="affirmation">&ldquo;Meu crescimento acontece passo a passo, com constância.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<section class="journey-hero" id="jornada5" style="background:linear-gradient(160deg,#6E3A8F 0%,#2E1152 75%);">
+  <div class="day-eyebrow">Jornada 5 de 7</div>
+  <div class="icon-big"><svg class="orn-icon" width="46" height="46" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+<circle cx="24" cy="32" r="14" stroke="#E8CC83" stroke-width="1.3"/>
+<circle cx="40" cy="32" r="14" stroke="#E8CC83" stroke-width="1.3"/>
+</svg></div>
+  <h2>Cura dos Laços e Relações</h2>
+  <div class="tema">&ldquo;Construindo relações mais conscientes, saudáveis e equilibradas.&rdquo;</div>
+  <p class="intro">A prosperidade também se constrói em relação com as pessoas ao nosso redor. Esta jornada convida você a olhar para seus vínculos, comparações, expectativas e limites, fortalecendo relações que te apoiam e cuidando, com respeito, daquelas que precisam de ajustes.</p>
+  <span class="range-badge">Rituais 45 a 55</span>
+</section>
+<details class="ritual-card" id="ritual45" open>
+  <summary class="ritual-summary">
+    <span class="num">45</span>
+    <span class="htxt">
+      <span class="cat">Organização prática</span><br>
+      <span class="ttl">O Mapa das Minhas Relações</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Identificar influências relacionais.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">15 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Caderno, Caneta</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Pense nas pessoas mais presentes na sua vida atualmente.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Desenhe um círculo simples e distribua ao redor dele as pessoas mais próximas.</li><li>Marque quem te fortalece e, de outra forma, quem costuma te esgotar.</li><li>Observe o equilíbrio geral do mapa.</li><li>Escreva uma relação que gostaria de fortalecer.</li><li>Escreva uma relação que precisa de mais limites.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> Meu círculo de relações reflete quem eu sou e quem quero ser?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Entre em contato com a pessoa que deseja fortalecer, mesmo que brevemente.</div>
+    </div>
+    <div class="affirmation">&ldquo;Posso cultivar relações que me fortalecem e cuidar das que me esgotam.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual46" >
+  <summary class="ritual-summary">
+    <span class="num">46</span>
+    <span class="htxt">
+      <span class="cat">Exercício de observação</span><br>
+      <span class="ttl">A Libertação da Comparação</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Fortalecer a própria trajetória.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">10 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Caderno, Caneta</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Pense em uma pessoa com quem você costuma se comparar frequentemente.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Escreva o que, especificamente, você compara nessa relação.</li><li>Escreva o que essa comparação revela sobre um desejo seu.</li><li>Separe esse desejo da pessoa com quem você se compara.</li><li>Escreva como esse desejo pode ser perseguido no seu próprio ritmo.</li><li>Escreva uma frase que celebre sua trajetória específica.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> O que eu realmente desejo, quando deixo de olhar para o caminho do outro?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Evite, conscientemente, uma comparação direta hoje.</div>
+    </div>
+    <div class="affirmation">&ldquo;Minha trajetória não precisa ser comparada para ter valor.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual47" >
+  <summary class="ritual-summary">
+    <span class="num">47</span>
+    <span class="htxt">
+      <span class="cat">Comunicação consciente</span><br>
+      <span class="ttl">O Ritual da Gratidão às Pessoas</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Reconhecer contribuições recebidas.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">15 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Caderno, Caneta</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Pense em pessoas que contribuíram, de alguma forma, para quem você é hoje.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Liste três pessoas e o que cada uma trouxe para sua vida.</li><li>Escreva um pequeno agradecimento específico para cada uma.</li><li>Escolha uma pessoa para agradecer diretamente, por mensagem ou conversa.</li><li>Envie ou diga esse agradecimento, se possível ainda hoje.</li><li>Anote como se sentiu antes e depois de agradecer.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> Como expressar gratidão fortalece minhas relações?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Envie a mensagem de agradecimento escolhida.</div>
+    </div>
+    <div class="affirmation">&ldquo;Reconhecer as pessoas que me ajudaram fortalece meus laços.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual48" >
+  <summary class="ritual-summary">
+    <span class="num">48</span>
+    <span class="htxt">
+      <span class="cat">Escrita reflexiva</span><br>
+      <span class="ttl">A Carta que Não Precisa Ser Enviada</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Expressar sentimentos com segurança.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">20 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Papel, Caneta</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Pense em alguém com quem existe algo não dito ou não resolvido.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Escreva uma carta para essa pessoa, dizendo o que sente, sem filtros.</li><li>Releia a carta e observe as emoções que aparecem.</li><li>Decida, com liberdade, se deseja enviá-la ou não.</li><li>Se optar por não enviar, guarde-a ou destrua-a como gesto simbólico.</li><li>Escreva como se sente após colocar esses sentimentos no papel.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> O que eu precisava dizer, nem que fosse só para mim mesmo(a)?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Se fizer sentido e for seguro, considere uma conversa real, no seu tempo.</div>
+    </div>
+    <div class="affirmation">&ldquo;Posso expressar o que sinto com segurança, mesmo sem enviar.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual49" >
+  <summary class="ritual-summary">
+    <span class="num">49</span>
+    <span class="htxt">
+      <span class="cat">Exercício de observação</span><br>
+      <span class="ttl">O Desapego das Expectativas</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Identificar expectativas irreais.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">15 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Caderno, Caneta</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Pense em uma relação em que sente frustração recorrente.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Escreva o que você espera dessa pessoa ou relação.</li><li>Avalie se essa expectativa foi comunicada com clareza alguma vez.</li><li>Escreva se essa expectativa é razoável para a realidade da outra pessoa.</li><li>Reescreva a expectativa de forma mais realista, se necessário.</li><li>Escreva como pretende comunicar essa expectativa revisada.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> Quanto da minha frustração vem de expectativas nunca comunicadas?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Comunique, de forma simples, uma expectativa revisada a essa pessoa.</div>
+    </div>
+    <div class="affirmation">&ldquo;Posso ajustar minhas expectativas e comunicar o que preciso com clareza.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual50" >
+  <summary class="ritual-summary">
+    <span class="num">50</span>
+    <span class="htxt">
+      <span class="cat">Comunicação consciente</span><br>
+      <span class="ttl">O Poder dos Limites Saudáveis</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Praticar comunicação de limites.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">15 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Caderno, Caneta</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Pense em uma situação recorrente em que você cede além do confortável.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Descreva a situação com objetividade.</li><li>Escreva o limite que gostaria de estabelecer.</li><li>Escreva uma frase simples e respeitosa para comunicar esse limite.</li><li>Pratique dizer essa frase em voz alta algumas vezes.</li><li>Planeje o momento mais provável para usá-la.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> O que eu temo que aconteça se eu estabelecer esse limite com clareza?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Utilize a frase preparada na próxima oportunidade real.</div>
+    </div>
+    <div class="affirmation">&ldquo;Posso estabelecer limites e, ainda assim, manter o respeito e o carinho.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual51" >
+  <summary class="ritual-summary">
+    <span class="num">51</span>
+    <span class="htxt">
+      <span class="cat">Reflexão sobre dinheiro e comportamento</span><br>
+      <span class="ttl">A Reconciliação com o Receber</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Refletir sobre trocas e reciprocidade.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">15 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Caderno, Caneta</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Pense em como você costuma reagir quando alguém oferece ajuda ou cuidado.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Escreva como normalmente reage ao receber ajuda.</li><li>Escreva se sente necessidade imediata de retribuir.</li><li>Reflita sobre o que significa uma troca saudável, sem contagem exata.</li><li>Escreva uma crença mais equilibrada sobre dar e receber.</li><li>Escreva uma situação em que pode praticar apenas receber, sem retribuir de imediato.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> Reciprocidade significa equilíbrio exato, ou confiança ao longo do tempo?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Pratique receber algo pequeno sem insistir em retribuir na hora.</div>
+    </div>
+    <div class="affirmation">&ldquo;Posso receber e confiar que o equilíbrio se constrói com o tempo.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual52" >
+  <summary class="ritual-summary">
+    <span class="num">52</span>
+    <span class="htxt">
+      <span class="cat">Organização prática</span><br>
+      <span class="ttl">O Círculo de Apoio</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Identificar pessoas de confiança.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">10 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Caderno, Caneta</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Pense em quem você procuraria em um momento difícil.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Liste de três a cinco pessoas de confiança no seu círculo de apoio.</li><li>Escreva o que cada uma representa para você.</li><li>Observe se esse círculo está atualizado ou se mudou com o tempo.</li><li>Escolha uma pessoa para se aproximar mais nos próximos dias.</li><li>Escreva uma forma simples de manter contato com esse círculo.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> Eu recorro a este círculo com a frequência que gostaria?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Entre em contato com a pessoa escolhida nesta semana.</div>
+    </div>
+    <div class="affirmation">&ldquo;Tenho pessoas de confiança que posso procurar quando preciso.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual53" >
+  <summary class="ritual-summary">
+    <span class="num">53</span>
+    <span class="htxt">
+      <span class="cat">Reflexão sobre dinheiro e comportamento</span><br>
+      <span class="ttl">A Prosperidade Compartilhada</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Reconhecer formas saudáveis de colaboração.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">15 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Caderno, Caneta</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Pense em momentos em que colaborar com outras pessoas trouxe bons resultados.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Descreva uma experiência de colaboração que funcionou bem.</li><li>Escreva o que tornou essa colaboração saudável.</li><li>Identifique uma oportunidade atual de colaborar com alguém.</li><li>Escreva o que você poderia oferecer nessa colaboração.</li><li>Escreva o que esperaria receber em troca, de forma realista.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> Prosperidade pode crescer quando compartilhada, em vez de disputada?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Proponha, ou aceite, uma forma simples de colaboração esta semana.</div>
+    </div>
+    <div class="affirmation">&ldquo;Posso prosperar colaborando, sem precisar competir o tempo todo.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual54" >
+  <summary class="ritual-summary">
+    <span class="num">54</span>
+    <span class="htxt">
+      <span class="cat">Exercício de observação</span><br>
+      <span class="ttl">A Escolha de Relações Construtivas</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Identificar relações que favorecem crescimento.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">15 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Caderno, Caneta</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Revise o mapa de relações do ritual 45.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Escolha as três relações mais construtivas da sua vida atual.</li><li>Escreva o que cada uma ajuda a desenvolver em você.</li><li>Escreva como poderia cultivar ainda mais essas relações.</li><li>Escolha uma atitude concreta para fortalecer uma delas.</li><li>Planeje quando vai praticar essa atitude.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> O que faz uma relação ser, de fato, construtiva para mim?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Pratique a atitude escolhida com essa pessoa ainda esta semana.</div>
+    </div>
+    <div class="affirmation">&ldquo;Escolho investir tempo nas relações que me ajudam a crescer.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual55" >
+  <summary class="ritual-summary">
+    <span class="num">55</span>
+    <span class="htxt">
+      <span class="cat">Pequena decisão</span><br>
+      <span class="ttl">O Compromisso com Relações Saudáveis</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Definir uma atitude prática para melhorar relações.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">15 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Caderno, Caneta</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Revise os rituais 45 a 54 antes de escrever.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Escreva uma atitude prática para melhorar sua forma de se relacionar.</li><li>Escreva por que essa atitude importa para você agora.</li><li>Escolha uma relação específica para aplicá-la primeiro.</li><li>Defina como vai lembrar de praticar essa atitude.</li><li>Escreva um compromisso pessoal com essa mudança.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> O que meus relacionamentos ganham quando eu cuido de como me relaciono?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Pratique a atitude escolhida na relação definida ainda esta semana.</div>
+    </div>
+    <div class="affirmation">&ldquo;Cuido das minhas relações com atenção e intenção.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<section class="journey-hero" id="jornada6" style="background:linear-gradient(160deg,#4F6A4A 0%,#241044 75%);">
+  <div class="day-eyebrow">Jornada 6 de 7</div>
+  <div class="icon-big"><svg class="orn-icon" width="46" height="46" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M14 50C14 50 12 26 32 14C52 26 50 50 50 50C50 50 32 58 14 50Z" stroke="#E8CC83" stroke-width="1.3"/>
+<path d="M32 14V50" stroke="#E8CC83" stroke-width="1"/>
+<path d="M32 24C32 24 24 28 20 36" stroke="#E8CC83" stroke-width="0.8"/>
+<path d="M32 24C32 24 40 28 44 36" stroke="#E8CC83" stroke-width="0.8"/>
+<path d="M32 36C32 36 25 39 22 44" stroke="#E8CC83" stroke-width="0.8"/>
+<path d="M32 36C32 36 39 39 42 44" stroke="#E8CC83" stroke-width="0.8"/>
+</svg></div>
+  <h2>Recarga da Energia Vital</h2>
+  <div class="tema">&ldquo;Recuperando disposição, clareza, foco e consistência.&rdquo;</div>
+  <p class="intro">Nenhuma mudança se sustenta sem energia e consistência. Esta jornada é dedicada ao corpo, ao descanso, ao ambiente e à atenção — elementos simples, mas essenciais, para sustentar sua disposição e clareza ao longo do caminho.</p>
+  <span class="range-badge">Rituais 56 a 66</span>
+</section>
+<details class="ritual-card" id="ritual56" open>
+  <summary class="ritual-summary">
+    <span class="num">56</span>
+    <span class="htxt">
+      <span class="cat">Exercício de observação</span><br>
+      <span class="ttl">O Despertar da Minha Energia</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Avaliar hábitos e disposição.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">15 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Caderno, Caneta</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Pense nos últimos dias e em como tem estado sua energia física e mental.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Avalie sua energia hoje, de 0 a 10.</li><li>Liste três hábitos que aumentam sua energia.</li><li>Liste três hábitos que a diminuem.</li><li>Escolha um hábito de cada lista para ajustar esta semana.</li><li>Escreva como pretende lembrar desses ajustes.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> O que minha energia está tentando me dizer sobre minha rotina atual?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Pratique hoje o ajuste escolhido para aumentar sua energia.</div>
+    </div>
+    <div class="affirmation">&ldquo;Posso cuidar da minha energia com pequenos ajustes diários.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual57" >
+  <summary class="ritual-summary">
+    <span class="num">57</span>
+    <span class="htxt">
+      <span class="cat">Ação prática</span><br>
+      <span class="ttl">A Limpeza do Ambiente</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Organizar o espaço físico.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">20 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Materiais simples de limpeza ou organização</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Escolha um espaço pequeno (uma gaveta, uma mesa, um canto) para organizar hoje.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Retire tudo o que não pertence mais a esse espaço.</li><li>Limpe a superfície com atenção, sem pressa.</li><li>Reorganize o que permanece de forma funcional.</li><li>Observe como o espaço parece diferente ao final.</li><li>Escreva como se sente ao olhar para o espaço organizado.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> Como o ambiente ao meu redor influencia minha energia e clareza?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Escolha outro pequeno espaço para organizar nos próximos dias.</div>
+    </div>
+    <div class="affirmation">&ldquo;Um espaço mais leve ajuda minha mente a respirar melhor.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual58" >
+  <summary class="ritual-summary">
+    <span class="num">58</span>
+    <span class="htxt">
+      <span class="cat">Respiração consciente</span><br>
+      <span class="ttl">O Silêncio que Reorganiza</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Praticar alguns minutos de atenção plena.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">10 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Local tranquilo</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Sente-se confortavelmente, sem dispositivos por perto.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Feche os olhos e respire naturalmente por um minuto.</li><li>Observe os sons ao redor, sem tentar controlá-los.</li><li>Quando a mente divagar, volte gentilmente a atenção para a respiração.</li><li>Permaneça em silêncio por mais alguns minutos.</li><li>Ao abrir os olhos, anote como se sente.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> O que aparece quando permito alguns minutos de silêncio real?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Reserve este mesmo horário de silêncio amanhã.</div>
+    </div>
+    <div class="affirmation">&ldquo;O silêncio me ajuda a reorganizar meus pensamentos.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual59" >
+  <summary class="ritual-summary">
+    <span class="num">59</span>
+    <span class="htxt">
+      <span class="cat">Respiração consciente</span><br>
+      <span class="ttl">A Respiração da Presença</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Exercitar respiração consciente.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">10 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Nenhum material especial</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Sente-se com a coluna ereta e os pés apoiados no chão.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Inspire contando até quatro.</li><li>Segure o ar contando até quatro.</li><li>Expire lentamente contando até seis.</li><li>Repita este ciclo por oito a dez vezes.</li><li>Observe como o corpo e a mente se sentem ao final.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> Como minha respiração muda quando presto atenção nela?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Use esta técnica em um momento de tensão ao longo do dia.</div>
+    </div>
+    <div class="affirmation">&ldquo;Minha respiração me traz de volta ao momento presente.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual60" >
+  <summary class="ritual-summary">
+    <span class="num">60</span>
+    <span class="htxt">
+      <span class="cat">Ação prática</span><br>
+      <span class="ttl">O Ritual do Corpo em Movimento</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Incorporar movimento à rotina.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">15 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Espaço livre, Roupas confortáveis</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Escolha um tipo de movimento que você goste ou tenha curiosidade em experimentar.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Separe de 10 a 15 minutos sem interrupções.</li><li>Comece com alongamentos leves.</li><li>Realize o movimento escolhido — caminhada, dança, exercícios simples.</li><li>Observe as sensações no corpo durante o movimento.</li><li>Finalize com uma respiração profunda e consciente.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> Como meu corpo se sente quando dedico um tempo ao movimento?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Agende um novo momento de movimento nos próximos dias.</div>
+    </div>
+    <div class="affirmation">&ldquo;Meu corpo merece movimento e cuidado regular.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual61" >
+  <summary class="ritual-summary">
+    <span class="num">61</span>
+    <span class="htxt">
+      <span class="cat">Reflexão pessoal</span><br>
+      <span class="ttl">A Nutrição da Minha Vitalidade</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Refletir sobre hábitos de autocuidado.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">15 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Caderno, Caneta</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Pense nos hábitos de sono, alimentação e descanso dos últimos dias.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Avalie, de 0 a 10, como está cuidando do seu corpo atualmente.</li><li>Liste um hábito de autocuidado que gostaria de fortalecer.</li><li>Escreva um pequeno passo realista para começar esta semana.</li><li>Identifique um obstáculo provável e como lidar com ele.</li><li>Escreva uma frase de compromisso com seu próprio cuidado.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> Como cuidar melhor do meu corpo impacta minha energia para prosperar?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Dê o pequeno passo de autocuidado definido ainda hoje.</div>
+    </div>
+    <div class="affirmation">&ldquo;Cuidar de mim é parte do meu caminho de prosperidade.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual62" >
+  <summary class="ritual-summary">
+    <span class="num">62</span>
+    <span class="htxt">
+      <span class="cat">Exercício de observação</span><br>
+      <span class="ttl">O Desapego das Distrações</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Identificar desperdícios de atenção.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">15 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Caderno, Caneta</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Observe, por algumas horas, quando e por que recorre a distrações automáticas.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Anote cada vez que perceber uma distração automática.</li><li>Escreva o que sentia logo antes de recorrer a ela.</li><li>Identifique um padrão comum entre essas situações.</li><li>Escolha uma distração para reduzir conscientemente amanhã.</li><li>Escreva uma alternativa mais alinhada ao que você realmente precisa nesses momentos.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> O que estou evitando sentir quando me distraio automaticamente?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Pratique a alternativa escolhida na próxima vez que sentir vontade de se distrair.</div>
+    </div>
+    <div class="affirmation">&ldquo;Posso escolher, com mais consciência, onde coloco minha atenção.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual63" >
+  <summary class="ritual-summary">
+    <span class="num">63</span>
+    <span class="htxt">
+      <span class="cat">Planejamento</span><br>
+      <span class="ttl">O Poder da Rotina Matinal</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Construir uma rotina simples de início do dia.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">15 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Caderno, Caneta</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Pense em como costuma começar seus dias atualmente.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Escreva como é sua manhã típica hoje.</li><li>Escolha de duas a três práticas simples para incluir no início do dia.</li><li>Escreva a ordem em que gostaria de realizá-las.</li><li>Defina um horário realista para começar essa rotina.</li><li>Escreva o que espera sentir ao praticá-la com constância.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> Como o início do meu dia influencia o restante dele?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Experimente a nova rotina matinal amanhã cedo.</div>
+    </div>
+    <div class="affirmation">&ldquo;Uma manhã mais consciente me prepara para um dia mais pleno.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual64" >
+  <summary class="ritual-summary">
+    <span class="num">64</span>
+    <span class="htxt">
+      <span class="cat">Exercício de observação</span><br>
+      <span class="ttl">A Reconexão com a Natureza</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Praticar observação consciente do ambiente natural.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">15 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Espaço ao ar livre, se possível</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Escolha um espaço com algum contato com a natureza — praça, quintal, ou uma janela com vista para o céu.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Observe o céu, uma árvore, ou qualquer elemento natural por alguns minutos.</li><li>Note detalhes que normalmente passam despercebidos.</li><li>Respire profundamente enquanto observa.</li><li>Escreva o que essa observação trouxe para sua mente.</li><li>Repita, se possível, em outro momento do dia.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> O que a natureza me lembra sobre ciclos, paciência e crescimento?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Reserve um momento de contato com a natureza amanhã também.</div>
+    </div>
+    <div class="affirmation">&ldquo;Posso encontrar calma reconectando-me com o ambiente natural.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual65" >
+  <summary class="ritual-summary">
+    <span class="num">65</span>
+    <span class="htxt">
+      <span class="cat">Planejamento</span><br>
+      <span class="ttl">O Foco naquilo que Importa</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Priorizar atividades importantes.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">15 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Caderno, Caneta</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Pense nas atividades que ocuparam a maior parte do seu tempo nos últimos dias.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Liste suas cinco principais atividades recentes.</li><li>Marque quais realmente contribuem para o que você valoriza.</li><li>Marque quais consomem tempo sem retorno real.</li><li>Escolha uma atividade de baixo valor para reduzir esta semana.</li><li>Escolha uma atividade importante para priorizar em seu lugar.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> Meu tempo está alinhado com o que realmente importa para mim?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Aplique essa troca de prioridade já nos próximos dias.</div>
+    </div>
+    <div class="affirmation">&ldquo;Posso escolher, com mais clareza, onde invisto meu tempo.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual66" >
+  <summary class="ritual-summary">
+    <span class="num">66</span>
+    <span class="htxt">
+      <span class="cat">Pequena decisão</span><br>
+      <span class="ttl">A Renovação da Minha Intenção</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Revisar objetivos e compromissos.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">15 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Caderno, Caneta</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Revise os rituais 56 a 65 antes de escrever.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Escreva os compromissos que assumiu consigo mesmo(a) até aqui no protocolo.</li><li>Avalie quais estão sendo cumpridos e quais precisam de ajuste.</li><li>Escreva uma intenção renovada para os próximos dias.</li><li>Escolha uma prática deste dia para manter com mais constância.</li><li>Escreva uma frase de renovação pessoal.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> O que preciso renovar em mim para sustentar minha energia e minhas intenções?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Pratique a ação escolhida já amanhã pela manhã.</div>
+    </div>
+    <div class="affirmation">&ldquo;Renovo minha intenção e meu compromisso comigo mesmo(a).&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<section class="journey-hero" id="jornada7" style="background:linear-gradient(160deg,#8A5A2A 0%,#241044 75%);">
+  <div class="day-eyebrow">Jornada 7 de 7</div>
+  <div class="icon-big"><svg class="orn-icon" width="46" height="46" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M12 42L10 24L22 34L32 18L42 34L54 24L52 42H12Z" stroke="#E8CC83" stroke-width="1.3" stroke-linejoin="round"/>
+<line x1="12" y1="48" x2="52" y2="48" stroke="#E8CC83" stroke-width="1.3"/>
+</svg></div>
+  <h2>Ativação da Nova Identidade</h2>
+  <div class="tema">&ldquo;Transformando intenções em decisões e atitudes consistentes.&rdquo;</div>
+  <p class="intro">A jornada final integra tudo o que foi vivido até aqui. É hora de transformar reflexões em identidade, intenções em decisões e aprendizados em uma direção clara para os próximos passos. Esta não é uma conclusão, mas um novo início, sustentado por tudo o que você já construiu.</p>
+  <span class="range-badge">Rituais 67 a 77</span>
+</section>
+<details class="ritual-card" id="ritual67" open>
+  <summary class="ritual-summary">
+    <span class="num">67</span>
+    <span class="htxt">
+      <span class="cat">Escrita reflexiva</span><br>
+      <span class="ttl">A Visão da Minha Nova Identidade</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Descrever a pessoa que deseja se tornar.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">20 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Caderno, Caneta</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Pense na pessoa que você está se tornando ao longo deste protocolo.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Descreva, em detalhes, como essa nova identidade pensa, fala e age.</li><li>Escreva três qualidades centrais dessa identidade.</li><li>Compare com quem você era no início deste protocolo.</li><li>Escreva o que já começou a mudar em você.</li><li>Dê um nome ou frase simbólica para essa nova identidade.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> O que dessa nova identidade já está presente em mim, mesmo que ainda em construção?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Aja, em uma pequena decisão hoje, como essa nova identidade agiria.</div>
+    </div>
+    <div class="affirmation">&ldquo;Estou me tornando, aos poucos, a pessoa que desejo ser.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual68" >
+  <summary class="ritual-summary">
+    <span class="num">68</span>
+    <span class="htxt">
+      <span class="cat">Escrita reflexiva</span><br>
+      <span class="ttl">A Carta do Meu Futuro</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Escrever uma visão de futuro desejado.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">20 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Papel, Caneta</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Imagine-se daqui a um ano, tendo seguido este caminho com consistência.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Escreva uma carta de você, no futuro, para você, no presente.</li><li>Descreva como está sua relação com dinheiro, merecimento e relações nesse futuro.</li><li>Escreva um conselho que esse “futuro você” daria para hoje.</li><li>Escreva um agradecimento pelo esforço que você está fazendo agora.</li><li>Guarde esta carta para reler futuramente.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> O que meu futuro desejado me pede para priorizar a partir de hoje?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Defina uma data futura para reler esta carta.</div>
+    </div>
+    <div class="affirmation">&ldquo;Estou construindo, hoje, as bases do futuro que desejo.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual69" >
+  <summary class="ritual-summary">
+    <span class="num">69</span>
+    <span class="htxt">
+      <span class="cat">Organização prática</span><br>
+      <span class="ttl">O Mapa da Minha Prosperidade</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Organizar objetivos pessoais e financeiros.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">20 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Caderno, Caneta</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Pense nos seus objetivos pessoais e financeiros para os próximos meses.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Liste de três a cinco objetivos importantes para esse período.</li><li>Organize-os por ordem de prioridade.</li><li>Para o objetivo principal, escreva um passo prático para os próximos 30 dias.</li><li>Escreva um recurso que já possui para alcançá-lo.</li><li>Escreva um possível obstáculo e como pretende lidar com ele.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> Meus objetivos refletem a prosperidade que defini para mim mesmo(a) nos primeiros dias?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Dê o passo prático definido para o objetivo principal nesta semana.</div>
+    </div>
+    <div class="affirmation">&ldquo;Tenho clareza sobre meus objetivos e um caminho para alcançá-los.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual70" >
+  <summary class="ritual-summary">
+    <span class="num">70</span>
+    <span class="htxt">
+      <span class="cat">Pequena decisão</span><br>
+      <span class="ttl">O Ritual da Decisão</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Escolher uma decisão importante.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">15 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Caderno, Caneta</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Pense em uma decisão importante que você vem adiando.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Escreva a decisão com clareza.</li><li>Liste prós e contras de cada caminho possível.</li><li>Observe qual opção traz mais alinhamento com a identidade que você quer construir.</li><li>Tome a decisão, mesmo que ainda precise de ajustes práticos depois.</li><li>Escreva o primeiro passo concreto dessa decisão.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> O que me impede de decidir, e isso ainda é um motivo válido hoje?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Dê o primeiro passo concreto desta decisão nos próximos dias.</div>
+    </div>
+    <div class="affirmation">&ldquo;Posso tomar decisões importantes com clareza e responsabilidade.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual71" >
+  <summary class="ritual-summary">
+    <span class="num">71</span>
+    <span class="htxt">
+      <span class="cat">Planejamento</span><br>
+      <span class="ttl">A Identidade que Eu Escolho Construir</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Definir valores e comportamentos.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">15 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Caderno, Caneta</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Pense nos valores que você quer que guiem suas próximas decisões.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Liste de três a cinco valores centrais para você hoje.</li><li>Para cada valor, escreva um comportamento prático que o representa.</li><li>Avalie se suas atitudes recentes refletem esses valores.</li><li>Escolha um comportamento para fortalecer esta semana.</li><li>Escreva uma frase que resuma essa identidade escolhida.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> Meus valores declarados e minhas atitudes diárias estão alinhados?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Pratique o comportamento escolhido já hoje.</div>
+    </div>
+    <div class="affirmation">&ldquo;Escolho construir minha identidade através de atitudes consistentes.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual72" >
+  <summary class="ritual-summary">
+    <span class="num">72</span>
+    <span class="htxt">
+      <span class="cat">Planejamento</span><br>
+      <span class="ttl">O Compromisso com a Ação</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Transformar objetivos em tarefas.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">15 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Caderno, Caneta</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Revise o mapa de prosperidade do ritual 69.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Escolha um objetivo prioritário.</li><li>Transforme-o em três tarefas pequenas e específicas.</li><li>Escreva quando pretende realizar cada tarefa.</li><li>Escreva como vai saber que cada tarefa foi concluída.</li><li>Escreva um compromisso com a realização dessas tarefas.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> O que diferencia um objetivo de uma lista de tarefas realizáveis?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Realize a primeira tarefa definida ainda esta semana.</div>
+    </div>
+    <div class="affirmation">&ldquo;Transformo minhas intenções em ações concretas, uma de cada vez.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual73" >
+  <summary class="ritual-summary">
+    <span class="num">73</span>
+    <span class="htxt">
+      <span class="cat">Pequena decisão</span><br>
+      <span class="ttl">O Ritual da Disciplina</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Criar um compromisso diário possível.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">15 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Caderno, Caneta</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Pense em uma prática simples que, se feita diariamente, sustentaria sua evolução.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Escolha uma prática pequena e realista para repetir todos os dias.</li><li>Escreva por que essa prática específica importa para você.</li><li>Escreva o horário ou contexto em que vai realizá-la.</li><li>Escreva como vai acompanhar essa constância.</li><li>Comece a prática ainda hoje, mesmo que de forma simples.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> O que a disciplina, feita com leveza, pode construir ao longo do tempo?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Realize a prática escolhida hoje e amanhã, como início da constância.</div>
+    </div>
+    <div class="affirmation">&ldquo;Minha constância, mesmo pequena, constrói resultados duradouros.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual74" >
+  <summary class="ritual-summary">
+    <span class="num">74</span>
+    <span class="htxt">
+      <span class="cat">Reconhecimento pessoal</span><br>
+      <span class="ttl">A Celebração da Minha Evolução</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Reconhecer mudanças e aprendizados.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">15 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Caderno, Caneta</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Revise rapidamente anotações ou lembranças dos sete dias deste protocolo.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Liste três mudanças que percebeu em si ao longo do protocolo.</li><li>Escreva o aprendizado mais significativo até agora.</li><li>Escreva um momento específico em que sentiu a mudança acontecendo.</li><li>Celebre essa evolução de alguma forma simples e pessoal.</li><li>Escreva uma frase de reconhecimento por ter chegado até aqui.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> O que mudou em mim nestes sete dias, mesmo que de forma sutil?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Compartilhe essa celebração com alguém que apoiou sua jornada.</div>
+    </div>
+    <div class="affirmation">&ldquo;Reconheço e celebro minha evolução, por menor que pareça aos outros.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual75" >
+  <summary class="ritual-summary">
+    <span class="num">75</span>
+    <span class="htxt">
+      <span class="cat">Escrita reflexiva</span><br>
+      <span class="ttl">A Declaração da Abundância</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Registrar compromissos com a própria prosperidade.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">15 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Caderno, Caneta</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Revise a declaração de prosperidade escrita no ritual 10.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Releia sua declaração inicial de prosperidade.</li><li>Escreva o que permanece verdadeiro e o que você atualizaria hoje.</li><li>Escreva uma nova declaração de abundância, mais alinhada com quem você é agora.</li><li>Escreva três compromissos práticos para sustentar essa declaração.</li><li>Assine a declaração, como um gesto simbólico de compromisso.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> O que mudou na minha relação com a prosperidade desde o primeiro dia?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Guarde esta declaração em um lugar que possa revisitar com frequência.</div>
+    </div>
+    <div class="affirmation">&ldquo;Minha abundância se constrói através de escolhas diárias e conscientes.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual76" >
+  <summary class="ritual-summary">
+    <span class="num">76</span>
+    <span class="htxt">
+      <span class="cat">Planejamento</span><br>
+      <span class="ttl">O Ritual do Novo Ciclo</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Planejar os próximos 30 dias.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">20 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Caderno, Caneta, Calendário (opcional)</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Pense em como deseja sustentar o que construiu nos próximos 30 dias.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Escolha de três a cinco práticas deste protocolo para continuar praticando.</li><li>Escreva a frequência realista de cada prática.</li><li>Escreva um objetivo simples para os próximos 30 dias.</li><li>Escreva como vai lembrar de manter essas práticas.</li><li>Escreva uma frase de intenção para este novo ciclo.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> O que preciso manter simples para sustentar esta mudança a longo prazo?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Agende, ainda hoje, um lembrete para revisar este plano em 30 dias.</div>
+    </div>
+    <div class="affirmation">&ldquo;Meu novo ciclo se constrói com constância, não com perfeição.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<details class="ritual-card" id="ritual77" >
+  <summary class="ritual-summary">
+    <span class="num">77</span>
+    <span class="htxt">
+      <span class="cat">Ação prática</span><br>
+      <span class="ttl">A Coroação da Nova Identidade</span>
+    </span>
+    <span class="chev">&#9656;</span>
+  </summary>
+  <div class="ritual-body">
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Objetivo</span><span class="v">Encerrar a jornada e estabelecer próximos passos.</span></div>
+      <div class="meta-chip"><span class="k">Tempo</span><span class="v">20 minutos</span></div>
+    </div>
+    <div class="meta-chips">
+      <div class="meta-chip"><span class="k">Materiais</span><span class="v">Caderno, Caneta, Objeto simbólico (opcional)</span></div>
+    </div>
+    <div class="sec-lbl">Preparação</div>
+    <p class="prep">Reserve um momento tranquilo e especial para encerrar esta jornada de sete dias.</p>
+    <div class="sec-lbl">Passo a Passo</div>
+    <ol class="steps"><li>Releia brevemente suas anotações ou lembranças do protocolo inteiro.</li><li>Escreva as três maiores transformações que reconhece em si.</li><li>Escreva uma mensagem de encerramento para si mesmo(a).</li><li>Realize um pequeno gesto simbólico de celebração.</li><li>Escreva os próximos passos que pretende dar a partir de amanhã.</li></ol>
+    <div class="rb-grid">
+      <div class="reflection-box"><strong>Reflexão:</strong> Quem eu me tornei ao longo destes sete dias, e quem escolho continuar sendo?</div>
+      <div class="action-box"><strong>Ação prática:</strong> Compartilhe sua conclusão com alguém importante para você, se desejar.</div>
+    </div>
+    <div class="affirmation">&ldquo;Encerro esta jornada levando comigo tudo o que construí.&rdquo;</div>
+    <div class="sec-lbl">Espaço para Anotações</div>
+    <div class="notes-area">
+      <div class="ln"></div><div class="ln"></div><div class="ln"></div>
+    </div>
+  </div>
+</details>
+<section class="section">
+  <div class="kicker">Planilha Pessoal</div>
+  <h2 class="sec-title">Acompanhamento dos 7 Dias</h2>
+  <div class="sec-body"><table class="tracker"><thead><tr><th>Jornada</th><th>Concluída</th></tr></thead><tbody><tr><td>Dia 1 &mdash; Quebra da Crença de Escassez</td><td class="chk"><span class="checkbox"></span></td></tr><tr><td>Dia 2 &mdash; Reencontro com o Seu Valor</td><td class="chk"><span class="checkbox"></span></td></tr><tr><td>Dia 3 &mdash; Liberação das Feridas Antigas</td><td class="chk"><span class="checkbox"></span></td></tr><tr><td>Dia 4 &mdash; Dissolução do Medo de Receber</td><td class="chk"><span class="checkbox"></span></td></tr><tr><td>Dia 5 &mdash; Cura dos Laços e Relações</td><td class="chk"><span class="checkbox"></span></td></tr><tr><td>Dia 6 &mdash; Recarga da Energia Vital</td><td class="chk"><span class="checkbox"></span></td></tr><tr><td>Dia 7 &mdash; Ativação da Nova Identidade</td><td class="chk"><span class="checkbox"></span></td></tr></tbody></table></div>
+</section><section class="section">
+  <div class="kicker">Olhando para Trás</div>
+  <h2 class="sec-title">Revisão das Principais Descobertas</h2>
+  <div class="sec-body"><div class="writing"><p class="font-italic" style="color:var(--roxo-ametista);font-size:14.5px;">A crença mais importante que ressignifiquei nesta semana foi...</p><div class="ln"></div><div class="ln" style="margin-top:10px;"></div><p class="font-italic" style="color:var(--roxo-ametista);font-size:14.5px;">A maior mudança que percebi em mim foi...</p><div class="ln"></div><div class="ln" style="margin-top:10px;"></div><p class="font-italic" style="color:var(--roxo-ametista);font-size:14.5px;">Uma coisa que aprendi sobre minha relação com dinheiro e merecimento foi...</p><div class="ln"></div><div class="ln" style="margin-top:10px;"></div></div></div>
+</section><section class="section">
+  <div class="kicker">Próximos Passos</div>
+  <h2 class="sec-title">Plano para os Próximos 30 Dias</h2>
+  <div class="sec-body">
+<p>Use este espaço para planejar como pretende sustentar, nos próximos 30 dias, o que construiu ao longo deste protocolo.</p>
+<div class="sec-lbl">Práticas que vou manter</div>
+<div class="writing"><div class="ln"></div><div class="ln" style="margin-top:10px;"></div><div class="ln" style="margin-top:10px;"></div></div>
+<div class="sec-lbl">Meu objetivo principal para este período</div>
+<div class="writing"><div class="ln"></div><div class="ln" style="margin-top:10px;"></div></div>
+</div>
+</section><section class="section">
+  <div class="kicker">Meu Compromisso</div>
+  <h2 class="sec-title">Carta de Compromisso Pessoal</h2>
+  <div class="sec-body">
+<p class="font-italic" style="text-align:center;">Escreva, em suas próprias palavras, um compromisso pessoal com a jornada que você construiu nestes sete dias. Não existe forma certa de preencher esta página — ela é sua.</p>
+<div class="writing" style="margin-top:14px;"><div class="ln" style="margin-bottom:12px;"></div><div class="ln" style="margin-bottom:12px;"></div><div class="ln" style="margin-bottom:12px;"></div><div class="ln" style="margin-bottom:12px;"></div><div class="ln" style="margin-bottom:12px;"></div><div class="ln" style="margin-bottom:12px;"></div><div class="ln" style="margin-bottom:12px;"></div></div>
+<div class="sig-row"><div class="sig">Assinatura</div><div class="sig">Data</div></div>
+</div>
+</section><section class="section" id="encerramento"><div class="kicker">Até Breve</div><h2 class="sec-title">Encerramento</h2><div class="sec-body"><p>Você chegou ao fim do Protocolo de 7 Dias — mas este não é, de forma alguma, o fim do caminho.</p><p>Os 77 rituais que você percorreu não foram pensados para serem feitos uma única vez. Eles são um convite permanente a observar, com mais honestidade e gentileza, a sua relação com o dinheiro, o merecimento, as emoções, as oportunidades e a realização pessoal.</p><p>Volte a eles sempre que precisar. Releia suas anotações. Celebre o que já mudou e tenha paciência com o que ainda está em construção.</p><p>A prosperidade que você está construindo não depende de sorte, nem de fórmulas mágicas — depende da atenção e do cuidado que você escolhe oferecer a si mesmo(a), um dia de cada vez.</p></div></section><section class="section" style="text-align:center;">
+  <div class="kicker">Com Gratidão</div>
+  <div class="sec-body" style="text-align:center;"><p>Obrigado(a) por reservar estes sete dias para si.</p><p>Esperamos que o Método Reset da Abundância tenha sido um espaço de reflexão honesta, acolhimento e pequenos passos reais em direção à prosperidade que você deseja construir.</p><p>Que esta jornada continue, no seu próprio ritmo, muito além destas páginas.</p></div>
+  <div style="margin-top:18px;"><svg class="orn-icon" width="44" height="44" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M32 54C32 54 14 46 14 30C14 22 20 16 24 16C28 16 32 22 32 30C32 22 36 16 40 16C44 16 50 22 50 30C50 46 32 54 32 54Z" stroke="#D4A64A" stroke-width="1.3"/>
+<path d="M32 54C32 54 20 44 24 32C26.5 24.5 32 22 32 22C32 22 37.5 24.5 40 32C44 44 32 54 32 54Z" stroke="#D4A64A" stroke-width="1.3"/>
+<path d="M32 54V24" stroke="#D4A64A" stroke-width="1.1"/>
+<path d="M10 40C10 40 16 44 22 42" stroke="#D4A64A" stroke-width="1" stroke-linecap="round"/>
+<path d="M54 40C54 40 48 44 42 42" stroke="#D4A64A" stroke-width="1" stroke-linecap="round"/>
+</svg></div>
+</section>
+<div class="footer-note">Método Reset da Abundância &middot; Protocolo de 7 Dias &middot; 77 Rituais</div>
+</div>
+<a href="#topo" class="back-top" aria-label="Voltar ao topo">&#8593;</a>
+<button type="button" class="pdf-btn" id="savePdfBtn" aria-label="Salvar em PDF">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 11v6"/><path d="M9.5 14.5 12 17l2.5-2.5"/></svg>
+  Salvar em PDF
+</button>
+<script>
+(function(){
+  var btn = document.getElementById('savePdfBtn');
+  if (!btn) return;
+  var reopen = [];
+  btn.addEventListener('click', function(){
+    reopen = [];
+    document.querySelectorAll('details.ritual-card').forEach(function(d){
+      if (!d.open) { reopen.push(d); d.open = true; }
+    });
+    window.print();
+  });
+  window.addEventListener('afterprint', function(){
+    reopen.forEach(function(d){ d.open = false; });
+    reopen = [];
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Biblioteca de Afirmações — Método Reset da Abundância</title>
+<meta name="description" content="70 afirmações originais, organizadas por tema, para fortalecer sua relação com a prosperidade.">
+<link rel="icon" href="data:,">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,600&family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&display=swap');
+
+:root{
+  --roxo-profundo:#241044;
+  --roxo-ametista:#55217D;
+  --roxo-secundario:#75469A;
+  --dourado:#D4A64A;
+  --dourado-claro:#E8CC83;
+  --creme:#F8F1E9;
+  --marfim:#FFFDF9;
+  --rosa-suave:#F1DFE8;
+  --texto:#302637;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html{scroll-behavior:smooth;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:"Montserrat",-apple-system,"Segoe UI",sans-serif;
+  background:var(--marfim);
+  color:var(--texto);
+  font-size:16px;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+  padding-bottom:40px;
+}
+h1,h2,h3,.font-display{font-family:"Playfair Display",serif;font-weight:700;margin:0;}
+.font-italic{font-family:"Playfair Display",serif;font-style:italic;font-weight:500;}
+a{color:inherit;}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px;}
+
+/* ---------- Topbar ---------- */
+.topbar{
+  position:sticky;top:0;z-index:50;
+  background:rgba(36,16,68,.97);color:var(--marfim);
+  backdrop-filter:blur(6px);
+  padding:12px 16px;
+  display:flex;align-items:center;justify-content:space-between;
+  box-shadow:0 2px 10px rgba(0,0,0,.15);
+}
+.topbar .tb-title{font-family:"Playfair Display",serif;font-weight:700;font-size:14.5px;letter-spacing:.2px;}
+.topbar .tb-fav{
+  background:none;border:1px solid var(--dourado-claro);color:var(--dourado-claro);
+  font-size:11.5px;letter-spacing:.5px;padding:6px 11px;border-radius:20px;cursor:pointer;
+  font-family:"Montserrat",sans-serif;
+}
+.topbar .tb-fav.active{background:var(--dourado-claro);color:var(--roxo-profundo);}
+
+.catnav{
+  position:sticky;top:46px;z-index:49;
+  display:flex;overflow-x:auto;gap:8px;
+  background:var(--roxo-profundo);
+  padding:9px 12px;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+}
+.catnav::-webkit-scrollbar{display:none;}
+.catnav button{
+  flex:0 0 auto;border:1px solid rgba(232,204,131,.35);background:rgba(255,255,255,.07);
+  color:var(--rosa-suave);font-size:12px;letter-spacing:.2px;padding:6px 13px;border-radius:16px;
+  white-space:nowrap;cursor:pointer;font-family:"Montserrat",sans-serif;
+}
+.catnav button.active{background:var(--dourado);color:var(--roxo-profundo);font-weight:600;border-color:var(--dourado);}
+
+/* ---------- Hero / afirmação do dia ---------- */
+.hero{
+  background:radial-gradient(ellipse at 30% 0%, var(--roxo-ametista) 0%, var(--roxo-profundo) 75%);
+  color:var(--marfim);text-align:center;padding:30px 24px 26px 24px;margin-bottom:4px;
+}
+.hero .eyebrow{letter-spacing:3px;font-size:10.5px;color:var(--dourado-claro);text-transform:uppercase;margin-bottom:10px;}
+.hero .orn svg{width:34px;height:34px;}
+.hero h1{font-size:21px;line-height:1.3;margin:6px 0;}
+.hero .quote{font-family:"Playfair Display",serif;font-style:italic;font-size:18px;line-height:1.4;color:var(--dourado-claro);margin:14px 0;padding:0 6px;}
+.hero .sub{font-size:12px;color:var(--rosa-suave);letter-spacing:.3px;}
+.hero .hero-actions{display:flex;justify-content:center;gap:10px;margin-top:14px;}
+.hero-actions button{
+  border:1px solid var(--dourado-claro);background:none;color:var(--dourado-claro);
+  font-size:12px;padding:7px 14px;border-radius:18px;cursor:pointer;font-family:"Montserrat",sans-serif;
+  display:flex;align-items:center;gap:5px;
+}
+.hero-actions button.liked{background:var(--dourado-claro);color:var(--roxo-profundo);}
+
+/* ---------- Intro text ---------- */
+.intro{padding:18px 4px 6px 4px;font-size:13.5px;color:var(--roxo-secundario);text-align:center;}
+
+/* ---------- Cards ---------- */
+.cat-section{padding:18px 0 6px 0;}
+.cat-section-title{display:flex;align-items:center;gap:8px;margin:0 0 10px 2px;}
+.cat-section-title .ico svg{width:20px;height:20px;}
+.cat-section-title h2{font-size:16px;color:var(--roxo-profundo);}
+.cards{display:flex;flex-direction:column;gap:10px;}
+.aff-card{
+  background:var(--creme);border:1px solid #EEE1CB;border-radius:14px;
+  padding:16px 16px 12px 16px;position:relative;
+}
+.aff-card .txt{font-family:"Playfair Display",serif;font-style:italic;color:var(--roxo-ametista);font-size:15.5px;line-height:1.45;margin-bottom:10px;}
+.aff-card .row{display:flex;justify-content:flex-end;gap:6px;}
+.aff-card button{
+  border:none;background:none;color:var(--roxo-secundario);font-size:18px;cursor:pointer;
+  padding:4px 7px;border-radius:8px;line-height:1;
+}
+.aff-card button.fav.active{color:var(--dourado);}
+.aff-card .toast{
+  position:absolute;right:14px;top:-10px;background:var(--roxo-ametista);color:var(--marfim);
+  font-size:10.5px;padding:3px 9px;border-radius:10px;opacity:0;transition:opacity .25s ease;pointer-events:none;
+}
+.aff-card .toast.show{opacity:1;}
+
+.empty-state{text-align:center;color:var(--roxo-secundario);font-size:14px;padding:50px 20px;}
+
+.back-top{
+  position:fixed;right:16px;bottom:16px;z-index:60;
+  width:44px;height:44px;border-radius:50%;
+  background:var(--roxo-ametista);color:var(--marfim);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 3px 12px rgba(0,0,0,.25);text-decoration:none;font-size:18px;opacity:.9;
+}
+.footer-note{text-align:center;font-size:11.5px;color:var(--roxo-secundario);padding:28px 0 6px 0;}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <span class="tb-title">Biblioteca de Afirmações</span>
+  <button class="tb-fav" id="btn-fav-filter">★ Favoritas</button>
+</div>
+<nav class="catnav" id="catnav"></nav>
+
+<section class="hero" id="topo">
+  <div class="eyebrow">Afirmação do Dia</div>
+  <div class="orn">
+    <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M32 54C32 54 14 46 14 30C14 22 20 16 24 16C28 16 32 22 32 30C32 22 36 16 40 16C44 16 50 22 50 30C50 46 32 54 32 54Z" stroke="#E8CC83" stroke-width="1.3"/></svg>
+  </div>
+  <h1>Método Reset da Abundância</h1>
+  <div class="quote" id="hero-quote">—</div>
+  <div class="sub" id="hero-cat">—</div>
+  <div class="hero-actions">
+    <button id="hero-copy">⧉ Copiar</button>
+    <button id="hero-fav">♡ Favoritar</button>
+  </div>
+</section>
+
+<div class="wrap">
+  <p class="intro">70 afirmações originais, organizadas em 7 temas. Toque em qualquer categoria acima para navegar, ou role a página. Toque no coração para guardar suas favoritas — elas ficam salvas neste navegador.</p>
+  <div id="content"></div>
+  <div class="footer-note">Método Reset da Abundância &middot; Protocolo de 7 Dias &middot; 77 Rituais</div>
+</div>
+
+<a href="#topo" class="back-top" aria-label="Voltar ao topo">&#8593;</a>
+
+<script>
+(function(){
+
+const ICON = {
+  lotus: `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M32 54C32 54 14 46 14 30C14 22 20 16 24 16C28 16 32 22 32 30C32 22 36 16 40 16C44 16 50 22 50 30C50 46 32 54 32 54Z" stroke="#D4A64A" stroke-width="1.3"/></svg>`,
+  mirror: `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><ellipse cx="32" cy="28" rx="16" ry="20" stroke="#D4A64A" stroke-width="1.3"/><line x1="32" y1="48" x2="32" y2="56" stroke="#D4A64A" stroke-width="1.3"/><line x1="22" y1="56" x2="42" y2="56" stroke="#D4A64A" stroke-width="1.3"/></svg>`,
+  leaf: `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M14 50C14 50 12 26 32 14C52 26 50 50 50 50C50 50 32 58 14 50Z" stroke="#D4A64A" stroke-width="1.3"/><path d="M32 14V50" stroke="#D4A64A" stroke-width="1"/></svg>`,
+  crystal: `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M22 10H42L52 26L32 56L12 26L22 10Z" stroke="#D4A64A" stroke-width="1.3" stroke-linejoin="round"/><path d="M12 26H52" stroke="#D4A64A" stroke-width="1"/><path d="M32 26V56" stroke="#D4A64A" stroke-width="1"/></svg>`,
+  rings: `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="24" cy="32" r="14" stroke="#D4A64A" stroke-width="1.3"/><circle cx="40" cy="32" r="14" stroke="#D4A64A" stroke-width="1.3"/></svg>`,
+  sunrise: `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M14 40C14 29 22 20 32 20C42 20 50 29 50 40" stroke="#D4A64A" stroke-width="1.3"/><line x1="8" y1="40" x2="56" y2="40" stroke="#D4A64A" stroke-width="1.3"/></svg>`,
+  crown: `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 42L10 24L22 34L32 18L42 34L54 24L52 42H12Z" stroke="#D4A64A" stroke-width="1.3" stroke-linejoin="round"/><line x1="12" y1="48" x2="52" y2="48" stroke="#D4A64A" stroke-width="1.3"/></svg>`
+};
+
+const CATEGORIES = [
+  { id:"crencas", nome:"Crenças", icon:"lotus", frases:[
+    "Eu posso aprender uma nova forma de lidar com dinheiro, no meu tempo.",
+    "As crenças que herdei não precisam ser as que eu carrego para sempre.",
+    "Eu permito que minha relação com a prosperidade mude, aos poucos.",
+    "Questionar uma crença antiga é um ato de coragem, não de traição.",
+    "Eu escolho acreditar no que me aproxima do que desejo construir.",
+    "Nem toda crença sobre dinheiro que ouvi quando criança é verdade para mim hoje.",
+    "Eu tenho o direito de reescrever a história que contam sobre o meu dinheiro.",
+    "Minha mente pode se abrir para novas possibilidades financeiras.",
+    "Eu observo meus pensamentos sobre dinheiro sem me deixar definir por eles.",
+    "Mudar de crença é um processo — e eu estou nele."
+  ]},
+  { id:"autoestima", nome:"Autoestima", icon:"mirror", frases:[
+    "Eu mereço receber na mesma medida em que ofereço.",
+    "Meu valor não depende de quanto eu produzo hoje.",
+    "Eu posso descansar sem precisar justificar.",
+    "Reconhecer minhas conquistas não é vaidade, é verdade.",
+    "Eu sou capaz de cuidar bem do que já conquistei.",
+    "Meu esforço importa, mas não define sozinho o meu valor.",
+    "Eu posso celebrar meu progresso, mesmo o que ainda não terminou.",
+    "Receber o bem não me torna menos merecedora dele.",
+    "Eu me permito ser reconhecida pelo que já sou.",
+    "Meu valor não precisa ser provado o tempo todo."
+  ]},
+  { id:"passado", nome:"Experiências Passadas", icon:"leaf", frases:[
+    "O que vivi no passado me ensinou — mas não precisa me definir hoje.",
+    "Eu honro de onde vim, sem me prender a isso.",
+    "Minha história financeira pode ter um novo capítulo.",
+    "Eu posso aprender com a escassez sem continuar vivendo nela.",
+    "O que foi difícil ontem não precisa ser profecia para amanhã.",
+    "Eu carrego a sabedoria do que vivi, não o peso disso.",
+    "Minha realidade financeira de hoje é diferente da de ontem.",
+    "Eu permito que velhas feridas financeiras comecem a cicatrizar.",
+    "Reconhecer o passado é diferente de reviver o passado.",
+    "Eu escolho o que levo comigo — e o que deixo para trás."
+  ]},
+  { id:"receber", nome:"Medo de Receber", icon:"crystal", frases:[
+    "Eu posso receber o bem sem precisar retribuir imediatamente.",
+    "Aceitar ajuda não me torna incapaz.",
+    "Eu permito que coisas boas cheguem até mim com naturalidade.",
+    "Pedir o que preciso é um ato de clareza, não de fraqueza.",
+    "Eu posso ser vista sem perder minha essência.",
+    "Receber um elogio, um presente ou uma oportunidade não me obriga a nada.",
+    "Eu mereço o bem que já está a caminho.",
+    "Cobrar o que é justo não me torna menos generosa.",
+    "Eu deixo o bem entrar, sem desconfiar de cada detalhe.",
+    "Meus limites são parte do meu valor, não uma falha dele."
+  ]},
+  { id:"relacoes", nome:"Relacionamentos", icon:"rings", frases:[
+    "Eu posso falar sobre dinheiro com clareza e respeito.",
+    "Pedir apoio é inteligência, não fraqueza.",
+    "Eu escolho relações que também cuidam da minha prosperidade.",
+    "Posso negociar sem medo de desagradar.",
+    "O sucesso de outras pessoas não limita o meu.",
+    "Eu posso dizer não a pedidos que comprometem minha estabilidade.",
+    "Minha rede de apoio cresce quando eu também contribuo.",
+    "Comunicar uma necessidade financeira é um ato de honestidade.",
+    "Eu posso aprender sobre dinheiro com quem já trilhou esse caminho.",
+    "Relações saudáveis também falam sobre dinheiro com verdade."
+  ]},
+  { id:"energia", nome:"Energia Vital", icon:"sunrise", frases:[
+    "Cuidar do meu dinheiro é uma forma de cuidar de mim.",
+    "Organização é um ato de gentileza comigo mesma.",
+    "Eu posso olhar para meus números com curiosidade, não com culpa.",
+    "Cada pequeno ajuste financeiro constrói uma base mais sólida.",
+    "Minha energia para cuidar do dinheiro se renova a cada dia.",
+    "Eu tenho capacidade de sustentar o que estou construindo.",
+    "Descansar também faz parte de prosperar.",
+    "Eu escolho onde colocar minha energia financeira hoje.",
+    "Cuidar dos detalhes não me exaure — me fortalece.",
+    "Minha disposição para organizar a vida financeira pode crescer aos poucos."
+  ]},
+  { id:"identidade", nome:"Identidade", icon:"crown", frases:[
+    "Eu estou me tornando alguém com uma relação mais tranquila com o dinheiro.",
+    "Posso ser a mesma pessoa que já fui e, ainda assim, mudar.",
+    "Eu sou prova viva da minha própria transformação.",
+    "Minha identidade financeira pode se expandir no meu tempo certo.",
+    "Eu avanço um passo de cada vez, com constância.",
+    "Estou pronta para o que vem a seguir.",
+    "Eu permito que minha vida se expanda, sem pressa e sem culpa.",
+    "Quem eu sou hoje já não precisa repetir os padrões de ontem.",
+    "Eu construo, todos os dias, uma nova forma de me relacionar com a prosperidade.",
+    "Celebro cada ciclo e sigo construindo com confiança."
+  ]}
+];
+
+// ---------------- Favoritos (localStorage) ----------------
+let favorites = [];
+try {
+  favorites = JSON.parse(localStorage.getItem('afirmacoes_favoritas') || '[]');
+} catch(e) { favorites = []; }
+function saveFavorites(){
+  try { localStorage.setItem('afirmacoes_favoritas', JSON.stringify(favorites)); } catch(e){}
+}
+function keyFor(catId, idx){ return catId + ':' + idx; }
+function isFav(catId, idx){ return favorites.includes(keyFor(catId, idx)); }
+function toggleFav(catId, idx){
+  const k = keyFor(catId, idx);
+  const i = favorites.indexOf(k);
+  if (i >= 0) favorites.splice(i,1); else favorites.push(k);
+  saveFavorites();
+}
+
+// ---------------- Afirmação do dia (determinística por data) ----------------
+const ALL = [];
+CATEGORIES.forEach(cat => cat.frases.forEach((f, idx) => ALL.push({cat, idx, texto:f})));
+const now = new Date();
+const dayOfYear = Math.floor((now - new Date(now.getFullYear(),0,0)) / 86400000);
+const heroItem = ALL[dayOfYear % ALL.length];
+document.getElementById('hero-quote').textContent = '“' + heroItem.texto + '”';
+document.getElementById('hero-cat').textContent = heroItem.cat.nome.toUpperCase();
+
+function refreshHeroFavButton(){
+  const btn = document.getElementById('hero-fav');
+  if (isFav(heroItem.cat.id, heroItem.idx)) { btn.textContent = '♥ Favoritada'; btn.classList.add('liked'); }
+  else { btn.textContent = '♡ Favoritar'; btn.classList.remove('liked'); }
+}
+refreshHeroFavButton();
+
+function copyText(text, btn){
+  const done = () => {
+    if (btn) {
+      const old = btn.textContent;
+      btn.textContent = '✓ Copiado';
+      setTimeout(() => { btn.textContent = old; }, 1400);
+    }
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done).catch(done);
+  } else {
+    done();
+  }
+}
+
+document.getElementById('hero-copy').addEventListener('click', function(){
+  copyText(heroItem.texto, this);
+});
+document.getElementById('hero-fav').addEventListener('click', function(){
+  toggleFav(heroItem.cat.id, heroItem.idx);
+  refreshHeroFavButton();
+  render();
+});
+
+// ---------------- Navegação por categoria ----------------
+const catnavEl = document.getElementById('catnav');
+let activeCat = 'all';
+function buildCatNav(){
+  catnavEl.innerHTML = '';
+  const allBtn = document.createElement('button');
+  allBtn.textContent = 'Todas';
+  allBtn.className = activeCat === 'all' ? 'active' : '';
+  allBtn.addEventListener('click', () => { activeCat = 'all'; buildCatNav(); render(); });
+  catnavEl.appendChild(allBtn);
+  CATEGORIES.forEach(cat => {
+    const b = document.createElement('button');
+    b.textContent = cat.nome;
+    b.className = activeCat === cat.id ? 'active' : '';
+    b.addEventListener('click', () => { activeCat = cat.id; buildCatNav(); render(); document.getElementById(cat.id).scrollIntoView({behavior:'smooth', block:'start'}); });
+    catnavEl.appendChild(b);
+  });
+}
+
+// ---------------- Favoritas filtro ----------------
+let showFavOnly = false;
+document.getElementById('btn-fav-filter').addEventListener('click', function(){
+  showFavOnly = !showFavOnly;
+  this.classList.toggle('active', showFavOnly);
+  render();
+});
+
+// ---------------- Render ----------------
+const contentEl = document.getElementById('content');
+
+function render(){
+  contentEl.innerHTML = '';
+  const cats = activeCat === 'all' ? CATEGORIES : CATEGORIES.filter(c => c.id === activeCat);
+  let anyRendered = false;
+
+  cats.forEach(cat => {
+    const items = cat.frases
+      .map((texto, idx) => ({texto, idx}))
+      .filter(item => !showFavOnly || isFav(cat.id, item.idx));
+    if (items.length === 0) return;
+    anyRendered = true;
+
+    const section = document.createElement('section');
+    section.className = 'cat-section';
+    section.id = cat.id;
+
+    const title = document.createElement('div');
+    title.className = 'cat-section-title';
+    title.innerHTML = `<span class="ico">${ICON[cat.icon]}</span><h2>${cat.nome}</h2>`;
+    section.appendChild(title);
+
+    const cardsWrap = document.createElement('div');
+    cardsWrap.className = 'cards';
+
+    items.forEach(item => {
+      const card = document.createElement('div');
+      card.className = 'aff-card';
+      const fav = isFav(cat.id, item.idx);
+      card.innerHTML = `
+        <div class="toast">Copiado!</div>
+        <div class="txt">&ldquo;${item.texto}&rdquo;</div>
+        <div class="row">
+          <button class="copy" aria-label="Copiar">⧉</button>
+          <button class="fav ${fav ? 'active' : ''}" aria-label="Favoritar">${fav ? '★' : '☆'}</button>
+        </div>`;
+      card.querySelector('.copy').addEventListener('click', function(){
+        copyText(item.texto, null);
+        const toast = card.querySelector('.toast');
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 1200);
+      });
+      card.querySelector('.fav').addEventListener('click', function(){
+        toggleFav(cat.id, item.idx);
+        this.classList.toggle('active');
+        this.textContent = this.classList.contains('active') ? '★' : '☆';
+        if (showFavOnly && !this.classList.contains('active')) render();
+        if (cat.id === heroItem.cat.id && item.idx === heroItem.idx) refreshHeroFavButton();
+      });
+      cardsWrap.appendChild(card);
+    });
+
+    section.appendChild(cardsWrap);
+    contentEl.appendChild(section);
+  });
+
+  if (!anyRendered) {
+    const empty = document.createElement('div');
+    empty.className = 'empty-state';
+    empty.textContent = showFavOnly
+      ? 'Você ainda não favoritou nenhuma afirmação. Toque na estrela de um cartão para guardá-lo aqui.'
+      : 'Nenhuma afirmação encontrada.';
+    contentEl.appendChild(empty);
+  }
+}
+
+buildCatNav();
+render();
+
+})();
+</script>
+</body>
+</html>

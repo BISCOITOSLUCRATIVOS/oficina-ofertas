@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quiz — Descubra Seu Arquétipo Bloqueador</title>
+<meta name="description" content="Descubra em 2 minutos qual padrão inconsciente está bloqueando sua prosperidade.">
+<link rel="icon" href="data:,">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,600&family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&display=swap');
+
+:root{
+  --roxo-profundo:#241044;
+  --roxo-ametista:#55217D;
+  --roxo-secundario:#75469A;
+  --dourado:#D4A64A;
+  --dourado-claro:#E8CC83;
+  --creme:#F8F1E9;
+  --marfim:#FFFDF9;
+  --rosa-suave:#F1DFE8;
+  --texto:#302637;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:"Montserrat",-apple-system,"Segoe UI",sans-serif;
+  background: radial-gradient(ellipse at 30% 0%, var(--roxo-ametista) 0%, var(--roxo-profundo) 60%);
+  background-attachment:fixed;
+  color:var(--texto);
+  min-height:100vh;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,.font-display{font-family:"Playfair Display",serif;font-weight:700;margin:0;}
+.font-italic{font-family:"Playfair Display",serif;font-style:italic;font-weight:500;}
+.app{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;position:relative;}
+
+/* ---------- Top brand strip ---------- */
+.brand{text-align:center;padding:22px 20px 4px 20px;color:var(--marfim);}
+.brand .eyebrow{letter-spacing:3px;font-size:10px;color:var(--dourado-claro);text-transform:uppercase;margin-bottom:6px;}
+.brand .orn{opacity:.9;margin-top:6px;}
+.brand .orn svg{width:30px;height:30px;}
+
+/* ---------- Cards (shared container) ---------- */
+.card{
+  background:var(--marfim);
+  border-radius:20px 20px 0 0;
+  margin-top:18px;
+  padding:28px 22px 34px 22px;
+  flex:1;
+  box-shadow:0 -6px 24px rgba(0,0,0,.18);
+  display:flex;flex-direction:column;
+}
+@media (min-height:700px){ .card{border-radius:20px;margin:18px 0 24px 0;} }
+
+/* ---------- Intro screen ---------- */
+#screen-intro h1{font-size:26px;line-height:1.2;color:var(--roxo-profundo);text-align:center;margin-bottom:10px;}
+#screen-intro .sub{text-align:center;font-family:"Playfair Display",serif;font-style:italic;color:var(--roxo-secundario);font-size:15px;margin-bottom:18px;}
+#screen-intro p{font-size:14.5px;text-align:center;color:var(--texto);margin:0 0 10px 0;}
+.intro-icons{display:flex;justify-content:center;gap:14px;margin:18px 0;}
+.intro-icons svg{width:26px;height:26px;}
+.meta-row{display:flex;justify-content:center;gap:18px;margin:16px 0 22px 0;font-size:12px;color:var(--roxo-secundario);}
+.meta-row span{display:flex;align-items:center;gap:5px;}
+
+/* ---------- Buttons ---------- */
+.btn-primary{
+  display:block;width:100%;border:none;border-radius:30px;
+  background:linear-gradient(135deg,var(--dourado) 0%,var(--dourado-claro) 100%);
+  color:var(--roxo-profundo);font-family:"Montserrat",sans-serif;font-weight:700;
+  font-size:15.5px;padding:15px 20px;cursor:pointer;
+  box-shadow:0 6px 18px rgba(212,166,74,.35);
+  letter-spacing:.3px;
+}
+.btn-primary:active{transform:translateY(1px);}
+.btn-ghost{
+  display:block;width:100%;border:1.5px solid var(--roxo-ametista);border-radius:30px;
+  background:none;color:var(--roxo-ametista);font-family:"Montserrat",sans-serif;font-weight:600;
+  font-size:14px;padding:12px 20px;cursor:pointer;margin-top:10px;
+}
+
+/* ---------- Quiz screen ---------- */
+#screen-quiz{display:none;}
+.progress-wrap{padding:16px 20px 0 20px;}
+.progress-label{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.5px;color:var(--rosa-suave);text-transform:uppercase;margin-bottom:6px;}
+.progress-bar{height:5px;border-radius:4px;background:rgba(255,255,255,.18);overflow:hidden;}
+.progress-fill{height:100%;background:var(--dourado-claro);border-radius:4px;transition:width .35s ease;width:0%;}
+
+.q-kicker{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--dourado);text-align:center;margin-bottom:8px;}
+.q-text{font-family:"Playfair Display",serif;font-weight:700;font-size:19px;line-height:1.35;color:var(--roxo-profundo);text-align:center;margin-bottom:20px;}
+.options{display:flex;flex-direction:column;gap:10px;}
+.opt-btn{
+  text-align:left;border:1.3px solid #EEE1CB;background:var(--creme);
+  border-radius:14px;padding:13px 16px;font-size:14.5px;color:var(--texto);
+  cursor:pointer;transition:all .15s ease;font-family:"Montserrat",sans-serif;
+}
+.opt-btn:active, .opt-btn.selected{background:var(--rosa-suave);border-color:var(--roxo-ametista);}
+.nav-row{display:flex;justify-content:space-between;align-items:center;margin-top:22px;}
+.nav-back{font-size:13px;color:var(--roxo-secundario);background:none;border:none;cursor:pointer;padding:8px 2px;font-family:"Montserrat",sans-serif;}
+.nav-back:disabled{opacity:.3;cursor:default;}
+
+/* ---------- Result screen ---------- */
+#screen-result{display:none;}
+.result-top{text-align:center;padding:8px 0 2px 0;}
+.result-kicker{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--dourado);margin-bottom:8px;}
+.result-icon{width:62px;height:62px;margin:4px auto 12px auto;display:flex;align-items:center;justify-content:center;border-radius:50%;border:1.3px solid var(--dourado);}
+.result-icon svg{width:34px;height:34px;}
+.result-name{font-size:25px;color:var(--roxo-profundo);text-align:center;margin-bottom:6px;}
+.result-phrase{font-family:"Playfair Display",serif;font-style:italic;color:var(--roxo-ametista);text-align:center;font-size:15.5px;margin-bottom:18px;}
+.result-sec-lbl{font-size:11px;letter-spacing:1.3px;text-transform:uppercase;color:var(--roxo-ametista);font-weight:700;margin:16px 0 6px 0;}
+.result-sec-lbl:first-of-type{margin-top:4px;}
+.result-body p{font-size:14.5px;margin:0;color:var(--texto);}
+.result-strength{background:var(--rosa-suave);border-left:3px solid var(--dourado);border-radius:0 10px 10px 0;padding:11px 14px;font-size:13.8px;}
+.result-cta{
+  margin-top:24px;background:linear-gradient(135deg,var(--roxo-ametista) 0%,var(--roxo-profundo) 100%);
+  border-radius:16px;padding:18px 18px;color:var(--marfim);text-align:center;
+}
+.result-cta .lbl{font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--dourado-claro);margin-bottom:6px;}
+.result-cta .txt{font-size:13.8px;line-height:1.55;color:var(--creme);}
+.result-cta .practice{font-family:"Playfair Display",serif;font-style:italic;color:var(--dourado-claro);font-size:14px;margin-top:8px;display:block;}
+.share-row{display:flex;gap:10px;margin-top:20px;}
+.share-row button{flex:1;}
+.footer-note{text-align:center;font-size:11px;color:var(--roxo-secundario);padding:18px 0 4px 0;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="brand">
+    <div class="eyebrow">Método Reset da Abundância</div>
+    <div class="orn">
+      <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M32 54C32 54 14 46 14 30C14 22 20 16 24 16C28 16 32 22 32 30C32 22 36 16 40 16C44 16 50 22 50 30C50 46 32 54 32 54Z" stroke="#E8CC83" stroke-width="1.3"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- ===================== TELA 1 — INTRO ===================== -->
+  <div class="card" id="screen-intro">
+    <h1>Quiz do Arquétipo<br>Bloqueador</h1>
+    <div class="sub">&ldquo;Descubra o padrão que trava sua prosperidade&rdquo;</div>
+    <p>Em menos de 2 minutos, responda 8 perguntas rápidas e descubra qual arquétipo inconsciente está, hoje, mais presente na sua relação com o dinheiro.</p>
+    <div class="intro-icons" id="intro-icons"></div>
+    <div class="meta-row">
+      <span>⏱ 2 minutos</span>
+      <span>❓ 8 perguntas</span>
+      <span>🔒 100% privado</span>
+    </div>
+    <button class="btn-primary" id="btn-start">Começar o Quiz</button>
+  </div>
+
+  <!-- ===================== TELA 2 — QUIZ ===================== -->
+  <div id="screen-quiz">
+    <div class="progress-wrap">
+      <div class="progress-label"><span id="q-count">Pergunta 1 de 8</span><span id="q-pct">13%</span></div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+    </div>
+    <div class="card">
+      <div class="q-kicker" id="q-kicker">Dinheiro &amp; Comportamento</div>
+      <div class="q-text" id="q-text">—</div>
+      <div class="options" id="q-options"></div>
+      <div class="nav-row">
+        <button class="nav-back" id="btn-back">&larr; Voltar</button>
+        <span></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== TELA 3 — RESULTADO ===================== -->
+  <div id="screen-result">
+    <div class="card">
+      <div class="result-top">
+        <div class="result-kicker">Seu Arquétipo Bloqueador é</div>
+        <div class="result-icon" id="result-icon"></div>
+        <h2 class="result-name" id="result-name">—</h2>
+        <div class="result-phrase" id="result-phrase">—</div>
+      </div>
+      <div class="result-body">
+        <div class="result-sec-lbl">O Padrão</div>
+        <p id="result-padrao">—</p>
+        <div class="result-sec-lbl">Sua Força Oculta</div>
+        <div class="result-strength" id="result-forca">—</div>
+      </div>
+      <div class="result-cta">
+        <div class="lbl">O Próximo Passo</div>
+        <div class="txt" id="result-pratica">—</div>
+      </div>
+      <div class="share-row">
+        <button class="btn-ghost" id="btn-restart">Refazer o Quiz</button>
+      </div>
+      <div class="footer-note">Método Reset da Abundância &middot; Protocolo de 7 Dias &middot; 77 Rituais</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function(){
+
+// ---------------- Ícones (line-art, dourado) ----------------
+const ICON = {
+  mirror: `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><ellipse cx="32" cy="28" rx="16" ry="20" stroke="#D4A64A" stroke-width="1.3"/><line x1="32" y1="48" x2="32" y2="56" stroke="#D4A64A" stroke-width="1.3"/><line x1="22" y1="56" x2="42" y2="56" stroke="#D4A64A" stroke-width="1.3"/></svg>`,
+  candle: `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M32 10C32 10 26 18 26 24C26 27.3 28.7 30 32 30C35.3 30 38 27.3 38 24C38 18 32 10 32 10Z" stroke="#D4A64A" stroke-width="1.3"/><rect x="24" y="32" width="16" height="22" rx="1" stroke="#D4A64A" stroke-width="1.3"/><line x1="20" y1="54" x2="44" y2="54" stroke="#D4A64A" stroke-width="1.3"/></svg>`,
+  crystal: `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M22 10H42L52 26L32 56L12 26L22 10Z" stroke="#D4A64A" stroke-width="1.3" stroke-linejoin="round"/><path d="M22 10L32 26L42 10" stroke="#D4A64A" stroke-width="1"/><path d="M12 26H52" stroke="#D4A64A" stroke-width="1"/><path d="M32 26V56" stroke="#D4A64A" stroke-width="1"/></svg>`,
+  leaf: `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M14 50C14 50 12 26 32 14C52 26 50 50 50 50C50 50 32 58 14 50Z" stroke="#D4A64A" stroke-width="1.3"/><path d="M32 14V50" stroke="#D4A64A" stroke-width="1"/></svg>`,
+  sunrise: `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M14 40C14 29 22 20 32 20C42 20 50 29 50 40" stroke="#D4A64A" stroke-width="1.3"/><line x1="8" y1="40" x2="56" y2="40" stroke="#D4A64A" stroke-width="1.3"/><line x1="32" y1="8" x2="32" y2="14" stroke="#D4A64A" stroke-width="1.1"/><line x1="14" y1="14" x2="18" y2="18" stroke="#D4A64A" stroke-width="1.1"/><line x1="50" y1="14" x2="46" y2="18" stroke="#D4A64A" stroke-width="1.1"/></svg>`,
+  rings: `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="24" cy="32" r="14" stroke="#D4A64A" stroke-width="1.3"/><circle cx="40" cy="32" r="14" stroke="#D4A64A" stroke-width="1.3"/></svg>`
+};
+
+// ---------------- Arquétipos ----------------
+const ARCHETYPES = {
+  desconfiada: {
+    nome: "A Desconfiada",
+    frase: "“Até ver pra crer.”",
+    icon: "mirror",
+    padrao: "Você cresceu ouvindo que dinheiro é difícil, ou viveu decepções financeiras que te ensinaram a esperar o pior. Hoje, mesmo diante de boas oportunidades, a primeira reação costuma ser desconfiança — e isso, sem perceber, trava decisões importantes antes mesmo de elas começarem.",
+    forca: "Essa mesma desconfiança te protege de armadilhas óbvias. Bem direcionada, ela vira discernimento — não bloqueio.",
+    pratica: "O seu próximo passo é treinar a diferença entre discernimento (que protege) e desconfiança automática (que trava) — exatamente o que a Jornada 1 do Método Reset da Abundância trabalha, sobre crenças."
+  },
+  sacrificadora: {
+    nome: "A Sacrificadora",
+    frase: "“Só mereço descansar depois de merecer.”",
+    icon: "candle",
+    padrao: "Em algum momento você aprendeu que vale pelo que entrega — não pelo que é. Trabalha mais do que precisaria, sente culpa ao descansar, e tem dificuldade de receber sem antes “provar” que merece.",
+    forca: "Sua capacidade de entrega é real e valiosa. O ponto não é parar de dar — é parar de condicionar o merecimento a isso.",
+    pratica: "O seu próximo passo é reconhecer valor sem depender de esforço excessivo — um dos focos centrais da Jornada 2 do Método, sobre autoestima."
+  },
+  escassa: {
+    nome: "A Guardiã da Escassez",
+    frase: "“E se não for suficiente?”",
+    icon: "crystal",
+    padrao: "Uma parte sua vive em modo de sobrevivência financeira, mesmo quando a realidade já mudou. Guardar, controlar e evitar gastos viram prioridade absoluta — às vezes mais do que o necessário.",
+    forca: "Seu cuidado com recursos é uma habilidade rara. O desafio é deixar de operar pelo medo e passar a operar pela escolha.",
+    pratica: "O seu próximo passo é atualizar crenças antigas de escassez para a realidade presente — o centro da Jornada 3 do Método, sobre experiências passadas."
+  },
+  invisivel: {
+    nome: "A Invisível",
+    frase: "“Prefiro não ser vista a ser julgada.”",
+    icon: "leaf",
+    padrao: "Cobrar o que vale, se posicionar ou pedir o que precisa ainda parece arriscado demais. Você prefere se adaptar, ficar em segundo plano, ou aceitar menos do que merece para evitar desconforto ou rejeição.",
+    forca: "Sua sensibilidade ao outro é um talento raro. O próximo passo é incluir você mesma nessa equação.",
+    pratica: "O seu próximo passo é praticar visibilidade e comunicação de valor sem culpa — ponto-chave da Jornada 4 do Método, sobre o medo de receber."
+  },
+  desconectada: {
+    nome: "A Desconectada",
+    frase: "“Prefiro nem olhar o extrato.”",
+    icon: "sunrise",
+    padrao: "Organizar finanças, checar saldo ou planejar gastos provoca um desconforto quase físico. Você prefere evitar o assunto a encará-lo, mesmo sabendo que isso cria mais ansiedade no longo prazo.",
+    forca: "Sua intuição sobre quando algo “não está certo” é afiada. Falta só trazer os números para dentro dessa percepção.",
+    pratica: "O seu próximo passo é criar uma relação prática e sem julgamento com números e organização — base da Jornada 6 do Método, sobre energia vital."
+  },
+  acomodada: {
+    nome: "A Acomodada",
+    frase: "“Depois eu resolvo isso.”",
+    icon: "rings",
+    padrao: "Decisões financeiras importantes ficam sempre para depois. Não por preguiça, mas porque mudar dá trabalho, e o conhecido — mesmo desconfortável — parece mais seguro do que o incerto.",
+    forca: "Sua resistência à mudança impulsiva te protege de decisões precipitadas. O ajuste é não deixar isso virar estagnação.",
+    pratica: "O seu próximo passo é transformar intenção em ação concreta, um passo de cada vez — foco da Jornada 7 do Método, sobre identidade."
+  }
+};
+
+// ---------------- Perguntas ----------------
+const QUESTIONS = [
+  {
+    kicker: "Trabalho &amp; Valor",
+    text: "Quando pensa em pedir um aumento ou cobrar mais caro pelo seu trabalho, o que mais acontece?",
+    options: [
+      ["Já me preparo pra ouvir um não.", "desconfiada"],
+      ["Sinto que preciso provar mais antes de pedir.", "sacrificadora"],
+      ["Nem sei direito quanto deveria cobrar.", "desconectada"],
+      ["Prefiro nem arriscar — e se eu perder o que já tenho?", "escassa"],
+      ["Penso nisso há meses, mas nunca é a hora certa.", "acomodada"],
+      ["Evito o assunto o quanto posso.", "invisivel"]
+    ]
+  },
+  {
+    kicker: "Dinheiro Inesperado",
+    text: "Como você reage quando recebe um dinheiro inesperado (bônus, presente, venda)?",
+    options: [
+      ["Deixo parado até decidir o que fazer — e isso demora.", "acomodada"],
+      ["Fico esperando a “pegadinha” em algum lugar.", "desconfiada"],
+      ["Não comento com ninguém, prefiro discrição total.", "invisivel"],
+      ["Já guardo tudo, com medo de precisar depois.", "escassa"],
+      ["Gasto sem nem registrar direito onde foi.", "desconectada"],
+      ["Me sinto culpada até fazer algo “produtivo” com ele.", "sacrificadora"]
+    ]
+  },
+  {
+    kicker: "Voz Interna",
+    text: "Qual frase soa mais com a sua voz interna sobre dinheiro?",
+    options: [
+      ["Melhor não chamar atenção com isso.", "invisivel"],
+      ["Nunca vai ser o suficiente.", "escassa"],
+      ["Preciso me esforçar muito para merecer ganhar bem.", "sacrificadora"],
+      ["Um dia eu organizo tudo direito.", "acomodada"],
+      ["Dinheiro some tão rápido quanto chega.", "desconfiada"],
+      ["Prefiro não pensar nisso agora.", "desconectada"]
+    ]
+  },
+  {
+    kicker: "Oportunidades",
+    text: "Diante de uma oportunidade financeira nova, sua primeira reação costuma ser:",
+    options: [
+      ["Calcular o pior cenário possível antes de qualquer coisa.", "escassa"],
+      ["Reconhecer que é boa, mas deixar para depois decidir.", "acomodada"],
+      ["Buscar todos os motivos pelos quais pode dar errado.", "desconfiada"],
+      ["Imaginar como os outros vão reagir à minha escolha.", "invisivel"],
+      ["Pensar se eu realmente mereço essa oportunidade.", "sacrificadora"],
+      ["Adiar a decisão até “ter mais clareza”.", "desconectada"]
+    ]
+  },
+  {
+    kicker: "Desconforto Atual",
+    text: "O que mais te desconforta em relação às suas finanças hoje?",
+    options: [
+      ["Não saber exatamente para onde o dinheiro vai.", "desconectada"],
+      ["Não confiar que algo bom vá durar.", "desconfiada"],
+      ["Saber o que preciso fazer e não fazer.", "acomodada"],
+      ["Ter dificuldade de pedir o que preciso.", "invisivel"],
+      ["O medo constante de faltar, mesmo quando sobra.", "escassa"],
+      ["Sentir que nunca fiz o suficiente para merecer mais.", "sacrificadora"]
+    ]
+  },
+  {
+    kicker: "Reconhecimento",
+    text: "Quando alguém elogia sua conquista financeira, você costuma:",
+    options: [
+      ["Mudar de assunto rapidamente.", "invisivel"],
+      ["Já pensar em quanto tempo isso vai durar.", "escassa"],
+      ["Minimizar — “foi sorte”, “não foi nada demais”.", "desconfiada"],
+      ["Rir, porque nem você sabe bem como chegou lá.", "desconectada"],
+      ["Agradecer, mas sem realmente acreditar.", "acomodada"],
+      ["Lembrar rapidamente de tudo que ainda falta fazer.", "sacrificadora"]
+    ]
+  },
+  {
+    kicker: "Origem do Padrão",
+    text: "De onde você acha que vem seu padrão mais forte com dinheiro?",
+    options: [
+      ["De sempre adiar o que parecia difícil demais.", "acomodada"],
+      ["De ter aprendido a não se destacar.", "invisivel"],
+      ["De decepções ou promessas que não se cumpriram.", "desconfiada"],
+      ["De um ambiente onde valor = esforço.", "sacrificadora"],
+      ["De uma fase real de aperto financeiro.", "escassa"],
+      ["De nunca ter aprendido a lidar com isso na prática.", "desconectada"]
+    ]
+  },
+  {
+    kicker: "O Que Mudaria",
+    text: "Se pudesse mudar uma única coisa na sua relação com dinheiro agora, seria:",
+    options: [
+      ["Agir, mesmo sem ter 100% de certeza.", "acomodada"],
+      ["Sentir que já é — e já tem — o suficiente.", "escassa"],
+      ["Confiar mais, sem medo do que pode dar errado.", "desconfiada"],
+      ["Olhar pros números sem travar.", "desconectada"],
+      ["Pedir e cobrar o que é justo, sem medo.", "invisivel"],
+      ["Merecer descansar sem culpa.", "sacrificadora"]
+    ]
+  }
+];
+
+// ---------------- Estado ----------------
+let current = 0;
+let answers = new Array(QUESTIONS.length).fill(null);
+
+const introIconsEl = document.getElementById('intro-icons');
+Object.values(ARCHETYPES).forEach(a => {
+  const span = document.createElement('span');
+  span.innerHTML = ICON[a.icon];
+  introIconsEl.appendChild(span);
+});
+
+const screenIntro = document.getElementById('screen-intro');
+const screenQuiz = document.getElementById('screen-quiz');
+const screenResult = document.getElementById('screen-result');
+
+document.getElementById('btn-start').addEventListener('click', () => {
+  screenIntro.style.display = 'none';
+  screenQuiz.style.display = 'block';
+  renderQuestion();
+});
+
+document.getElementById('btn-back').addEventListener('click', () => {
+  if (current > 0) { current--; renderQuestion(); }
+});
+
+document.getElementById('btn-restart').addEventListener('click', () => {
+  current = 0;
+  answers = new Array(QUESTIONS.length).fill(null);
+  screenResult.style.display = 'none';
+  screenIntro.style.display = 'flex';
+});
+
+function renderQuestion(){
+  const q = QUESTIONS[current];
+  document.getElementById('q-count').textContent = `Pergunta ${current+1} de ${QUESTIONS.length}`;
+  const pct = Math.round(((current+1)/QUESTIONS.length)*100);
+  document.getElementById('q-pct').textContent = pct + '%';
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('q-kicker').innerHTML = q.kicker;
+  document.getElementById('q-text').textContent = q.text;
+  document.getElementById('btn-back').disabled = (current === 0);
+
+  const optsEl = document.getElementById('q-options');
+  optsEl.innerHTML = '';
+  q.options.forEach(([label, key]) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.textContent = label;
+    if (answers[current] === key) btn.classList.add('selected');
+    btn.addEventListener('click', () => {
+      answers[current] = key;
+      if (current < QUESTIONS.length - 1) {
+        current++;
+        renderQuestion();
+      } else {
+        showResult();
+      }
+    });
+    optsEl.appendChild(btn);
+  });
+}
+
+function showResult(){
+  const tally = {};
+  answers.forEach(key => { if (key) tally[key] = (tally[key] || 0) + 1; });
+  let best = null, bestScore = -1;
+  Object.keys(ARCHETYPES).forEach(key => {
+    const score = tally[key] || 0;
+    if (score > bestScore) { bestScore = score; best = key; }
+  });
+  const a = ARCHETYPES[best];
+
+  document.getElementById('result-icon').innerHTML = ICON[a.icon];
+  document.getElementById('result-name').textContent = a.nome;
+  document.getElementById('result-phrase').textContent = a.frase;
+  document.getElementById('result-padrao').textContent = a.padrao;
+  document.getElementById('result-forca').textContent = a.forca;
+  document.getElementById('result-pratica').textContent = a.pratica;
+
+  screenQuiz.style.display = 'none';
+  screenResult.style.display = 'block';
+  window.scrollTo({top:0, behavior:'instant'});
+
+  try { localStorage.setItem('arquetipo_bloqueador_resultado', best); } catch(e){}
+}
+
+})();
+</script>
+</body>
+</html>

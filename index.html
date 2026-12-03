@@ -211,6 +211,29 @@
   .status.pausada{background:var(--warn-soft); color:var(--warn)}
   .next-step{font-size:.74rem; color:var(--accent); background:var(--accent-soft); border-radius:6px; padding:5px 9px; display:inline-block; font-weight:600}
 
+  .running-card{
+    background:var(--surface); border:1px solid var(--border); border-left:4px solid var(--border); border-radius:12px;
+    padding:16px; display:flex; flex-direction:column; gap:12px; min-width:0;
+  }
+  .running-card.verde{border-left-color:var(--good)}
+  .running-card.amarelo{border-left-color:var(--warn)}
+  .running-card.vermelho{border-left-color:var(--warn)}
+  .running-card.azul{border-left-color:var(--info)}
+  .running-top{display:flex; justify-content:space-between; align-items:flex-start; gap:10px}
+  .running-top .title{font-family:var(--font-display); font-weight:600; font-size:1.02rem; line-height:1.25; word-wrap:break-word}
+  .running-since{font-size:.74rem; color:var(--fg-muted); margin-top:2px}
+  .running-stats{display:grid; grid-template-columns:repeat(auto-fit,minmax(72px,1fr)); gap:10px}
+  .running-stats .n{font-family:var(--font-mono); font-weight:700; font-size:1.05rem; line-height:1.2}
+  .running-stats .l{font-size:.64rem; color:var(--fg-muted); text-transform:uppercase; letter-spacing:.03em; margin-top:2px}
+  .mini-bars{display:flex; flex-direction:column; gap:6px}
+  .mini-bar-row{display:grid; grid-template-columns:52px 1fr 56px; align-items:center; gap:8px}
+  .mini-bar-row .mini-label{font-size:.68rem; color:var(--fg-muted)}
+  .mini-bar-row .mini-val{font-size:.72rem; font-family:var(--font-mono); text-align:right; white-space:nowrap}
+  .mini-track{height:8px; border-radius:999px; background:var(--surface-2); overflow:hidden}
+  .mini-fill{height:100%; border-radius:999px}
+  .mini-fill.spent{background:var(--warn)}
+  .mini-fill.revenue{background:var(--good)}
+
   .rank-list{display:flex; flex-direction:column; gap:10px}
   .rank-item{background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:13px 14px; display:flex; flex-direction:column; gap:8px}
   .rank-top{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap}
@@ -660,9 +683,16 @@
     </section>
 
     <section>
-      <h3 class="section-title">O que fazer hoje</h3>
-      <div class="section-sub">próxima ação pendente, checkpoint de campanha ou sinal de atenção</div>
+      <h3 class="section-title">Ofertas rodando no momento</h3>
+      <div class="section-sub">campanhas com data de início lançada — gasto, receita e resultado em tempo real</div>
       <div class="grid" id="attentionGrid" style="margin-top:10px"></div>
+      <div class="chart-card" style="margin-top:14px">
+        <h4>Gasto × Receita × Resultado por oferta rodando</h4>
+        <div class="chart-wrap">
+          <canvas id="chartRunning"></canvas>
+          <div class="chart-empty" id="chartRunningEmpty" style="display:none">Nenhuma oferta rodando com dados ainda.</div>
+        </div>
+      </div>
     </section>
 
     <section>
@@ -1979,6 +2009,48 @@
     '</details>';
   }
 
+  function fmtDateBR(ds){
+    if (!ds) return "";
+    var d = new Date(ds + "T00:00:00");
+    if (isNaN(d.getTime())) return "";
+    var dd = String(d.getDate()).padStart(2,"0"), mm = String(d.getMonth()+1).padStart(2,"0");
+    return dd + "/" + mm + "/" + d.getFullYear();
+  }
+
+  function runningOfferCardHtml(o){
+    var sig = offerSignal(o);
+    var days = daysSinceCampaign(o);
+    var daysLabel = days==null ? "" : ("há " + Math.max(1, Math.floor(days)) + (Math.floor(days)===1 ? " dia" : " dias"));
+    var spent = Number(o.spent)||0, revenue = Number(o.revenue)||0, sales = Number(o.sales)||0;
+    var resultado = revenue - spent;
+    var roas = spent>0 ? (revenue/spent) : null;
+    var maxv = Math.max(spent, revenue, 0.01);
+    var spentPct = (spent/maxv*100).toFixed(1);
+    var revPct = (revenue/maxv*100).toFixed(1);
+    return '<article class="running-card '+sig.level+'">' +
+      '<div class="running-top">' +
+        '<div>' +
+          '<div class="title">'+escapeHtml(o.title||"Sem título")+'</div>' +
+          '<div class="running-since">rodando '+daysLabel+(o.campaignStart?' · desde '+fmtDateBR(o.campaignStart):'')+'</div>' +
+        '</div>' +
+        '<span class="rank-signal '+sig.level+'">'+SEMAFORO_EMOJI[sig.level]+'</span>' +
+      '</div>' +
+      '<div class="running-stats">' +
+        '<div><div class="n">'+fmtEUR(spent)+'</div><div class="l">gasto</div></div>' +
+        '<div><div class="n">'+fmtEUR(revenue)+'</div><div class="l">receita</div></div>' +
+        '<div><div class="n" style="color:'+(resultado>=0?'var(--good)':'var(--warn)')+'">'+fmtEUR(resultado)+'</div><div class="l">resultado</div></div>' +
+        '<div><div class="n">'+(roas!=null?roas.toFixed(2)+"x":"—")+'</div><div class="l">ROAS</div></div>' +
+        '<div><div class="n">'+sales+'</div><div class="l">vendas</div></div>' +
+      '</div>' +
+      '<div class="mini-bars">' +
+        '<div class="mini-bar-row"><span class="mini-label">Gasto</span><div class="mini-track"><div class="mini-fill spent" style="width:'+spentPct+'%"></div></div><span class="mini-val">'+fmtEUR(spent)+'</span></div>' +
+        '<div class="mini-bar-row"><span class="mini-label">Receita</span><div class="mini-track"><div class="mini-fill revenue" style="width:'+revPct+'%"></div></div><span class="mini-val">'+fmtEUR(revenue)+'</span></div>' +
+      '</div>' +
+      '<div class="hint">'+SEMAFORO_EMOJI[sig.level]+' '+escapeHtml(sig.label)+'</div>' +
+      '<div class="card-actions"><button class="btn btn-accent" data-act="opendetail" data-id="'+o.id+'">Abrir detalhes →</button></div>' +
+    '</article>';
+  }
+
   function myOfferCardHtml(o){
     var status = o.status || "rascunho";
     var based = o.basedOnId ? state.offers.find(function(x){ return x.id===o.basedOnId; }) : null;
@@ -2096,6 +2168,47 @@
       }
     });
   }
+  var chartRunning = null;
+  function renderChartRunning(running){
+    var el = document.getElementById("chartRunning");
+    var emptyEl = document.getElementById("chartRunningEmpty");
+    if (!el || typeof Chart === "undefined") return;
+    el.style.display = running.length ? "" : "none";
+    if (emptyEl) emptyEl.style.display = running.length ? "none" : "";
+    if (!running.length) return;
+    var f = chartFonts();
+    var labels = running.map(function(o){ return (o.title||"Sem título").slice(0,22); });
+    var spent = running.map(function(o){ return Number(o.spent)||0; });
+    var revenue = running.map(function(o){ return Number(o.revenue)||0; });
+    var resultado = running.map(function(o,i){ return revenue[i]-spent[i]; });
+    if (chartRunning){
+      chartRunning.data.labels = labels;
+      chartRunning.data.datasets[0].data = spent;
+      chartRunning.data.datasets[1].data = revenue;
+      chartRunning.data.datasets[2].data = resultado;
+      chartRunning.update();
+      return;
+    }
+    chartRunning = new Chart(el.getContext("2d"), {
+      type: "bar",
+      data: {
+        labels: labels,
+        datasets: [
+          { label: "Gasto (€)", data: spent, backgroundColor: cssVar("--warn"), borderRadius: 4 },
+          { label: "Receita (€)", data: revenue, backgroundColor: cssVar("--good"), borderRadius: 4 },
+          { label: "Resultado (€)", data: resultado, backgroundColor: cssVar("--accent"), borderRadius: 4 }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        scales: {
+          x: { ticks: { color: f.color, font: { family: f.family, size: 10 } }, grid: { display: false } },
+          y: { ticks: { color: f.color, font: { family: f.family, size: 10 } }, grid: { color: cssVar("--border") } }
+        },
+        plugins: { legend: { position: "bottom", labels: { color: f.color, font: { family: f.family, size: 11 }, boxWidth: 10, padding: 10 } } }
+      }
+    });
+  }
   var chartStage = null;
   function renderChartStage(){
     var el = document.getElementById("chartStage");
@@ -2164,19 +2277,15 @@
       '<div class="stat"><div class="n mono">'+emCampanha+'</div><div class="l">com campanha lançada</div></div>' +
       '<div class="stat"><div class="n mono">'+emEscala+'</div><div class="l">em escala</div></div>';
 
-    var todo = state.myOffers.filter(function(o){
-      if (o.status === "pausada" || o.status === "ideia") return false;
-      var sig = offerSignal(o);
-      if (sig.level === "amarelo" || sig.level === "vermelho") return true;
-      if (!o.campaignStart && nextStepLabel(o)) return true;
-      return false;
+    var running = state.myOffers.filter(function(o){
+      return !!o.campaignStart && (Number(o.spent)>0 || Number(o.revenue)>0 || Number(o.sales)>0);
     }).sort(function(a,b){
-      var rank = {vermelho:0, amarelo:1, azul:2, verde:3};
-      return rank[offerSignal(a).level] - rank[offerSignal(b).level];
+      return new Date(b.campaignStart) - new Date(a.campaignStart);
     });
     var aGrid = document.getElementById("attentionGrid");
-    aGrid.innerHTML = todo.length ? todo.map(myOfferCardHtml).join("") :
-      '<div class="empty" style="grid-column:1/-1">Nada pedindo ação agora — todas as ofertas ativas estão com a próxima etapa em dia.</div>';
+    aGrid.innerHTML = running.length ? running.map(runningOfferCardHtml).join("") :
+      '<div class="empty" style="grid-column:1/-1">Nenhuma oferta rodando agora — assim que uma campanha tiver data de início e algum dado de gasto/venda, ela aparece aqui.</div>';
+    renderChartRunning(running);
 
     var withCampaign = state.myOffers.filter(function(o){ return !!o.campaignStart; })
       .sort(function(a,b){

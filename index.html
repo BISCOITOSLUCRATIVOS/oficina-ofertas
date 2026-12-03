@@ -2363,13 +2363,18 @@
       return;
     }
     chartChannel = new Chart(el.getContext("2d"), {
-      type: "doughnut",
-      data: { labels: ["Etsy", "Direct Response"], datasets: [{ data: data, backgroundColor: colors, borderColor: cssVar("--surface"), borderWidth: 2 }] },
+      type: "bar",
+      data: { labels: ["Etsy", "Direct Response"], datasets: [{ data: data, backgroundColor: colors, borderRadius: 4, barThickness: 28 }] },
       options: {
+        indexAxis: "y",
         responsive: true, maintainAspectRatio: false,
+        scales: {
+          x: { ticks: { color: f.color, font: { family: f.family, size: 10 } }, grid: { color: cssVar("--border") } },
+          y: { ticks: { color: f.color, font: { family: f.family, size: 12 } }, grid: { display: false } }
+        },
         plugins: {
-          legend: { position: "bottom", labels: { color: f.color, font: { family: f.family, size: 11 }, boxWidth: 10, padding: 10 } },
-          tooltip: { callbacks: { label: function(ctx){ return ctx.label + ": " + fmtEUR(ctx.parsed); } } }
+          legend: { display: false },
+          tooltip: { callbacks: { label: function(ctx){ return fmtEUR(ctx.parsed.x); } } }
         }
       }
     });

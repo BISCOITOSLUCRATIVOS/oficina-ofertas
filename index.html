@@ -769,7 +769,7 @@
           </div>
         </div>
         <div class="chart-card">
-          <h4>Receita × gastos com anúncios (mês)</h4>
+          <h4>Receita × custos (taxas + anúncios)</h4>
           <div class="chart-wrap">
             <canvas id="chartEtsyResultado"></canvas>
             <div class="chart-empty" id="chartEtsyResultadoEmpty" style="display:none">Sem receita ou gasto com anúncios registrado ainda.</div>
@@ -1269,6 +1269,7 @@
     goal: 0,
     etsyAdsSpentEur: 0,
     etsyRevenueEur: 0,
+    etsyFeesEur: 0,
     etsyPeriodLabel: "",
     filters: { search:"", niche:"all", status:"all", sort:"recent" },
     filtersOferta: { search:"", niche:"all", status:"all" },
@@ -1393,7 +1394,7 @@
   }
   var EVENTS_FIELDS = { createdAt:"created_at", date:"date", notes:"notes", title:"title", type:"type" };
   var REGISTROS_FIELDS = { category:"category", createdAt:"created_at", label:"label", notes:"notes", status:"status", value:"value" };
-  var SETTINGS_FIELDS = { goal:"goal", etsyAdsSpentEur:"etsy_ads_spent_eur", etsyRevenueEur:"etsy_revenue_eur", etsyPeriodLabel:"etsy_period_label" };
+  var SETTINGS_FIELDS = { goal:"goal", etsyAdsSpentEur:"etsy_ads_spent_eur", etsyRevenueEur:"etsy_revenue_eur", etsyFeesEur:"etsy_fees_eur", etsyPeriodLabel:"etsy_period_label" };
 
   function sbHeaders(prefer){
     var h = { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY, "Content-Type": "application/json" };
@@ -1478,6 +1479,7 @@
       state.goal = Number(sddata.goal)||0;
       state.etsyAdsSpentEur = Number(sddata.etsyAdsSpentEur)||0;
       state.etsyRevenueEur = Number(sddata.etsyRevenueEur)||0;
+      state.etsyFeesEur = Number(sddata.etsyFeesEur)||0;
       state.etsyPeriodLabel = sddata.etsyPeriodLabel || "";
       document.getElementById("goalInput").value = state.goal || "";
       renderGarimpo(); renderOfertas(); populateBasedOnSelect();
@@ -1528,6 +1530,7 @@
           state.goal = Number(sdata.goal)||0;
           state.etsyAdsSpentEur = Number(sdata.etsyAdsSpentEur)||0;
           state.etsyRevenueEur = Number(sdata.etsyRevenueEur)||0;
+          state.etsyFeesEur = Number(sdata.etsyFeesEur)||0;
           state.etsyPeriodLabel = sdata.etsyPeriodLabel || "";
           document.getElementById("goalInput").value = state.goal || "";
         }
@@ -2392,15 +2395,16 @@
     var totalClicks = state.myOffers.reduce(function(s,o){ return s + (Number(o.clicks)||0); }, 0);
     // Etsy: usa o fechamento oficial da Etsy (Monatliche Abrechnung), não a soma por produto —
     // a maioria das vendas não tem oferta individual cadastrada, então somar por produto subestima muito.
-    // etsyRevenue aqui já é líquido de taxas da Etsy (Verkäufe − Gebühren), pra ficar comparável ao
-    // "revenue" do Hotmart (que também já vem líquido da taxa da plataforma).
+    // etsyRevenue aqui é o valor bruto das vendas (Verkäufe) — o faturamento real, igual ao que se vê
+    // na Hotmart. Taxas da Etsy (Gebühren) + anúncios (Marketing) são o custo, ficam só no detalhamento.
     var etsyRevenue = Number(state.etsyRevenueEur)||0;
+    var etsyFees = Number(state.etsyFeesEur)||0;
     var etsySpentAds = Number(state.etsyAdsSpentEur)||0;
-    var etsyTotalSpent = etsySpentAds;
+    var etsyTotalSpent = etsyFees + etsySpentAds;
     var etsyLucro = etsyRevenue - etsyTotalSpent;
 
     var totalRevenue = drRevenue + etsyRevenue;
-    var totalSpent = drTotalSpent + etsySpentAds;
+    var totalSpent = drTotalSpent + etsyTotalSpent;
     var lucro = totalRevenue - totalSpent;
     var roas = totalSpent > 0 ? (totalRevenue / totalSpent) : null;
     var cpa = totalSales > 0 ? (totalSpent / totalSales) : null;
@@ -2427,7 +2431,7 @@
           '<div class="channel-row-head"><i class="dot etsy"></i>Etsy</div>' +
           '<div class="channel-row-nums">' +
             '<span>faturamento real <strong>'+fmtEUR(etsyRevenue)+'</strong></span>' +
-            '<span>gastos (anúncios) <strong>'+fmtEUR(etsyTotalSpent)+'</strong></span>' +
+            '<span>custos (taxas + anúncios) <strong>'+fmtEUR(etsyTotalSpent)+'</strong></span>' +
             '<span>líquido <strong class="'+(etsyLucro<0?"neg":"")+'">'+fmtEUR(etsyLucro)+'</strong></span>' +
           '</div>' +
         '</div>' +
@@ -2443,7 +2447,7 @@
 
     document.getElementById("statsPainel").innerHTML =
       '<div class="stat"><div class="n mono">'+fmtEUR(totalRevenue)+'</div><div class="l">faturamento total</div></div>' +
-      '<div class="stat"><div class="n mono">'+fmtEUR(totalSpent)+'</div><div class="l">investido (tráfego + Etsy Ads)</div></div>' +
+      '<div class="stat"><div class="n mono">'+fmtEUR(totalSpent)+'</div><div class="l">custos (tráfego + taxas/anúncios Etsy)</div></div>' +
       '<div class="stat"><div class="n mono">'+(roas!=null?roas.toFixed(2)+"x":"—")+'</div><div class="l">ROAS</div></div>' +
       '<div class="stat"><div class="n mono">'+(cpa!=null?fmtEUR(cpa):"—")+'</div><div class="l">CPA</div></div>' +
       '<div class="stat"><div class="n mono">'+(convRate!=null?convRate.toFixed(1)+"%":"—")+'</div><div class="l">taxa de conversão</div></div>';
@@ -2583,7 +2587,7 @@
     }
     chartEtsyResultado = new Chart(el.getContext("2d"), {
       type: "bar",
-      data: { labels: ["Receita", "Gastos c/ anúncios", "Resultado"], datasets: [{ data: data, backgroundColor: colors, borderRadius: 4, barThickness: 28 }] },
+      data: { labels: ["Receita", "Custos (taxas+anúncios)", "Resultado"], datasets: [{ data: data, backgroundColor: colors, borderRadius: 4, barThickness: 28 }] },
       options: {
         indexAxis: "y",
         responsive: true, maintainAspectRatio: false,
@@ -2607,10 +2611,11 @@
     var pendentes = offers.filter(function(o){ return o.status==="rascunho" || o.status==="ideia"; });
     var semLink = ativas.filter(function(o){ return !o.etsyUrl; }).length;
     var totalSales = ativas.reduce(function(s,o){ return s + (Number(o.sales)||0); }, 0);
-    // Faturamento real vem do fechamento oficial da Etsy (Monatliche Abrechnung: Verkäufe − Gebühren),
-    // não da soma por produto — a maioria das vendas não tem oferta individual cadastrada ainda.
+    // Faturamento real vem do fechamento oficial da Etsy (Monatliche Abrechnung: Verkäufe, valor bruto
+    // das vendas), não da soma por produto — a maioria das vendas não tem oferta individual cadastrada
+    // ainda. Taxas da Etsy + anúncios ficam no gráfico de resultado, como custo.
     var etsyRevenue = Number(state.etsyRevenueEur)||0;
-    var etsyAdsSpent = Number(state.etsyAdsSpentEur)||0;
+    var etsyCosts = (Number(state.etsyFeesEur)||0) + (Number(state.etsyAdsSpentEur)||0);
     statsEl.innerHTML =
       '<div class="stat"><div class="n mono">'+fmtEUR(etsyRevenue)+'</div><div class="l">faturamento real</div></div>' +
       '<div class="stat"><div class="n mono">'+ativas.length+'</div><div class="l">publicadas no Etsy</div></div>' +
@@ -2622,7 +2627,7 @@
     var periodEl = document.getElementById("etsyPeriodLabel");
     if (periodEl) periodEl.textContent = state.etsyPeriodLabel ? "· período: " + state.etsyPeriodLabel : "";
     renderChartEtsyVendas(ativas);
-    renderChartEtsyResultado(etsyRevenue, etsyAdsSpent);
+    renderChartEtsyResultado(etsyRevenue, etsyCosts);
 
     var todo = prontas.concat(pendentes);
     var todoEl = document.getElementById("etsyTodoGrid");

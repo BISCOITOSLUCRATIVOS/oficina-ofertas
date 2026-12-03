@@ -656,6 +656,16 @@
     <section class="stats" id="statsPainel"></section>
 
     <section>
+      <div class="chart-card" style="margin-top:4px">
+        <h4>Resultado financeiro — faturamento × investido × resultado</h4>
+        <div class="chart-wrap">
+          <canvas id="chartResult"></canvas>
+          <div class="chart-empty" id="chartResultEmpty" style="display:none">Sem faturamento ou investimento registrado ainda.</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
       <h3 class="section-title">Visão geral</h3>
       <div class="charts-row">
         <div class="chart-card">
@@ -2047,7 +2057,11 @@
         '<div class="mini-bar-row"><span class="mini-label">Receita</span><div class="mini-track"><div class="mini-fill revenue" style="width:'+revPct+'%"></div></div><span class="mini-val">'+fmtEUR(revenue)+'</span></div>' +
       '</div>' +
       '<div class="hint">'+SEMAFORO_EMOJI[sig.level]+' '+escapeHtml(sig.label)+'</div>' +
-      '<div class="card-actions"><button class="btn btn-accent" data-act="opendetail" data-id="'+o.id+'">Abrir detalhes →</button></div>' +
+      '<div class="card-actions">' +
+        ofertaStatusButtonsHtml(o.id, o.status||"rascunho") +
+        '<button class="btn '+(o.active===false?"btn-good":"btn-warn")+'" data-act="oactivetoggle" data-id="'+o.id+'">'+(o.active===false?"Reativar":"Marcar inativa")+'</button>' +
+        '<button class="btn btn-accent" data-act="opendetail" data-id="'+o.id+'">Abrir detalhes →</button>' +
+      '</div>' +
     '</article>';
   }
 
@@ -2168,6 +2182,44 @@
       }
     });
   }
+  var chartResult = null;
+  function renderChartResult(totalRevenue, totalSpent, lucro){
+    var el = document.getElementById("chartResult");
+    var emptyEl = document.getElementById("chartResultEmpty");
+    if (!el || typeof Chart === "undefined") return;
+    var hasData = totalRevenue > 0 || totalSpent > 0;
+    el.style.display = hasData ? "" : "none";
+    if (emptyEl) emptyEl.style.display = hasData ? "none" : "";
+    if (!hasData) return;
+    var f = chartFonts();
+    var data = [totalRevenue, totalSpent, lucro];
+    var colors = [cssVar("--good"), cssVar("--neutral"), (lucro>=0?cssVar("--good"):cssVar("--neutral"))];
+    if (chartResult){
+      chartResult.data.datasets[0].data = data;
+      chartResult.data.datasets[0].backgroundColor = colors;
+      chartResult.update();
+      return;
+    }
+    chartResult = new Chart(el.getContext("2d"), {
+      type: "bar",
+      data: {
+        labels: ["Faturamento", "Investido", "Resultado"],
+        datasets: [{ data: data, backgroundColor: colors, borderRadius: 4, barThickness: 28 }]
+      },
+      options: {
+        indexAxis: "y",
+        responsive: true, maintainAspectRatio: false,
+        scales: {
+          x: { ticks: { color: f.color, font: { family: f.family, size: 10 } }, grid: { color: cssVar("--border") } },
+          y: { ticks: { color: f.color, font: { family: f.family, size: 12 } }, grid: { display: false } }
+        },
+        plugins: {
+          legend: { display: false },
+          tooltip: { callbacks: { label: function(ctx){ return fmtEUR(ctx.parsed.x); } } }
+        }
+      }
+    });
+  }
   var chartRunning = null;
   function renderChartRunning(running){
     var el = document.getElementById("chartRunning");
@@ -2250,9 +2302,6 @@
     var roas = totalSpent > 0 ? (totalRevenue / totalSpent) : null;
     var cpa = totalSales > 0 ? (totalSpent / totalSales) : null;
     var convRate = totalClicks > 0 ? (totalSales / totalClicks * 100) : null;
-    var ativas = state.myOffers.filter(function(o){ return o.active !== false; }).length;
-    var emEscala = state.myOffers.filter(function(o){ return o.stage==="escala"; }).length;
-    var emCampanha = state.myOffers.filter(function(o){ return !!o.campaignStart; }).length;
     var goal = state.goal || 0;
     var pct = goal>0 ? Math.min(100, (totalRevenue/goal*100)) : 0;
     var circumference = 339.3;
@@ -2268,14 +2317,10 @@
     document.getElementById("statsPainel").innerHTML =
       '<div class="stat"><div class="n mono">'+fmtEUR(totalRevenue)+'</div><div class="l">faturamento total</div></div>' +
       '<div class="stat"><div class="n mono">'+fmtEUR(totalSpent)+'</div><div class="l">investido em tráfego</div></div>' +
-      '<div class="stat"><div class="n mono" style="color:'+(lucro>=0?'var(--good)':'var(--warn)')+'">'+fmtEUR(lucro)+'</div><div class="l">lucro estimado</div></div>' +
       '<div class="stat"><div class="n mono">'+(roas!=null?roas.toFixed(2)+"x":"—")+'</div><div class="l">ROAS</div></div>' +
       '<div class="stat"><div class="n mono">'+(cpa!=null?fmtEUR(cpa):"—")+'</div><div class="l">CPA</div></div>' +
-      '<div class="stat"><div class="n mono">'+(convRate!=null?convRate.toFixed(1)+"%":"—")+'</div><div class="l">taxa de conversão</div></div>' +
-      '<div class="stat"><div class="n mono">'+fmtEUR(totalBudget)+'</div><div class="l">budget total alocado</div></div>' +
-      '<div class="stat"><div class="n mono">'+ativas+'</div><div class="l">ofertas ativas</div></div>' +
-      '<div class="stat"><div class="n mono">'+emCampanha+'</div><div class="l">com campanha lançada</div></div>' +
-      '<div class="stat"><div class="n mono">'+emEscala+'</div><div class="l">em escala</div></div>';
+      '<div class="stat"><div class="n mono">'+(convRate!=null?convRate.toFixed(1)+"%":"—")+'</div><div class="l">taxa de conversão</div></div>';
+    renderChartResult(totalRevenue, totalSpent, lucro);
 
     var running = state.myOffers.filter(function(o){
       return !!o.campaignStart && (Number(o.spent)>0 || Number(o.revenue)>0 || Number(o.sales)>0);
@@ -2845,6 +2890,9 @@
     }
     if (btn.dataset.act === "ostatus"){
       updateMyOffer(id, { status: btn.dataset.value });
+    } else if (btn.dataset.act === "oactivetoggle"){
+      var offerA = state.myOffers.find(function(x){ return x.id===id; });
+      updateMyOffer(id, { active: offerA && offerA.active===false ? true : false });
     } else if (btn.dataset.act === "odelete"){
       if (btn.dataset.confirm === "1"){ deleteMyOffer(id); }
       else {

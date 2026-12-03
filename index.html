@@ -1268,6 +1268,7 @@
     registros: [],
     goal: 0,
     etsyAdsSpentEur: 0,
+    etsyRevenueEur: 0,
     etsyPeriodLabel: "",
     filters: { search:"", niche:"all", status:"all", sort:"recent" },
     filtersOferta: { search:"", niche:"all", status:"all" },
@@ -1392,7 +1393,7 @@
   }
   var EVENTS_FIELDS = { createdAt:"created_at", date:"date", notes:"notes", title:"title", type:"type" };
   var REGISTROS_FIELDS = { category:"category", createdAt:"created_at", label:"label", notes:"notes", status:"status", value:"value" };
-  var SETTINGS_FIELDS = { goal:"goal", etsyAdsSpentEur:"etsy_ads_spent_eur", etsyPeriodLabel:"etsy_period_label" };
+  var SETTINGS_FIELDS = { goal:"goal", etsyAdsSpentEur:"etsy_ads_spent_eur", etsyRevenueEur:"etsy_revenue_eur", etsyPeriodLabel:"etsy_period_label" };
 
   function sbHeaders(prefer){
     var h = { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY, "Content-Type": "application/json" };
@@ -1476,6 +1477,7 @@
       var sddata = (sdoc && sdoc.exists && sdoc.data()) ? sdoc.data() : {};
       state.goal = Number(sddata.goal)||0;
       state.etsyAdsSpentEur = Number(sddata.etsyAdsSpentEur)||0;
+      state.etsyRevenueEur = Number(sddata.etsyRevenueEur)||0;
       state.etsyPeriodLabel = sddata.etsyPeriodLabel || "";
       document.getElementById("goalInput").value = state.goal || "";
       renderGarimpo(); renderOfertas(); populateBasedOnSelect();
@@ -1525,6 +1527,7 @@
           var sdata = results[4].value.data() || {};
           state.goal = Number(sdata.goal)||0;
           state.etsyAdsSpentEur = Number(sdata.etsyAdsSpentEur)||0;
+          state.etsyRevenueEur = Number(sdata.etsyRevenueEur)||0;
           state.etsyPeriodLabel = sdata.etsyPeriodLabel || "";
           document.getElementById("goalInput").value = state.goal || "";
         }
@@ -2381,15 +2384,23 @@
   }
 
   function renderPainel(){
-    var totalRevenue = state.myOffers.reduce(function(s,o){ return s + (Number(o.revenue)||0); }, 0);
-    var totalSpentOffers = state.myOffers.reduce(function(s,o){ return s + (Number(o.spent)||0); }, 0);
+    // Direct Response (Hotmart): valores vêm direto das ofertas (revenue = líquido já recebido).
+    var drRevenue = state.myOffers.reduce(function(s,o){ return s + (o.niche!==ETSY_NICHE ? (Number(o.revenue)||0) : 0); }, 0);
+    var drTotalSpent = state.myOffers.reduce(function(s,o){ return s + (o.niche!==ETSY_NICHE ? (Number(o.spent)||0) : 0); }, 0);
     var totalBudget = state.myOffers.reduce(function(s,o){ return s + (Number(o.allocatedBudget)||0); }, 0);
     var totalSales = state.myOffers.reduce(function(s,o){ return s + (Number(o.sales)||0); }, 0);
     var totalClicks = state.myOffers.reduce(function(s,o){ return s + (Number(o.clicks)||0); }, 0);
-    var etsyRevenue = state.myOffers.reduce(function(s,o){ return s + (o.niche===ETSY_NICHE ? (Number(o.revenue)||0) : 0); }, 0);
-    var drRevenue = totalRevenue - etsyRevenue;
+    // Etsy: usa o fechamento oficial da Etsy (Monatliche Abrechnung), não a soma por produto —
+    // a maioria das vendas não tem oferta individual cadastrada, então somar por produto subestima muito.
+    // etsyRevenue aqui já é líquido de taxas da Etsy (Verkäufe − Gebühren), pra ficar comparável ao
+    // "revenue" do Hotmart (que também já vem líquido da taxa da plataforma).
+    var etsyRevenue = Number(state.etsyRevenueEur)||0;
     var etsySpentAds = Number(state.etsyAdsSpentEur)||0;
-    var totalSpent = totalSpentOffers + etsySpentAds;
+    var etsyTotalSpent = etsySpentAds;
+    var etsyLucro = etsyRevenue - etsyTotalSpent;
+
+    var totalRevenue = drRevenue + etsyRevenue;
+    var totalSpent = drTotalSpent + etsySpentAds;
     var lucro = totalRevenue - totalSpent;
     var roas = totalSpent > 0 ? (totalRevenue / totalSpent) : null;
     var cpa = totalSales > 0 ? (totalSpent / totalSales) : null;
@@ -2405,11 +2416,6 @@
     if (sub) sub.textContent = goal>0 ?
       (fmtEUR(totalRevenue) + " faturados de " + fmtEUR(goal) + " de meta") :
       "defina sua meta e acompanhe o faturamento das ofertas";
-
-    var etsyOffersSpent = state.myOffers.reduce(function(s,o){ return s + (o.niche===ETSY_NICHE ? (Number(o.spent)||0) : 0); }, 0);
-    var etsyTotalSpent = etsyOffersSpent + etsySpentAds;
-    var drTotalSpent = totalSpentOffers - etsyOffersSpent;
-    var etsyLucro = etsyRevenue - etsyTotalSpent;
     var drLucro = drRevenue - drTotalSpent;
     var etsyPct = goal>0 ? Math.min(100, (etsyRevenue/goal*100)) : 0;
     var drPct = goal>0 ? Math.min(100-etsyPct, (drRevenue/goal*100)) : 0;
@@ -2601,7 +2607,9 @@
     var pendentes = offers.filter(function(o){ return o.status==="rascunho" || o.status==="ideia"; });
     var semLink = ativas.filter(function(o){ return !o.etsyUrl; }).length;
     var totalSales = ativas.reduce(function(s,o){ return s + (Number(o.sales)||0); }, 0);
-    var etsyRevenue = ativas.reduce(function(s,o){ return s + (Number(o.revenue)||0); }, 0);
+    // Faturamento real vem do fechamento oficial da Etsy (Monatliche Abrechnung: Verkäufe − Gebühren),
+    // não da soma por produto — a maioria das vendas não tem oferta individual cadastrada ainda.
+    var etsyRevenue = Number(state.etsyRevenueEur)||0;
     var etsyAdsSpent = Number(state.etsyAdsSpentEur)||0;
     statsEl.innerHTML =
       '<div class="stat"><div class="n mono">'+fmtEUR(etsyRevenue)+'</div><div class="l">faturamento real</div></div>' +

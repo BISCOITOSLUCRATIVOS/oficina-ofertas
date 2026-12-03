@@ -305,6 +305,16 @@
   .hero-body .sub{font-size:.82rem; color:var(--fg-muted); margin-bottom:10px}
   .goal-form{display:flex; gap:8px; align-items:center; flex-wrap:wrap}
   .goal-form input{width:120px}
+  .goal-bar-wrap{margin-bottom:12px}
+  .goal-bar{height:14px; border-radius:7px; background:var(--surface-2); overflow:hidden; display:flex; border:1px solid var(--border)}
+  .goal-bar-seg{height:100%; transition:width .4s ease}
+  .goal-bar-seg.etsy{background:#F1641E}
+  .goal-bar-seg.dr{background:#3B82F6}
+  .goal-bar-legend{display:flex; gap:16px; margin-top:6px; font-size:.78rem; color:var(--fg-muted); flex-wrap:wrap}
+  .goal-bar-legend strong{color:var(--fg)}
+  .dot{display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:5px}
+  .dot.etsy{background:#F1641E}
+  .dot.dr{background:#3B82F6}
 
   .section-title{font-family:var(--font-display); font-weight:600; font-size:1.02rem; margin:0}
   .section-sub{font-size:.78rem; color:var(--fg-muted); margin-top:2px}
@@ -644,6 +654,16 @@
       <div class="hero-body">
         <h2 class="disp">Rumo à primeira meta</h2>
         <div class="sub" id="goalSub">defina sua meta e acompanhe o faturamento das ofertas</div>
+        <div class="goal-bar-wrap">
+          <div class="goal-bar" id="goalBarTrack">
+            <div class="goal-bar-seg etsy" id="goalBarEtsy" style="width:0%"></div>
+            <div class="goal-bar-seg dr" id="goalBarDr" style="width:0%"></div>
+          </div>
+          <div class="goal-bar-legend">
+            <span><i class="dot etsy"></i>Etsy <strong id="goalBarEtsyVal" class="mono">€0</strong></span>
+            <span><i class="dot dr"></i>Direct Response <strong id="goalBarDrVal" class="mono">€0</strong></span>
+          </div>
+        </div>
         <div class="goal-form">
           <label class="hint">Meta (€)
             <input type="number" id="goalInput" min="0" step="10" placeholder="1000">
@@ -656,11 +676,20 @@
     <section class="stats" id="statsPainel"></section>
 
     <section>
-      <div class="chart-card" style="margin-top:4px">
-        <h4>Resultado financeiro — faturamento × investido × resultado</h4>
-        <div class="chart-wrap">
-          <canvas id="chartResult"></canvas>
-          <div class="chart-empty" id="chartResultEmpty" style="display:none">Sem faturamento ou investimento registrado ainda.</div>
+      <div class="charts-row" style="margin-top:4px">
+        <div class="chart-card" style="flex:1 1 320px">
+          <h4>Resultado financeiro — faturamento × investido × resultado</h4>
+          <div class="chart-wrap">
+            <canvas id="chartResult"></canvas>
+            <div class="chart-empty" id="chartResultEmpty" style="display:none">Sem faturamento ou investimento registrado ainda.</div>
+          </div>
+        </div>
+        <div class="chart-card" style="flex:1 1 260px; max-width:360px">
+          <h4>Faturamento por canal</h4>
+          <div class="chart-wrap">
+            <canvas id="chartChannel"></canvas>
+            <div class="chart-empty" id="chartChannelEmpty" style="display:none">Sem faturamento registrado ainda.</div>
+          </div>
         </div>
       </div>
     </section>
@@ -731,6 +760,25 @@
     </section>
 
     <section class="stats" id="statsEtsy"></section>
+
+    <section>
+      <div class="charts-row" style="margin-top:4px">
+        <div class="chart-card">
+          <h4>Vendas por produto <span id="etsyPeriodLabel" class="hint" style="font-weight:400"></span></h4>
+          <div class="chart-wrap">
+            <canvas id="chartEtsyVendas"></canvas>
+            <div class="chart-empty" id="chartEtsyVendasEmpty" style="display:none">Nenhuma venda registrada ainda neste período.</div>
+          </div>
+        </div>
+        <div class="chart-card">
+          <h4>Receita × gastos com anúncios (mês)</h4>
+          <div class="chart-wrap">
+            <canvas id="chartEtsyResultado"></canvas>
+            <div class="chart-empty" id="chartEtsyResultadoEmpty" style="display:none">Sem receita ou gasto com anúncios registrado ainda.</div>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <details class="panel" id="modelarPanel">
       <summary>✨ Começar a criar produto (modelar a partir de uma referência)</summary>
@@ -1221,6 +1269,8 @@
     events: [],
     registros: [],
     goal: 0,
+    etsyAdsSpentEur: 0,
+    etsyPeriodLabel: "",
     filters: { search:"", niche:"all", status:"all", sort:"recent" },
     filtersOferta: { search:"", niche:"all", status:"all" },
     pendingCreatives: [],
@@ -1344,7 +1394,7 @@
   }
   var EVENTS_FIELDS = { createdAt:"created_at", date:"date", notes:"notes", title:"title", type:"type" };
   var REGISTROS_FIELDS = { category:"category", createdAt:"created_at", label:"label", notes:"notes", status:"status", value:"value" };
-  var SETTINGS_FIELDS = { goal:"goal" };
+  var SETTINGS_FIELDS = { goal:"goal", etsyAdsSpentEur:"etsy_ads_spent_eur", etsyPeriodLabel:"etsy_period_label" };
 
   function sbHeaders(prefer){
     var h = { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY, "Content-Type": "application/json" };
@@ -1425,7 +1475,10 @@
       state.events = results[2].docs.map(function(d){ var data=d.data()||{}; data.id=d.id; return data; });
       state.registros = results[3].docs.map(function(d){ var data=d.data()||{}; data.id=d.id; return data; });
       var sdoc = results[4];
-      state.goal = (sdoc && sdoc.exists && sdoc.data()) ? (Number(sdoc.data().goal)||0) : 0;
+      var sddata = (sdoc && sdoc.exists && sdoc.data()) ? sdoc.data() : {};
+      state.goal = Number(sddata.goal)||0;
+      state.etsyAdsSpentEur = Number(sddata.etsyAdsSpentEur)||0;
+      state.etsyPeriodLabel = sddata.etsyPeriodLabel || "";
       document.getElementById("goalInput").value = state.goal || "";
       renderGarimpo(); renderOfertas(); populateBasedOnSelect();
       renderCalendario(); renderCadastros(); renderPainel();
@@ -1473,6 +1526,8 @@
         if (results[4].status === "fulfilled" && results[4].value && results[4].value.exists){
           var sdata = results[4].value.data() || {};
           state.goal = Number(sdata.goal)||0;
+          state.etsyAdsSpentEur = Number(sdata.etsyAdsSpentEur)||0;
+          state.etsyPeriodLabel = sdata.etsyPeriodLabel || "";
           document.getElementById("goalInput").value = state.goal || "";
         }
         renderGarimpo(); renderOfertas(); populateBasedOnSelect();
@@ -2292,12 +2347,46 @@
     });
   }
 
+  var chartChannel = null;
+  function renderChartChannel(etsyRevenue, drRevenue){
+    var el = document.getElementById("chartChannel");
+    var emptyEl = document.getElementById("chartChannelEmpty");
+    if (!el || typeof Chart === "undefined") return;
+    var hasData = etsyRevenue > 0 || drRevenue > 0;
+    el.style.display = hasData ? "" : "none";
+    if (emptyEl) emptyEl.style.display = hasData ? "none" : "";
+    if (!hasData) return;
+    var f = chartFonts();
+    var data = [etsyRevenue, drRevenue];
+    var colors = ["#F1641E", "#3B82F6"];
+    if (chartChannel){
+      chartChannel.data.datasets[0].data = data;
+      chartChannel.update();
+      return;
+    }
+    chartChannel = new Chart(el.getContext("2d"), {
+      type: "doughnut",
+      data: { labels: ["Etsy", "Direct Response"], datasets: [{ data: data, backgroundColor: colors, borderColor: cssVar("--surface"), borderWidth: 2 }] },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: {
+          legend: { position: "bottom", labels: { color: f.color, font: { family: f.family, size: 11 }, boxWidth: 10, padding: 10 } },
+          tooltip: { callbacks: { label: function(ctx){ return ctx.label + ": " + fmtEUR(ctx.parsed); } } }
+        }
+      }
+    });
+  }
+
   function renderPainel(){
     var totalRevenue = state.myOffers.reduce(function(s,o){ return s + (Number(o.revenue)||0); }, 0);
-    var totalSpent = state.myOffers.reduce(function(s,o){ return s + (Number(o.spent)||0); }, 0);
+    var totalSpentOffers = state.myOffers.reduce(function(s,o){ return s + (Number(o.spent)||0); }, 0);
     var totalBudget = state.myOffers.reduce(function(s,o){ return s + (Number(o.allocatedBudget)||0); }, 0);
     var totalSales = state.myOffers.reduce(function(s,o){ return s + (Number(o.sales)||0); }, 0);
     var totalClicks = state.myOffers.reduce(function(s,o){ return s + (Number(o.clicks)||0); }, 0);
+    var etsyRevenue = state.myOffers.reduce(function(s,o){ return s + (o.niche===ETSY_NICHE ? (Number(o.revenue)||0) : 0); }, 0);
+    var drRevenue = totalRevenue - etsyRevenue;
+    var etsySpentAds = Number(state.etsyAdsSpentEur)||0;
+    var totalSpent = totalSpentOffers + etsySpentAds;
     var lucro = totalRevenue - totalSpent;
     var roas = totalSpent > 0 ? (totalRevenue / totalSpent) : null;
     var cpa = totalSales > 0 ? (totalSpent / totalSales) : null;
@@ -2311,16 +2400,24 @@
     var pctEl = document.getElementById("goalPct"); if (pctEl) pctEl.textContent = Math.round(pct) + "%";
     var sub = document.getElementById("goalSub");
     if (sub) sub.textContent = goal>0 ?
-      (fmtEUR(totalRevenue) + " faturados de " + fmtEUR(goal) + " de meta") :
+      (fmtEUR(totalRevenue) + " faturados de " + fmtEUR(goal) + " de meta — " + fmtEUR(totalSpent) + " gastos, líquido " + fmtEUR(lucro)) :
       "defina sua meta e acompanhe o faturamento das ofertas";
+
+    var etsyPct = goal>0 ? Math.min(100, (etsyRevenue/goal*100)) : 0;
+    var drPct = goal>0 ? Math.min(100-etsyPct, (drRevenue/goal*100)) : 0;
+    var barEtsy = document.getElementById("goalBarEtsy"); if (barEtsy) barEtsy.style.width = etsyPct + "%";
+    var barDr = document.getElementById("goalBarDr"); if (barDr) barDr.style.width = drPct + "%";
+    var barEtsyVal = document.getElementById("goalBarEtsyVal"); if (barEtsyVal) barEtsyVal.textContent = fmtEUR(etsyRevenue);
+    var barDrVal = document.getElementById("goalBarDrVal"); if (barDrVal) barDrVal.textContent = fmtEUR(drRevenue);
 
     document.getElementById("statsPainel").innerHTML =
       '<div class="stat"><div class="n mono">'+fmtEUR(totalRevenue)+'</div><div class="l">faturamento total</div></div>' +
-      '<div class="stat"><div class="n mono">'+fmtEUR(totalSpent)+'</div><div class="l">investido em tráfego</div></div>' +
+      '<div class="stat"><div class="n mono">'+fmtEUR(totalSpent)+'</div><div class="l">investido (tráfego + Etsy Ads)</div></div>' +
       '<div class="stat"><div class="n mono">'+(roas!=null?roas.toFixed(2)+"x":"—")+'</div><div class="l">ROAS</div></div>' +
       '<div class="stat"><div class="n mono">'+(cpa!=null?fmtEUR(cpa):"—")+'</div><div class="l">CPA</div></div>' +
       '<div class="stat"><div class="n mono">'+(convRate!=null?convRate.toFixed(1)+"%":"—")+'</div><div class="l">taxa de conversão</div></div>';
     renderChartResult(totalRevenue, totalSpent, lucro);
+    renderChartChannel(etsyRevenue, drRevenue);
 
     var running = state.myOffers.filter(function(o){
       return !!o.campaignStart && (Number(o.spent)>0 || Number(o.revenue)>0 || Number(o.sales)>0);
@@ -2402,6 +2499,74 @@
       '<div class="card-actions"><button class="btn" data-act="opendetail" data-id="'+o.id+'">Abrir detalhes →</button></div>' +
     '</article>';
   }
+  var chartEtsyVendas = null;
+  function renderChartEtsyVendas(ativas){
+    var el = document.getElementById("chartEtsyVendas");
+    var emptyEl = document.getElementById("chartEtsyVendasEmpty");
+    if (!el || typeof Chart === "undefined") return;
+    var comVendas = ativas.filter(function(o){ return (Number(o.sales)||0) > 0; })
+      .sort(function(a,b){ return (Number(b.sales)||0) - (Number(a.sales)||0); });
+    var hasData = comVendas.length > 0;
+    el.style.display = hasData ? "" : "none";
+    if (emptyEl) emptyEl.style.display = hasData ? "none" : "";
+    if (!hasData) return;
+    var f = chartFonts();
+    var labels = comVendas.map(function(o){ return (o.title||"Sem título").slice(0,26); });
+    var data = comVendas.map(function(o){ return Number(o.sales)||0; });
+    if (chartEtsyVendas){
+      chartEtsyVendas.data.labels = labels; chartEtsyVendas.data.datasets[0].data = data; chartEtsyVendas.update();
+      return;
+    }
+    chartEtsyVendas = new Chart(el.getContext("2d"), {
+      type: "bar",
+      data: { labels: labels, datasets: [{ label:"Vendas", data: data, backgroundColor: "#F1641E", borderRadius: 4 }] },
+      options: {
+        indexAxis: "y",
+        responsive: true, maintainAspectRatio: false,
+        scales: {
+          x: { ticks: { color: f.color, font: { family: f.family, size: 10 }, precision: 0 }, grid: { color: cssVar("--border") } },
+          y: { ticks: { color: f.color, font: { family: f.family, size: 10 } }, grid: { display: false } }
+        },
+        plugins: { legend: { display: false } }
+      }
+    });
+  }
+  var chartEtsyResultado = null;
+  function renderChartEtsyResultado(totalRevenue, totalSpent){
+    var el = document.getElementById("chartEtsyResultado");
+    var emptyEl = document.getElementById("chartEtsyResultadoEmpty");
+    if (!el || typeof Chart === "undefined") return;
+    var lucro = totalRevenue - totalSpent;
+    var hasData = totalRevenue > 0 || totalSpent > 0;
+    el.style.display = hasData ? "" : "none";
+    if (emptyEl) emptyEl.style.display = hasData ? "none" : "";
+    if (!hasData) return;
+    var f = chartFonts();
+    var data = [totalRevenue, totalSpent, lucro];
+    var colors = ["#F1641E", cssVar("--neutral"), (lucro>=0?cssVar("--good"):cssVar("--neutral"))];
+    if (chartEtsyResultado){
+      chartEtsyResultado.data.datasets[0].data = data;
+      chartEtsyResultado.data.datasets[0].backgroundColor = colors;
+      chartEtsyResultado.update();
+      return;
+    }
+    chartEtsyResultado = new Chart(el.getContext("2d"), {
+      type: "bar",
+      data: { labels: ["Receita", "Gastos c/ anúncios", "Resultado"], datasets: [{ data: data, backgroundColor: colors, borderRadius: 4, barThickness: 28 }] },
+      options: {
+        indexAxis: "y",
+        responsive: true, maintainAspectRatio: false,
+        scales: {
+          x: { ticks: { color: f.color, font: { family: f.family, size: 10 } }, grid: { color: cssVar("--border") } },
+          y: { ticks: { color: f.color, font: { family: f.family, size: 12 } }, grid: { display: false } }
+        },
+        plugins: {
+          legend: { display: false },
+          tooltip: { callbacks: { label: function(ctx){ return fmtEUR(ctx.parsed.x); } } }
+        }
+      }
+    });
+  }
   function renderEtsyShop(){
     var statsEl = document.getElementById("statsEtsy");
     if (!statsEl) return; // module not present in this build
@@ -2411,12 +2576,19 @@
     var pendentes = offers.filter(function(o){ return o.status==="rascunho" || o.status==="ideia"; });
     var semLink = ativas.filter(function(o){ return !o.etsyUrl; }).length;
     var totalSales = ativas.reduce(function(s,o){ return s + (Number(o.sales)||0); }, 0);
+    var etsyRevenue = ativas.reduce(function(s,o){ return s + (Number(o.revenue)||0); }, 0);
+    var etsyAdsSpent = Number(state.etsyAdsSpentEur)||0;
     statsEl.innerHTML =
       '<div class="stat"><div class="n mono">'+ativas.length+'</div><div class="l">publicadas no Etsy</div></div>' +
       '<div class="stat"><div class="n mono">'+prontas.length+'</div><div class="l">prontas, falta publicar</div></div>' +
       '<div class="stat"><div class="n mono">'+pendentes.length+'</div><div class="l">em produção</div></div>' +
       '<div class="stat"><div class="n mono">'+totalSales+'</div><div class="l">vendas (publicadas)</div></div>' +
       (semLink ? '<div class="stat"><div class="n mono" style="color:var(--warn)">'+semLink+'</div><div class="l">ativas sem link salvo</div></div>' : "");
+
+    var periodEl = document.getElementById("etsyPeriodLabel");
+    if (periodEl) periodEl.textContent = state.etsyPeriodLabel ? "· período: " + state.etsyPeriodLabel : "";
+    renderChartEtsyVendas(ativas);
+    renderChartEtsyResultado(etsyRevenue, etsyAdsSpent);
 
     var todo = prontas.concat(pendentes);
     var todoEl = document.getElementById("etsyTodoGrid");

@@ -315,6 +315,13 @@
   .dot{display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:5px}
   .dot.etsy{background:#F1641E}
   .dot.dr{background:#3B82F6}
+  .channel-breakdown{margin-top:12px; padding-top:12px; border-top:1px solid var(--border)}
+  .channel-row{margin-bottom:10px}
+  .channel-row:last-child{margin-bottom:0}
+  .channel-row-head{display:flex; align-items:center; font-size:.8rem; font-weight:600; margin-bottom:4px}
+  .channel-row-nums{display:flex; gap:12px; flex-wrap:wrap; font-size:.74rem; color:var(--fg-muted)}
+  .channel-row-nums strong{color:var(--fg); font-family:var(--font-mono)}
+  .channel-row-nums strong.neg{color:var(--warn)}
 
   .section-title{font-family:var(--font-display); font-weight:600; font-size:1.02rem; margin:0}
   .section-sub{font-size:.78rem; color:var(--fg-muted); margin-top:2px}
@@ -654,16 +661,6 @@
       <div class="hero-body">
         <h2 class="disp">Rumo à primeira meta</h2>
         <div class="sub" id="goalSub">defina sua meta e acompanhe o faturamento das ofertas</div>
-        <div class="goal-bar-wrap">
-          <div class="goal-bar" id="goalBarTrack">
-            <div class="goal-bar-seg etsy" id="goalBarEtsy" style="width:0%"></div>
-            <div class="goal-bar-seg dr" id="goalBarDr" style="width:0%"></div>
-          </div>
-          <div class="goal-bar-legend">
-            <span><i class="dot etsy"></i>Etsy <strong id="goalBarEtsyVal" class="mono">€0</strong></span>
-            <span><i class="dot dr"></i>Direct Response <strong id="goalBarDrVal" class="mono">€0</strong></span>
-          </div>
-        </div>
         <div class="goal-form">
           <label class="hint">Meta (€)
             <input type="number" id="goalInput" min="0" step="10" placeholder="1000">
@@ -690,6 +687,7 @@
             <canvas id="chartChannel"></canvas>
             <div class="chart-empty" id="chartChannelEmpty" style="display:none">Sem faturamento registrado ainda.</div>
           </div>
+          <div class="channel-breakdown" id="channelBreakdown"></div>
         </div>
       </div>
     </section>
@@ -2403,12 +2401,34 @@
       (fmtEUR(totalRevenue) + " faturados de " + fmtEUR(goal) + " de meta") :
       "defina sua meta e acompanhe o faturamento das ofertas";
 
+    var etsyOffersSpent = state.myOffers.reduce(function(s,o){ return s + (o.niche===ETSY_NICHE ? (Number(o.spent)||0) : 0); }, 0);
+    var etsyTotalSpent = etsyOffersSpent + etsySpentAds;
+    var drTotalSpent = totalSpentOffers - etsyOffersSpent;
+    var etsyLucro = etsyRevenue - etsyTotalSpent;
+    var drLucro = drRevenue - drTotalSpent;
     var etsyPct = goal>0 ? Math.min(100, (etsyRevenue/goal*100)) : 0;
     var drPct = goal>0 ? Math.min(100-etsyPct, (drRevenue/goal*100)) : 0;
-    var barEtsy = document.getElementById("goalBarEtsy"); if (barEtsy) barEtsy.style.width = etsyPct + "%";
-    var barDr = document.getElementById("goalBarDr"); if (barDr) barDr.style.width = drPct + "%";
-    var barEtsyVal = document.getElementById("goalBarEtsyVal"); if (barEtsyVal) barEtsyVal.textContent = fmtEUR(etsyRevenue);
-    var barDrVal = document.getElementById("goalBarDrVal"); if (barDrVal) barDrVal.textContent = fmtEUR(drRevenue);
+    var breakdownEl = document.getElementById("channelBreakdown");
+    if (breakdownEl){
+      breakdownEl.innerHTML =
+        '<div class="goal-bar" style="margin-bottom:10px"><div class="goal-bar-seg etsy" style="width:'+etsyPct+'%"></div><div class="goal-bar-seg dr" style="width:'+drPct+'%"></div></div>' +
+        '<div class="channel-row">' +
+          '<div class="channel-row-head"><i class="dot etsy"></i>Etsy</div>' +
+          '<div class="channel-row-nums">' +
+            '<span>faturamento real <strong>'+fmtEUR(etsyRevenue)+'</strong></span>' +
+            '<span>gastos (anúncios) <strong>'+fmtEUR(etsyTotalSpent)+'</strong></span>' +
+            '<span>líquido <strong class="'+(etsyLucro<0?"neg":"")+'">'+fmtEUR(etsyLucro)+'</strong></span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="channel-row">' +
+          '<div class="channel-row-head"><i class="dot dr"></i>Direct Response</div>' +
+          '<div class="channel-row-nums">' +
+            '<span>faturamento real <strong>'+fmtEUR(drRevenue)+'</strong></span>' +
+            '<span>gastos (tráfego) <strong>'+fmtEUR(drTotalSpent)+'</strong></span>' +
+            '<span>líquido <strong class="'+(drLucro<0?"neg":"")+'">'+fmtEUR(drLucro)+'</strong></span>' +
+          '</div>' +
+        '</div>';
+    }
 
     document.getElementById("statsPainel").innerHTML =
       '<div class="stat"><div class="n mono">'+fmtEUR(totalRevenue)+'</div><div class="l">faturamento total</div></div>' +

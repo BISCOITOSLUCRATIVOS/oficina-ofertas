@@ -2400,7 +2400,7 @@
     var pctEl = document.getElementById("goalPct"); if (pctEl) pctEl.textContent = Math.round(pct) + "%";
     var sub = document.getElementById("goalSub");
     if (sub) sub.textContent = goal>0 ?
-      (fmtEUR(totalRevenue) + " faturados de " + fmtEUR(goal) + " de meta — " + fmtEUR(totalSpent) + " gastos, líquido " + fmtEUR(lucro)) :
+      (fmtEUR(totalRevenue) + " faturados de " + fmtEUR(goal) + " de meta") :
       "defina sua meta e acompanhe o faturamento das ofertas";
 
     var etsyPct = goal>0 ? Math.min(100, (etsyRevenue/goal*100)) : 0;
@@ -2579,6 +2579,7 @@
     var etsyRevenue = ativas.reduce(function(s,o){ return s + (Number(o.revenue)||0); }, 0);
     var etsyAdsSpent = Number(state.etsyAdsSpentEur)||0;
     statsEl.innerHTML =
+      '<div class="stat"><div class="n mono">'+fmtEUR(etsyRevenue)+'</div><div class="l">faturamento real</div></div>' +
       '<div class="stat"><div class="n mono">'+ativas.length+'</div><div class="l">publicadas no Etsy</div></div>' +
       '<div class="stat"><div class="n mono">'+prontas.length+'</div><div class="l">prontas, falta publicar</div></div>' +
       '<div class="stat"><div class="n mono">'+pendentes.length+'</div><div class="l">em produção</div></div>' +

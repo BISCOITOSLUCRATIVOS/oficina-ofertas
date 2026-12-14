@@ -1339,6 +1339,7 @@
     etsyPeriodLabel: "",
     etsyDash: null, // dados ao vivo da etsy-dashboard-data (período, vendas, produtos ativos)
     etsyDashDays: 30,
+    etsyQueue: [],
     filters: { search:"", niche:"all", status:"all", sort:"recent" },
     filtersOferta: { search:"", niche:"all", status:"all" },
     pendingCreatives: [],
@@ -1402,6 +1403,7 @@
     if (name === "criativos" && typeof populateOfferSelect === "function") populateOfferSelect("crOfferSelect", "— escolha uma oferta —");
     if (name === "campanhas" && typeof renderCampanhasDashboard === "function") renderCampanhasDashboard();
     if (name === "etsyshop" && typeof loadEtsyDashboard === "function" && !state.etsyDash) loadEtsyDashboard({ days: state.etsyDashDays });
+    if (name === "etsyshop" && typeof loadEtsyQueue === "function") loadEtsyQueue();
     window.scrollTo({top:0, behavior:"smooth"});
   }
   document.getElementById("tabs").addEventListener("click", function(e){
@@ -2744,6 +2746,7 @@
       activeEl.innerHTML = listings.length ? listings.map(etsyActiveCardHtml).join("") :
         '<div class="empty" style="grid-column:1/-1">Nenhum produto ativo encontrado na loja.</div>';
     }
+    renderEtsyQueue();
   }
   var btnReloadEtsy = document.getElementById("btnReloadEtsy");
   if (btnReloadEtsy) btnReloadEtsy.addEventListener("click", function(){ loadEtsyDashboard({ days: state.etsyDashDays }); });

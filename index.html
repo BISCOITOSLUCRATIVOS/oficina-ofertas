@@ -1187,9 +1187,9 @@
   <!-- ===================== CAMPANHAS (dashboard cross-offer) ===================== -->
   <section class="view" id="view-campanhas">
     <h3 class="section-title">Campanhas</h3>
-    <div class="section-sub">visão geral de tráfego pago em todas as ofertas — Meta e Pinterest separados, funil e UTMs</div>
+    <div class="section-sub">visão geral de tráfego pago em todas as ofertas — Meta Ads, funil e UTMs</div>
     <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:10px 0">
-      <button class="btn btn-accent" id="syncNowBtn">🔄 Sincronizar agora (Meta + Pinterest)</button>
+      <button class="btn btn-accent" id="syncNowBtn">🔄 Sincronizar agora (Meta)</button>
       <span class="hint" id="syncStatus"></span>
     </div>
     <div class="mini-list" id="syncLogList" style="margin-bottom:6px"></div>
@@ -1203,7 +1203,7 @@
       <h4 class="section-title" style="font-size:.9rem">Gerador de UTM</h4>
       <div class="drawer-row">
         <label>URL base <input id="utmUrl" placeholder="https://seusite.com"></label>
-        <label>utm_source <input id="utmSource" placeholder="meta, pinterest..."></label>
+        <label>utm_source <input id="utmSource" placeholder="meta, instagram..."></label>
         <label>utm_medium <input id="utmMedium" placeholder="cpc, paid..."></label>
         <label>utm_campaign <input id="utmCampaign" placeholder="nome-da-campanha"></label>
         <label>utm_content <input id="utmContent" placeholder="criativo-1 (opcional)"></label>
@@ -3562,9 +3562,9 @@
   }
   function paneCampanhasHtml(list){
     return '<div class="drawer-pane" id="pane-campanhas">' +
-      '<div class="mini-list">' + (list.length ? list.map(campaignItemHtml).join("") : '<div class="hint">Nenhuma campanha registrada ainda — pra números detalhados de Meta/Pinterest por enquanto a gente ainda lança manualmente aqui.</div>') + '</div>' +
+      '<div class="mini-list">' + (list.length ? list.map(campaignItemHtml).join("") : '<div class="hint">Nenhuma campanha registrada ainda — pra números detalhados de Meta por enquanto a gente ainda lança manualmente aqui.</div>') + '</div>' +
       '<details class="panel"><summary>+ Adicionar campanha</summary><div class="panel-body drawer-row">' +
-        '<label>Plataforma <select id="ccPlatform"><option value="meta">Meta</option><option value="pinterest">Pinterest</option><option value="outro">Outro</option></select></label>' +
+        '<label>Plataforma <select id="ccPlatform"><option value="meta">Meta</option><option value="outro">Outro</option></select></label>' +
         '<label>Nome da campanha <input id="ccName"></label>' +
         '<label>Investimento (€) <input id="ccInvest" type="number" step="0.01"></label>' +
         '<label>Vendas (€) <input id="ccSales" type="number" step="0.01"></label>' +
@@ -4158,15 +4158,13 @@
       var totalSales = rows.reduce(function(s,r){ return s+(Number(r.sales)||0); }, 0);
       var avgCtr = totalImpr>0 ? (totalClicks/totalImpr*100) : null;
       var meta = rows.filter(function(r){ return r.platform==="meta"; }).reduce(function(s,r){ return s+(Number(r.investment)||0); },0);
-      var pin = rows.filter(function(r){ return r.platform==="pinterest"; }).reduce(function(s,r){ return s+(Number(r.investment)||0); },0);
       statsEl.innerHTML =
         '<div class="stat"><div class="n mono">'+fmtEUR(totalInvest)+'</div><div class="l">investido (todas campanhas)</div></div>' +
         '<div class="stat"><div class="n mono">'+totalImpr+'</div><div class="l">impressões</div></div>' +
         '<div class="stat"><div class="n mono">'+totalClicks+'</div><div class="l">cliques</div></div>' +
         '<div class="stat"><div class="n mono">'+(avgCtr!=null?avgCtr.toFixed(2)+"%":"—")+'</div><div class="l">CTR médio</div></div>' +
         '<div class="stat"><div class="n mono">'+totalSales+'</div><div class="l">vendas atribuídas</div></div>' +
-        '<div class="stat"><div class="n mono">'+fmtEUR(meta)+'</div><div class="l">investido Meta</div></div>' +
-        '<div class="stat"><div class="n mono">'+fmtEUR(pin)+'</div><div class="l">investido Pinterest</div></div>';
+        '<div class="stat"><div class="n mono">'+fmtEUR(meta)+'</div><div class="l">investido Meta</div></div>';
       if (!rows.length){ listEl.innerHTML = '<div class="empty">Nenhuma campanha registrada ainda — adicione em Minhas Ofertas → abrir detalhes → aba Campanhas, ou clique em "Sincronizar agora" depois de configurar as integrações.</div>'; document.getElementById("unmatchedSection").innerHTML=""; return; }
       var matchedRows = rows.filter(function(r){ return r.offer_id; });
       var unmatchedRows = rows.filter(function(r){ return !r.offer_id; });
@@ -4200,7 +4198,7 @@
       el.innerHTML = logs.map(function(l){
         var d = new Date(l.created_at).toLocaleString("pt-BR");
         var color = l.status==="success" ? "var(--good)" : "var(--warn)";
-        return '<div class="mini-item"><div class="mini-top"><strong style="color:'+color+'">'+(l.integration==="meta_ads"?"Meta":"Pinterest")+' — '+l.status+'</strong><span class="mini-meta">'+d+'</span></div>' +
+        return '<div class="mini-item"><div class="mini-top"><strong style="color:'+color+'">'+(l.integration==="meta_ads"?"Meta":l.integration)+' — '+l.status+'</strong><span class="mini-meta">'+d+'</span></div>' +
           '<div style="font-size:.78rem">'+escapeHtml(l.summary||"")+'</div></div>';
       }).join("");
     }catch(e){ console.error(e); el.innerHTML = ""; }
@@ -4210,8 +4208,7 @@
     btn.disabled = true; statusEl.textContent = "Sincronizando…"; statusEl.style.color = "";
     try{
       var results = await Promise.all([
-        fetch(SUPABASE_URL + "/functions/v1/sync-meta-campaigns", { method:"POST", headers:{ "apikey":SUPABASE_KEY, "Content-Type":"application/json" } }).then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); }),
-        fetch(SUPABASE_URL + "/functions/v1/sync-pinterest-campaigns", { method:"POST", headers:{ "apikey":SUPABASE_KEY, "Content-Type":"application/json" } }).then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); })
+        fetch(SUPABASE_URL + "/functions/v1/sync-meta-campaigns", { method:"POST", headers:{ "apikey":SUPABASE_KEY, "Content-Type":"application/json" } }).then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); })
       ]);
       var errs = results.filter(function(r){ return !r.ok; }).map(function(r){ return r.j.error; });
       if (errs.length){ statusEl.style.color = "var(--warn)"; statusEl.textContent = errs.join(" · "); }

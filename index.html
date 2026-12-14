@@ -833,6 +833,40 @@
       </div>
     </details>
 
+    <details class="panel" id="publicarPanel">
+      <summary>📤 Publicar produto pronto (já tenho tudo, só subir no Etsy)</summary>
+      <div class="panel-body">
+        <form class="add-form" id="publicarForm">
+          <label class="full">Título do anúncio
+            <input type="text" name="title" id="pubTitle" required maxlength="140" placeholder="ex: Silvester Escape Room Spiel zu Hause...">
+          </label>
+          <label class="full">Descrição
+            <textarea name="description" id="pubDescription" rows="5" required placeholder="Cole aqui a descrição completa do produto"></textarea>
+          </label>
+          <label>Preço (EUR)
+            <input type="number" step="0.01" min="0.2" name="price" id="pubPrice" required placeholder="6.90">
+          </label>
+          <label>Tags (separadas por vírgula, até 13)
+            <input type="text" name="tags" id="pubTags" placeholder="silvester, neujahr, escape room, printable">
+          </label>
+          <label class="full">Imagens do anúncio (a 1ª vira a capa) — até 10
+            <input type="file" id="pubFiles" accept="image/*" multiple>
+          </label>
+          <div class="full">
+            <button class="btn btn-accent" type="submit" id="btnPublicar">📤 Criar rascunho no Etsy</button>
+            <span id="publicarStatus" class="hint"></span>
+          </div>
+          <div class="full hint">Cria um <strong>rascunho</strong> real na sua loja Etsy — não custa a taxa de publicação e não fica visível pra compradores. Aparece na fila abaixo pra você revisar e, quando aprovar, ativa ela direto no Etsy (Shop Manager).</div>
+        </form>
+      </div>
+    </details>
+
+    <section>
+      <h3 class="section-title">🗂️ Fila de publicação <span id="etsyQueueCount" class="hint" style="font-weight:400"></span></h3>
+      <div class="section-sub">rascunhos criados aqui, aguardando sua revisão antes de ativar no Etsy</div>
+      <div class="grid" id="etsyQueueGrid" style="margin-top:10px"></div>
+    </section>
+
     <section>
       <h3 class="section-title">🎯 Em produção na Oficina</h3>
       <div class="section-sub">produtos que você está preparando aqui e ainda não publicou no Etsy</div>
@@ -2722,6 +2756,116 @@
     var to = document.getElementById("etsyCustomTo").value;
     if (!from || !to) { alert("Escolha as duas datas pra aplicar o período personalizado."); return; }
     loadEtsyDashboard({ from: from, to: to });
+  });
+
+  // ---------- Fila de publicação Etsy (etsy_listing_queue) ----------
+  var ETSY_QUEUE_STATUS_LABEL = {
+    pendente_revisao: "Aguardando revisão", aprovado: "Aprovado", publicado: "Publicado na loja", rejeitado: "Rejeitado"
+  };
+  async function loadEtsyQueue(){
+    try {
+      var rows = await sbRequest("GET", "etsy_listing_queue?select=*&order=created_at.desc&limit=30", null, null);
+      state.etsyQueue = rows || [];
+    } catch (e) {
+      console.error("loadEtsyQueue", e);
+      state.etsyQueue = state.etsyQueue || [];
+    }
+    renderEtsyQueue();
+  }
+  function etsyQueueCardHtml(q){
+    var status = q.status || "pendente_revisao";
+    var img = (q.mockup_urls && q.mockup_urls[0]) ?
+      '<img class="thumb" src="'+escapeHtml(q.mockup_urls[0])+'" alt="">' :
+      '<div class="thumb ph">🖼️</div>';
+    var editUrl = q.etsy_listing_id ? "https://www.etsy.com/your/shops/me/tools/listings/" + q.etsy_listing_id : null;
+    var actions = '';
+    if (status === "pendente_revisao" || status === "aprovado") {
+      actions += '<button class="btn btn-good" data-act="etsyqueue-publicada" data-id="'+q.id+'">✓ Já ativei no Etsy</button>';
+      actions += '<button class="btn btn-warn" data-act="etsyqueue-rejeitar" data-id="'+q.id+'">Rejeitar</button>';
+    }
+    return '<article class="card product">' +
+      img +
+      '<div class="body">' +
+        '<div class="top"><div class="title">'+escapeHtml(q.title_etsy||"Sem título")+'</div>' +
+          '<span class="status '+(status==="publicado"?"ativa":status==="rejeitado"?"discarded":"rascunho")+'">'+(ETSY_QUEUE_STATUS_LABEL[status]||status)+'</span></div>' +
+        '<div class="tags"><span class="tag">'+fmtEUR(q.price_eur)+'</span>' +
+          (q.mockup_urls ? '<span class="tag">'+q.mockup_urls.length+' imagem(ns)</span>' : '') +
+        '</div>' +
+        '<div class="card-actions" style="flex-wrap:wrap">' +
+          (editUrl ? '<a class="btn btn-accent" href="'+editUrl+'" target="_blank" rel="noopener">Abrir rascunho no Etsy ↗</a>' : '') +
+          actions +
+        '</div>' +
+      '</div>' +
+    '</article>';
+  }
+  function renderEtsyQueue(){
+    var el = document.getElementById("etsyQueueGrid");
+    if (!el) return;
+    var rows = state.etsyQueue || [];
+    var countEl = document.getElementById("etsyQueueCount");
+    if (countEl) countEl.textContent = rows.length ? "(" + rows.length + ")" : "";
+    el.innerHTML = rows.length ? rows.map(etsyQueueCardHtml).join("") :
+      '<div class="empty" style="grid-column:1/-1">Nenhum rascunho criado ainda — use o formulário "Publicar produto pronto" acima.</div>';
+  }
+  document.addEventListener("click", async function(e){
+    var btn = e.target.closest("[data-act='etsyqueue-publicada'], [data-act='etsyqueue-rejeitar']");
+    if (!btn) return;
+    var id = btn.getAttribute("data-id");
+    var novoStatus = btn.getAttribute("data-act") === "etsyqueue-publicada" ? "publicado" : "rejeitado";
+    try {
+      await sbRequest("PATCH", "etsy_listing_queue?id=eq." + encodeURIComponent(id), { status: novoStatus, updated_at: new Date().toISOString() }, "return=minimal");
+      await loadEtsyQueue();
+    } catch (err) {
+      alert("Não consegui atualizar: " + err.message);
+    }
+  });
+
+  var publicarForm = document.getElementById("publicarForm");
+  if (publicarForm) publicarForm.addEventListener("submit", async function(e){
+    e.preventDefault();
+    var statusEl = document.getElementById("publicarStatus");
+    var title = document.getElementById("pubTitle").value.trim();
+    var description = document.getElementById("pubDescription").value.trim();
+    var price = parseFloat(document.getElementById("pubPrice").value);
+    var tags = document.getElementById("pubTags").value.split(",").map(function(t){ return t.trim(); }).filter(Boolean);
+    var files = document.getElementById("pubFiles").files ? Array.from(document.getElementById("pubFiles").files) : [];
+    if (!title || !description || !price) { alert("Preencha título, descrição e preço."); return; }
+    var btn = document.getElementById("btnPublicar");
+    btn.disabled = true;
+    try {
+      var imageUrls = [];
+      if (files.length) {
+        statusEl.textContent = "Subindo " + files.length + " imagem(ns)…";
+        for (var i = 0; i < files.length; i++) {
+          var file = files[i];
+          var path = "etsy-manual/" + Date.now() + "-" + i + "-" + slugifyPath(file.name);
+          var up = await fetch(SUPABASE_URL + "/storage/v1/object/ai-creatives/" + path, {
+            method: "POST",
+            headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY, "Content-Type": file.type || "image/jpeg" },
+            body: file
+          });
+          if (up.ok) imageUrls.push(SUPABASE_URL + "/storage/v1/object/public/ai-creatives/" + path);
+        }
+      }
+      statusEl.textContent = "Criando rascunho no Etsy…";
+      var resp = await fetch(SUPABASE_URL + "/functions/v1/etsy-publish-listing", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY },
+        body: JSON.stringify({ title: title, description: description, price: price, tags: tags, imageUrls: imageUrls.length ? imageUrls : undefined })
+      });
+      var data = await resp.json();
+      if (!resp.ok || data.error) throw new Error(data.error || ("HTTP " + resp.status));
+      statusEl.textContent = "Rascunho criado ✓ (listing " + data.listing_id + ", " + data.images_uploaded + " imagem(ns))";
+      publicarForm.reset();
+      await loadEtsyQueue();
+      setTimeout(function(){ statusEl.textContent = ""; }, 6000);
+    } catch (err) {
+      console.error("publicarForm", err);
+      statusEl.textContent = "";
+      alert("Não consegui criar o rascunho: " + err.message);
+    } finally {
+      btn.disabled = false;
+    }
   });
 
   function fileToBase64(file){

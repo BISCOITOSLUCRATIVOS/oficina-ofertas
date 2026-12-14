@@ -325,6 +325,21 @@
   .hero-body .sub{font-size:.82rem; color:var(--fg-muted); margin-bottom:10px}
   .goal-form{display:flex; gap:8px; align-items:center; flex-wrap:wrap}
   .goal-form input{width:120px}
+  .chip-row{display:flex; gap:8px; flex-wrap:wrap}
+  .btn.chip{padding:7px 14px; flex:0 0 auto; white-space:nowrap}
+  .period-custom{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:8px}
+  .period-custom-inputs{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+  .period-custom-inputs input[type="date"]{width:132px; padding:6px 8px; border:1px solid var(--border); border-radius:6px}
+  @media (max-width:480px){
+    .chip-row{flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; padding-bottom:2px; margin:0 -2px}
+    .chip-row::-webkit-scrollbar{display:none}
+    .period-custom{flex-direction:column; align-items:stretch}
+    .period-custom-inputs{width:100%}
+    .period-custom-inputs input[type="date"]{flex:1 1 0; width:auto; min-width:0}
+    .period-custom-inputs .btn{flex:0 0 auto}
+    .hero .goal-form{flex-direction:column; align-items:stretch}
+    .hero .goal-form .btn{text-align:center}
+  }
   .goal-bar-wrap{margin-bottom:12px}
   .goal-bar{height:14px; border-radius:7px; background:var(--surface-2); overflow:hidden; display:flex; border:1px solid var(--border)}
   .goal-bar-seg{height:100%; transition:width .4s ease}
@@ -536,6 +551,8 @@
   }
   @media (max-width:520px){
     .grid{grid-template-columns:1fr}
+    .card.product .thumb{width:52px; height:52px}
+    .card.product .title{font-size:.88rem}
   }
   @media (max-width:420px){
     .empty{padding:24px 12px}
@@ -777,15 +794,21 @@
       </div>
     </section>
 
-    <section class="goal-form" id="etsyPeriodBar" style="margin:2px 0 6px">
-      <button class="btn" data-etsydays="30" type="button">Últimos 30 dias</button>
-      <button class="btn" data-etsydays="60" type="button">Últimos 60 dias</button>
-      <button class="btn" data-etsydays="90" type="button">Últimos 90 dias</button>
-      <span class="hint">ou período personalizado:</span>
-      <input type="date" id="etsyCustomFrom" style="padding:6px 8px;border:1px solid var(--border,#ccc);border-radius:6px">
-      <span class="hint">até</span>
-      <input type="date" id="etsyCustomTo" style="padding:6px 8px;border:1px solid var(--border,#ccc);border-radius:6px">
-      <button class="btn btn-accent" id="btnEtsyCustomPeriod" type="button">Aplicar</button>
+    <section id="etsyPeriodBar" style="margin:2px 0 6px">
+      <div class="chip-row">
+        <button class="btn chip" data-etsydays="30" type="button">30 dias</button>
+        <button class="btn chip" data-etsydays="60" type="button">60 dias</button>
+        <button class="btn chip" data-etsydays="90" type="button">90 dias</button>
+      </div>
+      <div class="period-custom">
+        <span class="hint">período personalizado:</span>
+        <div class="period-custom-inputs">
+          <input type="date" id="etsyCustomFrom">
+          <span class="hint">até</span>
+          <input type="date" id="etsyCustomTo">
+          <button class="btn btn-accent" id="btnEtsyCustomPeriod" type="button">Aplicar</button>
+        </div>
+      </div>
       <span id="etsyDashStatus" class="hint"></span>
     </section>
 

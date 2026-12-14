@@ -23,11 +23,16 @@
     --bg:#FFFFFF; --surface:#FFFFFF; --surface-2:#F4F1EA; --border:#E3DCCB;
     --fg:#28221D; --fg-muted:#8C7D6C;
     --accent:#5468E0; --accent-fg:#FFFFFF; --accent-soft:#E1E5FC;
-    --good:#2F9E55; --good-soft:#DCF3E1;
-    --warn:#E2502E; --warn-soft:#FBDDD2;
+    --good:#008A17; --good-soft:#DCF3E1;
+    --warn:#EC4647; --warn-soft:#FBDDD2;
     --info:#5468E0; --info-soft:#E1E5FC;
     --neutral:#8C6B4F; --neutral-soft:#EFE4D8;
-    --accent2:#2F9E55; --accent2-soft:#DCF3E1;
+    --accent2:#008A17; --accent2-soft:#DCF3E1;
+    /* Paleta categórica colorida (validada contra daltonismo, ordem fixa —
+       nunca reciclar: série 1 é sempre a mesma cor em todo gráfico) */
+    --series-1:#257DE0; --series-2:#F47230; --series-3:#00B894; --series-4:#F2A600;
+    --series-5:#EE7FAC; --series-6:#008A17; --series-7:#6A4CE2; --series-8:#EC4647;
+    --etsy-orange:#F1641E; --lowticket-blue:#257DE0;
     --font-display:'Fraunces',Georgia,serif;
     --font-body:'IBM Plex Sans',system-ui,sans-serif;
     --font-mono:'IBM Plex Mono',ui-monospace,monospace;
@@ -37,11 +42,13 @@
       --bg:#181A22; --surface:#20232E; --surface-2:#282C39; --border:#3C4255;
       --fg:#ECEAF5; --fg-muted:#9BA1B5;
       --accent:#8C9BF2; --accent-fg:#161829; --accent-soft:#2B3050;
-      --good:#6FCB8B; --good-soft:#1C3024;
-      --warn:#F08A6C; --warn-soft:#3A2420;
+      --good:#0AAC23; --good-soft:#1C3024;
+      --warn:#EB6263; --warn-soft:#3A2420;
       --info:#8C9BF2; --info-soft:#2B3050;
       --neutral:#C3A98B; --neutral-soft:#2E2619;
-      --accent2:#6FCB8B; --accent2-soft:#1C3024;
+      --accent2:#0AAC23; --accent2-soft:#1C3024;
+      --series-1:#338CED; --series-2:#E76624; --series-3:#00A888; --series-4:#D28E05;
+      --series-5:#E24D8B; --series-6:#0AAC23; --series-7:#9887EF; --series-8:#EB6263;
       color-scheme: dark;
     }
   }
@@ -49,11 +56,13 @@
     --bg:#181A22; --surface:#20232E; --surface-2:#282C39; --border:#3C4255;
     --fg:#ECEAF5; --fg-muted:#9BA1B5;
     --accent:#8C9BF2; --accent-fg:#161829; --accent-soft:#2B3050;
-    --good:#6FCB8B; --good-soft:#1C3024;
-    --warn:#F08A6C; --warn-soft:#3A2420;
+    --good:#0AAC23; --good-soft:#1C3024;
+    --warn:#EB6263; --warn-soft:#3A2420;
     --info:#8C9BF2; --info-soft:#2B3050;
     --neutral:#C3A98B; --neutral-soft:#2E2619;
-    --accent2:#6FCB8B; --accent2-soft:#1C3024;
+    --accent2:#0AAC23; --accent2-soft:#1C3024;
+    --series-1:#338CED; --series-2:#E76624; --series-3:#00A888; --series-4:#D28E05;
+    --series-5:#E24D8B; --series-6:#0AAC23; --series-7:#9887EF; --series-8:#EB6263;
     color-scheme: dark;
   }
 
@@ -138,8 +147,15 @@
   .view.active{display:flex}
 
   .stats{display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px}
-  .stat{background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:12px 14px; min-width:0}
-  .stat .n{font-family:var(--font-mono); font-size:1.5rem; font-weight:600; line-height:1.1}
+  .stat{background:var(--surface); border:1px solid var(--border); border-top:3px solid var(--series-1); border-radius:10px; padding:12px 14px; min-width:0; transition:transform .12s ease, box-shadow .12s ease}
+  .stat:hover{transform:translateY(-2px); box-shadow:0 6px 16px -8px rgba(0,0,0,.25)}
+  .stats .stat:nth-of-type(6n+1){border-top-color:var(--series-1)}
+  .stats .stat:nth-of-type(6n+2){border-top-color:var(--series-2)}
+  .stats .stat:nth-of-type(6n+3){border-top-color:var(--series-3)}
+  .stats .stat:nth-of-type(6n+4){border-top-color:var(--series-4)}
+  .stats .stat:nth-of-type(6n+5){border-top-color:var(--series-7)}
+  .stats .stat:nth-of-type(6n+6){border-top-color:var(--series-8)}
+  .stat .n{font-family:var(--font-mono); font-size:1.6rem; font-weight:700; line-height:1.1}
   .stat .l{font-size:.72rem; color:var(--fg-muted); margin-top:2px}
 
   details.panel{background:var(--surface); border:1px solid var(--border); border-radius:12px}
@@ -2184,7 +2200,7 @@
     state.offers.forEach(function(o){ var s = o.status || "unclassified"; if (counts.hasOwnProperty(s)) counts[s]++; });
     var labels = [STATUS_LABEL.unclassified, STATUS_LABEL.copiable, STATUS_LABEL.expert, STATUS_LABEL.discarded];
     var data = [counts.unclassified, counts.copiable, counts.expert, counts.discarded];
-    var colors = [cssVar("--neutral"), cssVar("--good"), cssVar("--warn"), cssVar("--fg-muted")];
+    var colors = [cssVar("--series-4"), cssVar("--series-3"), cssVar("--series-7"), cssVar("--fg-muted")];
     var hasData = data.some(function(n){ return n>0; });
     el.style.display = hasData ? "" : "none";
     if (emptyEl) emptyEl.style.display = hasData ? "none" : "";
@@ -2226,9 +2242,9 @@
       data: {
         labels: labels,
         datasets: [
-          { label: "Budget (€)", data: budget, backgroundColor: cssVar("--info-soft"), borderColor: cssVar("--info"), borderWidth: 1.5, borderRadius: 4 },
-          { label: "Investido (€)", data: spent, backgroundColor: cssVar("--accent"), borderRadius: 4 },
-          { label: "Faturado (€)", data: revenue, backgroundColor: cssVar("--good"), borderRadius: 4 }
+          { label: "Budget (€)", data: budget, backgroundColor: cssVar("--series-1")+"33", borderColor: cssVar("--series-1"), borderWidth: 1.5, borderRadius: 4 },
+          { label: "Investido (€)", data: spent, backgroundColor: cssVar("--series-2"), borderRadius: 4 },
+          { label: "Faturado (€)", data: revenue, backgroundColor: cssVar("--series-3"), borderRadius: 4 }
         ]
       },
       options: {
@@ -2252,7 +2268,7 @@
     if (!hasData) return;
     var f = chartFonts();
     var data = [totalRevenue, totalSpent, lucro];
-    var colors = [cssVar("--good"), cssVar("--neutral"), (lucro>=0?cssVar("--good"):cssVar("--neutral"))];
+    var colors = [cssVar("--series-3"), cssVar("--series-2"), (lucro>=0?cssVar("--series-3"):cssVar("--series-8"))];
     if (chartResult){
       chartResult.data.datasets[0].data = data;
       chartResult.data.datasets[0].backgroundColor = colors;
@@ -2305,9 +2321,9 @@
       data: {
         labels: labels,
         datasets: [
-          { label: "Gasto (€)", data: spent, backgroundColor: cssVar("--warn"), borderRadius: 4 },
-          { label: "Receita (€)", data: revenue, backgroundColor: cssVar("--good"), borderRadius: 4 },
-          { label: "Resultado (€)", data: resultado, backgroundColor: cssVar("--accent"), borderRadius: 4 }
+          { label: "Gasto (€)", data: spent, backgroundColor: cssVar("--series-2"), borderRadius: 4 },
+          { label: "Receita (€)", data: revenue, backgroundColor: cssVar("--series-3"), borderRadius: 4 },
+          { label: "Resultado (€)", data: resultado, backgroundColor: cssVar("--series-1"), borderRadius: 4 }
         ]
       },
       options: {
@@ -2330,7 +2346,7 @@
     var keys = Object.keys(counts);
     var labels = keys.map(function(k){ return STAGE_LABEL[k] || k; });
     var data = keys.map(function(k){ return counts[k]; });
-    var palette = [cssVar("--accent"), cssVar("--good"), cssVar("--warn"), cssVar("--neutral"), cssVar("--accent2"), cssVar("--info"), cssVar("--fg-muted")];
+    var palette = [cssVar("--series-1"), cssVar("--series-2"), cssVar("--series-3"), cssVar("--series-4"), cssVar("--series-5"), cssVar("--series-7"), cssVar("--series-8")];
     var colors = keys.map(function(_,i){ return palette[i % palette.length]; });
     var hasData = data.some(function(n){ return n>0; });
     el.style.display = hasData ? "" : "none";
@@ -2362,7 +2378,7 @@
     if (!hasData) return;
     var f = chartFonts();
     var data = [etsyRevenue, drRevenue];
-    var colors = ["#F1641E", "#3B82F6"];
+    var colors = [cssVar("--etsy-orange"), cssVar("--lowticket-blue")];
     if (chartChannel){
       chartChannel.data.datasets[0].data = data;
       chartChannel.update();
@@ -2554,7 +2570,7 @@
     }
     chartEtsyVendas = new Chart(el.getContext("2d"), {
       type: "bar",
-      data: { labels: labels, datasets: [{ label:"Vendas", data: data, backgroundColor: "#F1641E", borderRadius: 4 }] },
+      data: { labels: labels, datasets: [{ label:"Vendas", data: data, backgroundColor: cssVar("--etsy-orange"), borderRadius: 4 }] },
       options: {
         indexAxis: "y",
         responsive: true, maintainAspectRatio: false,
@@ -2578,7 +2594,7 @@
     if (!hasData) return;
     var f = chartFonts();
     var data = [totalRevenue, totalSpent, lucro];
-    var colors = ["#F1641E", cssVar("--neutral"), (lucro>=0?cssVar("--good"):cssVar("--neutral"))];
+    var colors = [cssVar("--etsy-orange"), cssVar("--series-4"), (lucro>=0?cssVar("--series-3"):cssVar("--series-8"))];
     if (chartEtsyResultado){
       chartEtsyResultado.data.datasets[0].data = data;
       chartEtsyResultado.data.datasets[0].backgroundColor = colors;

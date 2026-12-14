@@ -82,7 +82,10 @@
     background:var(--bg); border-bottom:1px solid var(--border);
   }
   body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
-  .header-top{display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; padding-bottom:10px}
+  .header-top{display:flex; flex-direction:column; align-items:center; gap:10px; padding-bottom:10px}
+  .header-title-block{display:flex; align-items:center; gap:12px; justify-content:center; text-align:center}
+  .header-title-block > div{text-align:center}
+  .header-actions{display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap}
   header h1{font-size:1.15rem; font-weight:700; margin:0; letter-spacing:-.01em}
   header .eyebrow{font-size:.7rem; color:var(--fg-muted); text-transform:uppercase; letter-spacing:.08em}
   .store-note{font-size:.72rem; color:var(--fg-muted)}
@@ -363,9 +366,19 @@
   .ring-label{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center}
   .ring-label .pct{font-family:var(--font-mono); font-weight:600; font-size:1.3rem}
   .ring-label .txt{font-size:.62rem; color:var(--fg-muted); text-transform:uppercase; letter-spacing:.05em}
+  .goal-bar-vert-wrap{display:flex; flex-direction:column; align-items:center; gap:10px; flex:0 0 auto; width:64px}
+  .goal-bar-vert-track{position:relative; width:30px; height:140px; border-radius:15px; background:var(--surface-2); border:1px solid var(--border); overflow:hidden; display:flex; flex-direction:column; justify-content:flex-end}
+  .goal-bar-vert-fill{width:100%; height:0%; background:var(--series-3); border-radius:15px 15px 0 0; transition:height .5s ease}
+  .goal-bar-vert-label{text-align:center}
+  .goal-bar-vert-label .pct{font-family:var(--font-mono); font-weight:600; font-size:1.2rem}
+  .goal-bar-vert-label .txt{font-size:.62rem; color:var(--fg-muted); text-transform:uppercase; letter-spacing:.05em}
   .hero-body{flex:1 1 220px; min-width:0}
   .hero-body h2{margin:0 0 4px; font-size:1.1rem}
   .hero-body .sub{font-size:.82rem; color:var(--fg-muted); margin-bottom:10px}
+  .hero-liquido{font-size:.9rem; font-weight:600; margin-bottom:10px}
+  .hero-liquido.neg{color:var(--warn)}
+  .hero-liquido:not(.neg){color:var(--good)}
+  .hero-result-card{margin-top:4px}
   .goal-form{display:flex; gap:8px; align-items:center; flex-wrap:wrap}
   .goal-form input{width:120px}
   .chip-row{display:flex; gap:8px; flex-wrap:wrap}
@@ -680,16 +693,17 @@
 
 <header>
   <div class="header-top">
-    <svg class="df-mark" width="34" height="34" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-      <path d="M12 18 L24 6 L36 18 L24 42 Z" fill="var(--info-soft)" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
-      <path d="M12 18 L36 18 M18 18 L24 6 L30 18 M18 18 L24 42 M30 18 L24 42" stroke="currentColor" stroke-width="1.3" opacity=".55"/>
-    </svg>
-    <div>
-      <div class="eyebrow">Garimpo → Oficina</div>
-      <h1 id="pageTitle">Oficina de Ofertas</h1>
+    <div class="header-title-block">
+      <svg class="df-mark" width="34" height="34" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <path d="M12 18 L24 6 L36 18 L24 42 Z" fill="var(--info-soft)" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M12 18 L36 18 M18 18 L24 6 L30 18 M18 18 L24 42 M30 18 L24 42" stroke="currentColor" stroke-width="1.3" opacity=".55"/>
+      </svg>
+      <div>
+        <div class="eyebrow">Garimpo → Oficina</div>
+        <h1 id="pageTitle">Oficina de Ofertas</h1>
+      </div>
     </div>
-    <div style="display:flex; align-items:center; gap:10px; margin-left:auto;">
-      <div class="store-note" id="storeNote">conectando…</div>
+    <div class="header-actions">
       <a id="btnEscritorioTop" href="escritorio/" target="_blank" rel="noopener" title="Abrir o escritório de agentes (lê as mesmas ofertas desta Oficina)" style="font-size:12px; padding:4px 10px; border-radius:6px; cursor:pointer; text-decoration:none; color:inherit; border:1px solid currentColor;">🏢 Ir para o escritório</a>
       <button type="button" id="btnReloadData" title="Forçar reconexão com os dados salvos" style="font-size:12px; padding:4px 10px; border-radius:6px; cursor:pointer;">🔄 Recarregar dados</button>
     </div>
@@ -750,18 +764,11 @@
   <!-- ===================== PAINEL ===================== -->
   <section class="view active" id="view-painel">
     <section class="hero">
-      <div class="ring-wrap">
-        <svg width="128" height="128" viewBox="0 0 128 128">
-          <defs>
-            <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="var(--accent)"/>
-              <stop offset="100%" stop-color="var(--accent2)"/>
-            </linearGradient>
-          </defs>
-          <circle class="ring-track" cx="64" cy="64" r="54"></circle>
-          <circle class="ring-fill" id="goalRing" cx="64" cy="64" r="54" stroke-dasharray="339.3" stroke-dashoffset="339.3"></circle>
-        </svg>
-        <div class="ring-label">
+      <div class="goal-bar-vert-wrap">
+        <div class="goal-bar-vert-track">
+          <div class="goal-bar-vert-fill" id="goalBarVert"></div>
+        </div>
+        <div class="goal-bar-vert-label">
           <div class="pct mono" id="goalPct">0%</div>
           <div class="txt">da meta</div>
         </div>
@@ -769,6 +776,7 @@
       <div class="hero-body">
         <h2 class="disp">Rumo à primeira meta</h2>
         <div class="sub" id="goalSub">defina sua meta e acompanhe o faturamento das ofertas</div>
+        <div class="hero-liquido" id="goalLiquido"></div>
         <div class="goal-form">
           <label class="hint">Meta (€)
             <input type="number" id="goalInput" min="0" step="10" placeholder="1000">
@@ -778,18 +786,21 @@
       </div>
     </section>
 
+    <section class="hero-result-card">
+      <div class="chart-card">
+        <h4>Faturamento × investido × faturamento real (resultado)</h4>
+        <div class="chart-wrap">
+          <canvas id="chartResult"></canvas>
+          <div class="chart-empty" id="chartResultEmpty" style="display:none">Sem faturamento ou investimento registrado ainda.</div>
+        </div>
+      </div>
+    </section>
+
     <section class="stats" id="statsPainel"></section>
 
     <section>
       <div class="charts-row" style="margin-top:4px">
-        <div class="chart-card" style="flex:1 1 320px">
-          <h4>Resultado financeiro — faturamento × investido × resultado</h4>
-          <div class="chart-wrap">
-            <canvas id="chartResult"></canvas>
-            <div class="chart-empty" id="chartResultEmpty" style="display:none">Sem faturamento ou investimento registrado ainda.</div>
-          </div>
-        </div>
-        <div class="chart-card" style="flex:1 1 260px; max-width:360px">
+        <div class="chart-card" style="flex:1 1 260px; max-width:420px">
           <h4>Faturamento por canal</h4>
           <div class="chart-wrap">
             <canvas id="chartChannel"></canvas>
@@ -2632,15 +2643,18 @@
     var convRate = totalClicks > 0 ? (totalSales / totalClicks * 100) : null;
     var goal = state.goal || 0;
     var pct = goal>0 ? Math.min(100, (totalRevenue/goal*100)) : 0;
-    var circumference = 339.3;
-    var offset = circumference - (circumference * pct / 100);
-    var ring = document.getElementById("goalRing");
-    if (ring) ring.setAttribute("stroke-dashoffset", offset.toFixed(1));
+    var barFill = document.getElementById("goalBarVert");
+    if (barFill) barFill.style.height = pct.toFixed(1) + "%";
     var pctEl = document.getElementById("goalPct"); if (pctEl) pctEl.textContent = Math.round(pct) + "%";
     var sub = document.getElementById("goalSub");
     if (sub) sub.textContent = goal>0 ?
       (fmtEUR(totalRevenue) + " faturados de " + fmtEUR(goal) + " de meta") :
       "defina sua meta e acompanhe o faturamento das ofertas";
+    var liquidoEl = document.getElementById("goalLiquido");
+    if (liquidoEl) {
+      liquidoEl.textContent = "Faturamento real no momento (faturado − investido): " + fmtEUR(lucro);
+      liquidoEl.className = "hero-liquido" + (lucro<0 ? " neg" : "");
+    }
     var drLucro = drRevenue - drTotalSpent;
     var etsyPct = goal>0 ? Math.min(100, (etsyRevenue/goal*100)) : 0;
     var drPct = goal>0 ? Math.min(100-etsyPct, (drRevenue/goal*100)) : 0;

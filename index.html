@@ -1046,7 +1046,17 @@
       <button class="pill" data-status="pausada" aria-pressed="false">Pausada</button>
     </div>
 
-    <section class="grid" id="gridOfertas"></section>
+    <section>
+      <h3 class="section-title">🚀 Rodando (low ticket)</h3>
+      <div class="section-sub">as ofertas que você realmente já colocou no ar</div>
+      <section class="grid" id="gridOfertas" style="margin-top:10px"></section>
+    </section>
+
+    <section>
+      <h3 class="section-title">📚 Biblioteca de ideias</h3>
+      <div class="section-sub">conceitos e rascunhos que ainda não foram ao ar — guardados pra quando você quiser retomar</div>
+      <section class="grid" id="gridOfertasLibrary" style="margin-top:10px"></section>
+    </section>
   </section>
 
   <!-- ===================== CALENDÁRIO ===================== -->
@@ -1461,7 +1471,7 @@
     country:"country", language:"language", coverImageUrl:"cover_image_url", active:"active", stage:"stage",
     salePrice:"sale_price", costAmount:"cost_amount", checkoutFeePct:"checkout_fee_pct",
     positioning:"positioning", promise:"promise", targetAudience:"target_audience", salesMechanism:"sales_mechanism",
-    etsyUrl:"etsy_url" };
+    etsyUrl:"etsy_url", isLibrary:"is_library" };
 
   // ---------- Fase 1: tabelas-filha da oferta (Produto, Página de Vendas,
   // Criativos, Campanhas, Histórico) — vivem em tabelas próprias ligadas por
@@ -2055,17 +2065,25 @@
     return { total:total, ativas:ativas, prontas:prontas, comCreative:comCreative };
   }
 
+  function nonEtsyOffers(){
+    // ofertas Etsy têm tela própria (Loja Etsy) — não entram nas contagens/opções
+    // de "Minhas Ofertas", que agora é só low ticket de Direct Response.
+    return state.myOffers.filter(function(o){ return o.niche !== (typeof ETSY_NICHE!=="undefined"?ETSY_NICHE:"etsy-natal-alemao"); });
+  }
   function renderStatsOfertas(){
-    var s = computeStatsOfertas(state.myOffers);
+    var base = nonEtsyOffers();
+    var s = computeStatsOfertas(base);
+    var rodando = base.filter(function(o){ return !o.isLibrary; }).length;
+    var biblioteca = base.filter(function(o){ return o.isLibrary; }).length;
     document.getElementById("statsOfertas").innerHTML =
-      '<div class="stat"><div class="n mono">'+s.total+'</div><div class="l">ofertas criadas</div></div>' +
-      '<div class="stat"><div class="n mono">'+s.prontas+'</div><div class="l">prontas pra lançar</div></div>' +
-      '<div class="stat"><div class="n mono">'+s.ativas+'</div><div class="l">ativas</div></div>' +
+      '<div class="stat"><div class="n mono">'+rodando+'</div><div class="l">rodando (low ticket)</div></div>' +
+      '<div class="stat"><div class="n mono">'+biblioteca+'</div><div class="l">na biblioteca de ideias</div></div>' +
+      '<div class="stat"><div class="n mono">'+s.ativas+'</div><div class="l">ativas agora</div></div>' +
       '<div class="stat"><div class="n mono">'+s.comCreative+'</div><div class="l">com criativo anexado</div></div>';
   }
 
   function populateNicheOptionsOfertas(){
-    var niches = Array.from(new Set(state.myOffers.map(function(o){ return o.niche; }).filter(Boolean)))
+    var niches = Array.from(new Set(nonEtsyOffers().map(function(o){ return o.niche; }).filter(Boolean)))
       .sort(function(a,b){ return a.localeCompare(b,"pt"); });
     var sel = document.getElementById("fNicheOferta");
     var current = sel.value || "all";
@@ -2078,7 +2096,10 @@
 
   function filteredOfertas(){
     var f = state.filtersOferta;
+    // Ofertas do nicho Etsy têm tela própria (Loja Etsy) — não aparecem mais aqui,
+    // pra não duplicar/misturar com as ofertas low ticket de Direct Response.
     var out = state.myOffers.filter(function(o){
+      if (o.niche === ETSY_NICHE) return false;
       if (f.status !== "all" && o.status !== f.status) return false;
       if (f.niche !== "all" && o.niche !== f.niche) return false;
       if (f.search){
@@ -2230,9 +2251,11 @@
       '<div class="tags">' + (o.niche ? '<span class="tag niche">'+escapeHtml(o.niche)+'</span>' : '') +
         (o.stage ? '<span class="tag" style="background:var(--surface-2)">'+escapeHtml(STAGE_LABEL[o.stage]||o.stage)+'</span>' : '') +
         (o.active===false ? '<span class="tag" style="background:var(--warn-soft);color:var(--warn)">inativa</span>' : '') +
+        (o.isLibrary ? '<span class="tag" style="background:var(--info-soft);color:var(--info)">💡 biblioteca de ideias</span>' : '') +
       '</div>' +
       (based ? '<div class="based-on">baseada em: '+escapeHtml(based.title)+'</div>' : '') +
       (next ? '<div class="next-step">próxima ação: '+escapeHtml(next)+'</div>' : '') +
+      '<div class="card-actions"><button class="btn" data-act="olibrarytoggle" data-id="'+o.id+'">'+(o.isLibrary?'🚀 Mover pra "rodando"':'📚 Mover pra biblioteca')+'</button></div>' +
       priceRowHtml(o) +
       progressHtml(o) +
       funnelBlockHtml(o) +
@@ -2250,17 +2273,24 @@
     populateNicheOptionsOfertas();
     if (typeof renderPainel === "function") renderPainel();
     if (typeof renderEtsyShop === "function") renderEtsyShop();
-    var list = filteredOfertas();
+    var all = filteredOfertas();
+    var list = all.filter(function(o){ return !o.isLibrary; });
+    var libList = all.filter(function(o){ return o.isLibrary; });
     var grid = document.getElementById("gridOfertas");
+    var gridLib = document.getElementById("gridOfertasLibrary");
     if (!list.length){
       grid.innerHTML = '<div class="empty" style="grid-column:1/-1">' +
         '<strong>'+(state.myOffers.length ? "Nada encontrado com esses filtros" : "Nenhuma oferta criada ainda")+'</strong>' +
         (state.myOffers.length ? "Ajuste a busca ou os filtros acima." :
           "Use o painel acima pra montar sua primeira oferta — copy, criativo e, se quiser, baseada em algo que você minerou no Garimpo.") +
       '</div>';
-      return;
+    } else {
+      grid.innerHTML = list.map(myOfferCardHtml).join("");
     }
-    grid.innerHTML = list.map(myOfferCardHtml).join("");
+    if (gridLib) {
+      gridLib.innerHTML = libList.length ? libList.map(myOfferCardHtml).join("") :
+        '<div class="empty" style="grid-column:1/-1">Nenhuma ideia guardada aqui por enquanto.</div>';
+    }
   }
 
   // ===================== PAINEL render =====================
@@ -2697,7 +2727,7 @@
     });
   }
   var ETSY_DASHBOARD_URL = SUPABASE_URL + "/functions/v1/etsy-dashboard-data";
-  function fmtDateBR(iso){
+  function fmtDateTimeBR(iso){
     if (!iso) return "";
     var d = new Date(iso);
     return d.toLocaleDateString("pt-BR");
@@ -2748,7 +2778,7 @@
 
     var periodEl = document.getElementById("etsyPeriodLabel");
     if (periodEl && dash && dash.period) {
-      periodEl.textContent = "· " + fmtDateBR(dash.period.from) + " – " + fmtDateBR(dash.period.to);
+      periodEl.textContent = "· " + fmtDateTimeBR(dash.period.from) + " – " + fmtDateTimeBR(dash.period.to);
     }
     var countEl = document.getElementById("etsyActiveCount");
     if (countEl) countEl.textContent = listings.length ? "(" + listings.length + ")" : "";
@@ -3357,6 +3387,9 @@
     } else if (btn.dataset.act === "oactivetoggle"){
       var offerA = state.myOffers.find(function(x){ return x.id===id; });
       updateMyOffer(id, { active: offerA && offerA.active===false ? true : false });
+    } else if (btn.dataset.act === "olibrarytoggle"){
+      var offerL = state.myOffers.find(function(x){ return x.id===id; });
+      updateMyOffer(id, { isLibrary: !(offerL && offerL.isLibrary) });
     } else if (btn.dataset.act === "odelete"){
       if (btn.dataset.confirm === "1"){ deleteMyOffer(id); }
       else {
@@ -3956,6 +3989,7 @@
         (o.niche ? '<span>'+escapeHtml(o.niche)+'</span>' : '') +
         '<span>'+fmtEUR(Number(o.revenue)||0)+' fat.</span>' +
         (o.active===false ? '<span class="kc-inactive">inativa</span>' : '') +
+        (o.isLibrary ? '<span class="kc-inactive">💡 ideia</span>' : '') +
       '</div>' +
     '</div>';
   }
@@ -3963,7 +3997,9 @@
     var board = document.getElementById("kanbanBoard");
     if (!board) return;
     var filter = state.portfolioFilter;
-    var list = state.myOffers.filter(function(o){
+    // Etsy tem sua própria tela (Loja Etsy) — fora do Kanban de estágios, que é só
+    // pra low ticket de Direct Response.
+    var list = (typeof nonEtsyOffers === "function" ? nonEtsyOffers() : state.myOffers).filter(function(o){
       if (filter === "ativas") return o.active !== false;
       if (filter === "inativas") return o.active === false;
       return true;

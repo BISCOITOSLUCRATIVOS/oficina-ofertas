@@ -366,19 +366,25 @@
   .ring-label{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center}
   .ring-label .pct{font-family:var(--font-mono); font-weight:600; font-size:1.3rem}
   .ring-label .txt{font-size:.62rem; color:var(--fg-muted); text-transform:uppercase; letter-spacing:.05em}
-  .goal-bar-vert-wrap{display:flex; flex-direction:column; align-items:center; gap:10px; flex:0 0 auto; width:64px}
-  .goal-bar-vert-track{position:relative; width:30px; height:140px; border-radius:15px; background:var(--surface-2); border:1px solid var(--border); overflow:hidden; display:flex; flex-direction:column; justify-content:flex-end}
-  .goal-bar-vert-fill{width:100%; height:0%; background:var(--series-3); border-radius:15px 15px 0 0; transition:height .5s ease}
-  .goal-bar-vert-label{text-align:center}
-  .goal-bar-vert-label .pct{font-family:var(--font-mono); font-weight:600; font-size:1.2rem}
-  .goal-bar-vert-label .txt{font-size:.62rem; color:var(--fg-muted); text-transform:uppercase; letter-spacing:.05em}
-  .hero-body{flex:1 1 220px; min-width:0}
+  .goal-bar-horiz-wrap{display:flex; align-items:center; gap:10px; margin:6px 0 12px; width:100%}
+  .goal-bar-horiz-track{flex:1 1 auto; height:24px; border-radius:12px; background:var(--surface-2); border:1px solid var(--border); overflow:hidden}
+  .goal-bar-horiz-fill{height:100%; width:0%; background:var(--series-3); border-radius:12px 0 0 12px; transition:width .5s ease}
+  .goal-bar-horiz-pct{font-family:var(--font-mono); font-weight:600; font-size:1rem; min-width:46px; text-align:right; flex:0 0 auto}
+  .hero-body{flex:1 1 220px; min-width:0; width:100%}
   .hero-body h2{margin:0 0 4px; font-size:1.1rem}
-  .hero-body .sub{font-size:.82rem; color:var(--fg-muted); margin-bottom:10px}
+  .hero-body .sub{font-size:.82rem; color:var(--fg-muted); margin-bottom:6px}
   .hero-liquido{font-size:.9rem; font-weight:600; margin-bottom:10px}
   .hero-liquido.neg{color:var(--warn)}
   .hero-liquido:not(.neg){color:var(--good)}
   .hero-result-card{margin-top:4px}
+  .goal-chip-row{display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:10px}
+  .goal-chip{display:inline-flex; align-items:center; gap:6px; padding:8px 16px; border-radius:999px; border:1px solid var(--border); background:var(--surface-2); cursor:pointer; font:inherit; font-weight:600; color:inherit; transition:border-color .2s ease, background .2s ease}
+  .goal-chip:hover{border-color:var(--accent); background:var(--accent-soft)}
+  .goal-days-info{font-size:.8rem; color:var(--fg-muted)}
+  .goal-form{transition:all .2s ease}
+  .goal-form.hidden{display:none !important}
+  .goal-form-dates{display:flex; gap:8px; flex-wrap:wrap}
+  .goal-form-dates input[type="date"]{padding:6px 8px; border:1px solid var(--border); border-radius:6px}
   .goal-form{display:flex; gap:8px; align-items:center; flex-wrap:wrap}
   .goal-form input{width:120px}
   .chip-row{display:flex; gap:8px; flex-wrap:wrap}
@@ -764,23 +770,32 @@
   <!-- ===================== PAINEL ===================== -->
   <section class="view active" id="view-painel">
     <section class="hero">
-      <div class="goal-bar-vert-wrap">
-        <div class="goal-bar-vert-track">
-          <div class="goal-bar-vert-fill" id="goalBarVert"></div>
-        </div>
-        <div class="goal-bar-vert-label">
-          <div class="pct mono" id="goalPct">0%</div>
-          <div class="txt">da meta</div>
-        </div>
-      </div>
       <div class="hero-body">
         <h2 class="disp">Rumo à primeira meta</h2>
+        <div class="goal-bar-horiz-wrap">
+          <div class="goal-bar-horiz-track">
+            <div class="goal-bar-horiz-fill" id="goalBarHoriz"></div>
+          </div>
+          <div class="goal-bar-horiz-pct mono" id="goalPct">0%</div>
+        </div>
         <div class="sub" id="goalSub">defina sua meta e acompanhe o faturamento das ofertas</div>
         <div class="hero-liquido" id="goalLiquido"></div>
-        <div class="goal-form">
+        <div class="goal-chip-row">
+          <button type="button" class="goal-chip" id="goalChipBtn">🎯 Meta: <span id="goalChipValue">€ 1.000</span></button>
+          <div class="goal-days-info" id="goalDaysLabel"></div>
+        </div>
+        <div class="goal-form hidden" id="goalForm">
           <label class="hint">Meta (€)
             <input type="number" id="goalInput" min="0" step="10" placeholder="1000">
           </label>
+          <div class="goal-form-dates">
+            <label class="hint">Início
+              <input type="date" id="goalStartInput">
+            </label>
+            <label class="hint">Fim
+              <input type="date" id="goalEndInput">
+            </label>
+          </div>
           <button class="btn btn-accent" id="goalSaveBtn" style="align-self:flex-end">Salvar meta</button>
         </div>
       </div>
@@ -1606,7 +1621,9 @@
   }
   var EVENTS_FIELDS = { createdAt:"created_at", date:"date", notes:"notes", title:"title", type:"type" };
   var REGISTROS_FIELDS = { category:"category", createdAt:"created_at", label:"label", notes:"notes", status:"status", value:"value" };
-  var SETTINGS_FIELDS = { goal:"goal", etsyAdsSpentEur:"etsy_ads_spent_eur", etsyRevenueEur:"etsy_revenue_eur", etsyFeesEur:"etsy_fees_eur", etsyPeriodLabel:"etsy_period_label" };
+  var SETTINGS_FIELDS = { goal:"goal", goalStartDate:"goal_start_date", goalEndDate:"goal_end_date", etsyAdsSpentEur:"etsy_ads_spent_eur", etsyRevenueEur:"etsy_revenue_eur", etsyFeesEur:"etsy_fees_eur", etsyPeriodLabel:"etsy_period_label" };
+  var GOAL_DEFAULT_START = "2026-11-11";
+  var GOAL_DEFAULT_END = "2027-02-11";
 
   function sbHeaders(prefer){
     var h = { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY, "Content-Type": "application/json" };
@@ -1689,11 +1706,13 @@
       var sdoc = results[4];
       var sddata = (sdoc && sdoc.exists && sdoc.data()) ? sdoc.data() : {};
       state.goal = Number(sddata.goal)||0;
+      state.goalStartDate = sddata.goalStartDate || "";
+      state.goalEndDate = sddata.goalEndDate || "";
       state.etsyAdsSpentEur = Number(sddata.etsyAdsSpentEur)||0;
       state.etsyRevenueEur = Number(sddata.etsyRevenueEur)||0;
       state.etsyFeesEur = Number(sddata.etsyFeesEur)||0;
       state.etsyPeriodLabel = sddata.etsyPeriodLabel || "";
-      document.getElementById("goalInput").value = state.goal || "";
+      applyGoalInputsFromState();
       renderGarimpo(); renderOfertas(); populateBasedOnSelect();
       renderCalendario(); renderCadastros(); renderPainel();
       setStoreNote("biblioteca salva na nuvem (Supabase)");
@@ -1740,11 +1759,13 @@
         if (results[4].status === "fulfilled" && results[4].value && results[4].value.exists){
           var sdata = results[4].value.data() || {};
           state.goal = Number(sdata.goal)||0;
+          state.goalStartDate = sdata.goalStartDate || "";
+          state.goalEndDate = sdata.goalEndDate || "";
           state.etsyAdsSpentEur = Number(sdata.etsyAdsSpentEur)||0;
           state.etsyRevenueEur = Number(sdata.etsyRevenueEur)||0;
           state.etsyFeesEur = Number(sdata.etsyFeesEur)||0;
           state.etsyPeriodLabel = sdata.etsyPeriodLabel || "";
-          document.getElementById("goalInput").value = state.goal || "";
+          applyGoalInputsFromState();
         }
         renderGarimpo(); renderOfertas(); populateBasedOnSelect();
         renderCalendario(); renderCadastros(); renderPainel();
@@ -1756,7 +1777,7 @@
         state.events = readLocal(LOCAL_KEY3);
         state.registros = readLocal(LOCAL_KEY4);
         try{ state.goal = Number(JSON.parse(localStorage.getItem(LOCAL_KEY5)||"0"))||0; }catch(e){}
-        document.getElementById("goalInput").value = state.goal || "";
+        applyGoalInputsFromState();
         renderGarimpo(); renderOfertas(); populateBasedOnSelect();
         renderCalendario(); renderCadastros(); renderPainel();
         setStoreNote("salvando neste navegador — atualizado agora");
@@ -2094,13 +2115,22 @@
   }
 
   // ===================== GOAL (Meta) ops =====================
-  async function saveGoal(value){
-    var prevGoal = state.goal;
+  function applyGoalInputsFromState(){
+    state.goalStartDate = state.goalStartDate || GOAL_DEFAULT_START;
+    state.goalEndDate = state.goalEndDate || GOAL_DEFAULT_END;
+    var gi = document.getElementById("goalInput"); if (gi) gi.value = state.goal || "";
+    var gs = document.getElementById("goalStartInput"); if (gs) gs.value = state.goalStartDate;
+    var ge = document.getElementById("goalEndInput"); if (ge) ge.value = state.goalEndDate;
+  }
+  async function saveGoal(value, startDate, endDate){
+    var prevGoal = state.goal, prevStart = state.goalStartDate, prevEnd = state.goalEndDate;
     state.goal = value;
+    if (startDate) state.goalStartDate = startDate;
+    if (endDate) state.goalEndDate = endDate;
     renderPainel();
     if (store.mode === "db"){
-      try{ await store.colSettings.doc("main").set({ goal: value }); }
-      catch(e){ console.error("saveGoal failed", e); state.goal = prevGoal; renderPainel(); alert("Não consegui salvar a meta. Tente de novo."); }
+      try{ await store.colSettings.doc("main").set({ goal: value, goalStartDate: state.goalStartDate, goalEndDate: state.goalEndDate }); }
+      catch(e){ console.error("saveGoal failed", e); state.goal = prevGoal; state.goalStartDate = prevStart; state.goalEndDate = prevEnd; renderPainel(); alert("Não consegui salvar a meta. Tente de novo."); }
     }
     else { writeLocal(LOCAL_KEY5, JSON.stringify(value)); }
   }
@@ -2643,8 +2673,8 @@
     var convRate = totalClicks > 0 ? (totalSales / totalClicks * 100) : null;
     var goal = state.goal || 0;
     var pct = goal>0 ? Math.min(100, (totalRevenue/goal*100)) : 0;
-    var barFill = document.getElementById("goalBarVert");
-    if (barFill) barFill.style.height = pct.toFixed(1) + "%";
+    var barFill = document.getElementById("goalBarHoriz");
+    if (barFill) barFill.style.width = pct.toFixed(1) + "%";
     var pctEl = document.getElementById("goalPct"); if (pctEl) pctEl.textContent = Math.round(pct) + "%";
     var sub = document.getElementById("goalSub");
     if (sub) sub.textContent = goal>0 ?
@@ -2654,6 +2684,19 @@
     if (liquidoEl) {
       liquidoEl.textContent = "Faturamento real no momento (faturado − investido): " + fmtEUR(lucro);
       liquidoEl.className = "hero-liquido" + (lucro<0 ? " neg" : "");
+    }
+    var chipValEl = document.getElementById("goalChipValue");
+    if (chipValEl) chipValEl.textContent = fmtEUR(goal);
+    var daysEl = document.getElementById("goalDaysLabel");
+    if (daysEl) {
+      var gStart = state.goalStartDate || GOAL_DEFAULT_START;
+      var gEnd = state.goalEndDate || GOAL_DEFAULT_END;
+      var dStart = new Date(gStart + "T00:00:00");
+      var dEnd = new Date(gEnd + "T00:00:00");
+      var totalDays = Math.max(0, Math.round((dEnd - dStart) / 86400000));
+      var daysLeft = Math.round((dEnd - new Date()) / 86400000);
+      daysEl.textContent = fmtDateBR(gStart) + " → " + fmtDateBR(gEnd) + " · " + totalDays + " dias" +
+        (daysLeft >= 0 ? " (faltam " + daysLeft + ")" : " (período encerrado)");
     }
     var drLucro = drRevenue - drTotalSpent;
     var etsyPct = goal>0 ? Math.min(100, (etsyRevenue/goal*100)) : 0;
@@ -3117,7 +3160,16 @@
 
   document.getElementById("goalSaveBtn").addEventListener("click", function(){
     var v = Number(document.getElementById("goalInput").value) || 0;
-    saveGoal(v);
+    var start = document.getElementById("goalStartInput").value || GOAL_DEFAULT_START;
+    var end = document.getElementById("goalEndInput").value || GOAL_DEFAULT_END;
+    saveGoal(v, start, end);
+    var form = document.getElementById("goalForm");
+    if (form) form.classList.add("hidden");
+  });
+  var goalChipBtn = document.getElementById("goalChipBtn");
+  if (goalChipBtn) goalChipBtn.addEventListener("click", function(){
+    var form = document.getElementById("goalForm");
+    if (form) form.classList.toggle("hidden");
   });
 
   // ===================== CALENDÁRIO render =====================

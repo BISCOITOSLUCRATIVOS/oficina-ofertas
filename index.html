@@ -888,14 +888,7 @@
     <section>
       <div class="charts-row" style="margin-top:4px">
         <div class="chart-card">
-          <h4>Produtos mais vistos <span id="etsyPeriodLabel" class="hint" style="font-weight:400"></span></h4>
-          <div class="chart-wrap">
-            <canvas id="chartEtsyVendas"></canvas>
-            <div class="chart-empty" id="chartEtsyVendasEmpty" style="display:none">Sem dados de visualização ainda.</div>
-          </div>
-        </div>
-        <div class="chart-card">
-          <h4>Receita × custos (taxas + anúncios)</h4>
+          <h4>Receita × custos (taxas + anúncios) <span id="etsyPeriodLabel" class="hint" style="font-weight:400"></span></h4>
           <div class="chart-wrap">
             <canvas id="chartEtsyResultado"></canvas>
             <div class="chart-empty" id="chartEtsyResultadoEmpty" style="display:none">Sem receita ou gasto com anúncios registrado ainda.</div>
@@ -959,12 +952,6 @@
       <h3 class="section-title">🗂️ Fila de publicação <span id="etsyQueueCount" class="hint" style="font-weight:400"></span></h3>
       <div class="section-sub">rascunhos criados aqui, aguardando sua revisão antes de ativar no Etsy</div>
       <div class="grid" id="etsyQueueGrid" style="margin-top:10px"></div>
-    </section>
-
-    <section>
-      <h3 class="section-title">🎯 Em produção na Oficina</h3>
-      <div class="section-sub">produtos que você está preparando aqui e ainda não publicou no Etsy</div>
-      <div class="grid" id="etsyTodoGrid" style="margin-top:10px"></div>
     </section>
 
     <section>
@@ -2867,9 +2854,6 @@
   function renderEtsyShop(){
     var statsEl = document.getElementById("statsEtsy");
     if (!statsEl) return; // module not present in this build
-    var offers = etsyOffers();
-    var prontas = offers.filter(function(o){ return o.status==="pronta"; });
-    var pendentes = offers.filter(function(o){ return o.status==="rascunho" || o.status==="ideia"; });
     var dash = state.etsyDash;
     var listings = (dash && dash.active_listings) || [];
 
@@ -2882,9 +2866,7 @@
       '<div class="stat"><div class="n mono">'+fmtEUR(dash ? dash.revenue : 0)+'</div><div class="l">receita no período</div></div>' +
       '<div class="stat"><div class="n mono">'+(dash ? dash.sales_count : "—")+'</div><div class="l">itens vendidos</div></div>' +
       '<div class="stat"><div class="n mono">'+(dash ? dash.orders_count : "—")+'</div><div class="l">pedidos</div></div>' +
-      '<div class="stat"><div class="n mono">'+(dash ? dash.active_listings_count : "—")+'</div><div class="l">produtos ativos</div></div>' +
-      '<div class="stat"><div class="n mono">'+prontas.length+'</div><div class="l">prontas, falta publicar</div></div>' +
-      '<div class="stat"><div class="n mono">'+pendentes.length+'</div><div class="l">em produção</div></div>';
+      '<div class="stat"><div class="n mono">'+(dash ? dash.active_listings_count : "—")+'</div><div class="l">produtos ativos</div></div>';
 
     var periodEl = document.getElementById("etsyPeriodLabel");
     if (periodEl && dash && dash.period) {
@@ -2893,14 +2875,8 @@
     var countEl = document.getElementById("etsyActiveCount");
     if (countEl) countEl.textContent = listings.length ? "(" + listings.length + ")" : "";
 
-    renderChartEtsyVendas(listings);
     var etsyCosts = (Number(state.etsyFeesEur)||0) + (Number(state.etsyAdsSpentEur)||0);
     renderChartEtsyResultado(dash ? dash.revenue : 0, etsyCosts);
-
-    var todo = prontas.concat(pendentes);
-    var todoEl = document.getElementById("etsyTodoGrid");
-    todoEl.innerHTML = todo.length ? todo.map(etsyTodoCardHtml).join("") :
-      '<div class="empty" style="grid-column:1/-1">Nada em produção agora — tudo que estava sendo preparado já foi publicado.</div>';
 
     var activeEl = document.getElementById("etsyActiveGrid");
     if (!dash) {

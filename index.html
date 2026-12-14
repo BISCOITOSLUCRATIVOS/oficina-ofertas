@@ -115,20 +115,11 @@
   main{flex:1 1 auto; min-width:0; max-width:960px; padding:20px 20px 48px; display:flex; flex-direction:column; gap:22px}
 
   @media (max-width:860px){
-    /* .shell fica em row (igual desktop) — a barra continua vertical, só mais estreita */
-    nav.tabs{
-      flex:0 0 58px; width:58px; padding:10px 3px; gap:1px;
-      position:sticky; top:0; max-height:100vh; overflow-y:auto; overflow-x:hidden;
+    /* mobile de verdade: a barra lateral some, vira barra inferior fixa tipo app */
+    nav.tabs{display:none}
+    main{
+      padding:14px 12px calc(84px + env(safe-area-inset-bottom,0px)); max-width:none; min-width:0;
     }
-    nav.tabs .nav-group-label{display:none}
-    nav.tabs button{
-      flex-direction:column; gap:2px; width:100%; padding:7px 2px; font-size:.52rem;
-      white-space:normal; text-align:center; line-height:1.1; border-radius:8px;
-    }
-    nav.tabs button .ico{font-size:1.15rem; width:auto}
-    nav.tabs button .num{display:none}
-    nav.tabs button .soon{display:none}
-    main{padding:14px 12px 40px; max-width:none; min-width:0}
     header{padding:10px 16px 0; padding-top:calc(10px + env(safe-area-inset-top,0px))}
     header .df-mark{width:26px; height:26px}
     header h1{font-size:1rem}
@@ -136,12 +127,53 @@
     .header-top{gap:8px; padding-bottom:6px}
     .store-note{font-size:.64rem}
     #btnReloadData{font-size:11px !important; padding:4px 8px !important}
+
+    .bottom-tabs{
+      display:flex; position:fixed; left:0; right:0; bottom:0; z-index:40;
+      background:var(--surface); border-top:1px solid var(--border);
+      padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));
+      box-shadow:0 -4px 18px rgba(0,0,0,.08);
+    }
+    .bottom-tabs button{
+      flex:1 1 0; display:flex; flex-direction:column; align-items:center; gap:2px;
+      background:none; border:none; padding:6px 2px; border-radius:10px;
+      font-family:var(--font-display); font-size:.62rem; color:var(--fg-muted);
+      transition:transform .12s ease, color .12s ease, background .12s ease;
+    }
+    .bottom-tabs button .ico{font-size:1.28rem; line-height:1}
+    .bottom-tabs button[aria-selected="true"]{color:var(--accent); background:var(--accent-soft)}
+    .bottom-tabs button:active{transform:scale(.92)}
+
+    .more-sheet-backdrop{
+      display:none; position:fixed; inset:0; background:rgba(0,0,0,.4); z-index:49;
+      opacity:0; transition:opacity .2s ease;
+    }
+    .more-sheet-backdrop.open{display:block; opacity:1}
+    .more-sheet{
+      position:fixed; left:0; right:0; bottom:0; z-index:50;
+      background:var(--surface); border-radius:18px 18px 0 0;
+      padding:10px 16px calc(20px + env(safe-area-inset-bottom,0px));
+      transform:translateY(100%); transition:transform .25s cubic-bezier(.16,1,.3,1);
+      max-height:72vh; overflow-y:auto; box-shadow:0 -8px 30px rgba(0,0,0,.18);
+    }
+    .more-sheet.open{transform:translateY(0)}
+    .more-sheet-handle{width:36px; height:4px; border-radius:999px; background:var(--border); margin:2px auto 12px}
+    .more-sheet h3{font-family:var(--font-display); font-size:.95rem; margin:0 0 12px}
+    .more-sheet-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:10px}
+    .more-sheet-grid button{
+      display:flex; flex-direction:column; align-items:center; gap:6px; text-align:center;
+      background:var(--surface-2); border:1px solid var(--border); border-radius:12px;
+      padding:12px 6px; font-family:var(--font-display); font-size:.68rem; color:var(--fg);
+    }
+    .more-sheet-grid button .ico{font-size:1.4rem}
+    .more-sheet-grid button:active{transform:scale(.95)}
+  }
+  @media (min-width:861px){
+    .bottom-tabs, .more-sheet, .more-sheet-backdrop{display:none !important}
   }
   @media (max-width:420px){
-    nav.tabs{flex:0 0 52px; width:52px}
-    nav.tabs button{font-size:.48rem; padding:6px 1px}
-    nav.tabs button .ico{font-size:1.05rem}
     main{padding-left:8px; padding-right:8px}
+    .more-sheet-grid{grid-template-columns:repeat(2,1fr)}
   }
   .view{display:none; flex-direction:column; gap:22px; min-width:0}
   .view.active{display:flex}
@@ -674,6 +706,34 @@
     <button data-view="cartoes" aria-selected="false"><span class="ico">🗂️</span>Cartões</button>
     <button type="button" id="btnEscritorioTab"><span class="ico">🏢</span>Escritório (agentes)</button>
   </nav>
+
+  <!-- barra de navegação inferior (só aparece no mobile) -->
+  <nav class="bottom-tabs" id="bottomTabs">
+    <button data-view="painel" aria-selected="true"><span class="ico">🏠</span><span class="lbl">Dashboard</span></button>
+    <button data-view="etsyshop" aria-selected="false"><span class="ico">🧡</span><span class="lbl">Etsy</span></button>
+    <button data-view="ofertas" aria-selected="false"><span class="ico">📦</span><span class="lbl">Ofertas</span></button>
+    <button data-view="campanhas" aria-selected="false"><span class="ico">📊</span><span class="lbl">Campanhas</span></button>
+    <button type="button" id="btnMoreTabs"><span class="ico">☰</span><span class="lbl">Mais</span></button>
+  </nav>
+
+  <!-- painel "Mais" (sheet) com o resto das abas, no mobile -->
+  <div class="more-sheet-backdrop" id="moreSheetBackdrop"></div>
+  <div class="more-sheet" id="moreSheet">
+    <div class="more-sheet-handle"></div>
+    <h3>Mais opções</h3>
+    <div class="more-sheet-grid">
+      <button data-view="garimpo"><span class="ico">⛏️</span><span class="lbl">Biblioteca de Ofertas</span></button>
+      <button data-view="modelar"><span class="ico">🧭</span><span class="lbl">Modelar Oferta</span></button>
+      <button data-view="entregaveis"><span class="ico">🛠️</span><span class="lbl">Entregáveis &amp; Mini App</span></button>
+      <button data-view="portfolio"><span class="ico">🗂️</span><span class="lbl">Portfólio &amp; Estágios</span></button>
+      <button data-view="paginavendas"><span class="ico">🖥️</span><span class="lbl">Página de Vendas</span></button>
+      <button data-view="criativos"><span class="ico">🎬</span><span class="lbl">Criativos</span></button>
+      <button data-view="calendario"><span class="ico">🗓️</span><span class="lbl">Calendário</span></button>
+      <button data-view="cadastros"><span class="ico">⚙️</span><span class="lbl">Cadastros</span></button>
+      <button data-view="cartoes"><span class="ico">🗂️</span><span class="lbl">Cartões</span></button>
+      <button type="button" id="btnEscritorioTabMore"><span class="ico">🏢</span><span class="lbl">Escritório (agentes)</span></button>
+    </div>
+  </div>
 
 <main>
   <!-- ===================== PAINEL ===================== -->
@@ -1426,7 +1486,12 @@
   function switchView(name){
     var target = document.getElementById("view-"+name);
     if (!target) return;
-    document.querySelectorAll("#tabs button").forEach(function(b){ b.setAttribute("aria-selected", b.dataset.view===name ? "true":"false"); });
+    document.querySelectorAll("[data-view]").forEach(function(b){ b.setAttribute("aria-selected", b.dataset.view===name ? "true":"false"); });
+    var btnMore = document.getElementById("btnMoreTabs");
+    if (btnMore){
+      var hasInBottomBar = !!(bottomTabsEl && bottomTabsEl.querySelector('[data-view="'+name+'"]'));
+      btnMore.setAttribute("aria-selected", hasInBottomBar ? "false" : "true");
+    }
     document.querySelectorAll(".view").forEach(function(v){ v.classList.remove("active"); });
     target.classList.add("active");
     if (name === "portfolio" && typeof renderKanban === "function") renderKanban();
@@ -1437,12 +1502,42 @@
     if (name === "campanhas" && typeof renderCampanhasDashboard === "function") renderCampanhasDashboard();
     if (name === "etsyshop" && typeof loadEtsyDashboard === "function" && !state.etsyDash) loadEtsyDashboard({ days: state.etsyDashDays });
     if (name === "etsyshop" && typeof loadEtsyQueue === "function") loadEtsyQueue();
+    closeMoreSheet();
     window.scrollTo({top:0, behavior:"smooth"});
   }
   document.getElementById("tabs").addEventListener("click", function(e){
     var btn = e.target.closest("button[data-view]");
     if (!btn) return;
     switchView(btn.dataset.view);
+  });
+  var bottomTabsEl = document.getElementById("bottomTabs");
+  if (bottomTabsEl) bottomTabsEl.addEventListener("click", function(e){
+    var btn = e.target.closest("button[data-view]");
+    if (!btn) return;
+    switchView(btn.dataset.view);
+  });
+  var moreSheetEl = document.getElementById("moreSheet");
+  var moreSheetBackdropEl = document.getElementById("moreSheetBackdrop");
+  function openMoreSheet(){
+    if (moreSheetEl) moreSheetEl.classList.add("open");
+    if (moreSheetBackdropEl) moreSheetBackdropEl.classList.add("open");
+  }
+  function closeMoreSheet(){
+    if (moreSheetEl) moreSheetEl.classList.remove("open");
+    if (moreSheetBackdropEl) moreSheetBackdropEl.classList.remove("open");
+  }
+  var btnMoreTabsEl = document.getElementById("btnMoreTabs");
+  if (btnMoreTabsEl) btnMoreTabsEl.addEventListener("click", openMoreSheet);
+  if (moreSheetBackdropEl) moreSheetBackdropEl.addEventListener("click", closeMoreSheet);
+  if (moreSheetEl) moreSheetEl.addEventListener("click", function(e){
+    var btn = e.target.closest("button[data-view]");
+    if (!btn) return;
+    switchView(btn.dataset.view);
+  });
+  var btnEscritorioTabMoreEl = document.getElementById("btnEscritorioTabMore");
+  if (btnEscritorioTabMoreEl) btnEscritorioTabMoreEl.addEventListener("click", function(){
+    window.open("escritorio/", "_blank", "noopener");
+    closeMoreSheet();
   });
 
   // ---------- open Ad Library ----------
@@ -3296,9 +3391,7 @@
       }
     } else if (btn.dataset.act === "promote"){
       var o = state.offers.find(function(x){ return x.id===id; });
-      document.querySelectorAll("#tabs button").forEach(function(b){ b.setAttribute("aria-selected", b.dataset.view==="ofertas" ? "true":"false"); });
-      document.querySelectorAll(".view").forEach(function(v){ v.classList.remove("active"); });
-      document.getElementById("view-ofertas").classList.add("active");
+      switchView("ofertas");
       document.getElementById("addPanelOferta").open = true;
       var form = document.getElementById("addFormOferta");
       form.title.value = o ? o.title : "";

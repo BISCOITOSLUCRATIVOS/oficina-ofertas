@@ -226,6 +226,10 @@
   .status.ativa{background:var(--good-soft); color:var(--good)}
   .status.pausada{background:var(--warn-soft); color:var(--warn)}
   .next-step{font-size:.74rem; color:var(--accent); background:var(--accent-soft); border-radius:6px; padding:5px 9px; display:inline-block; font-weight:600}
+  .card.product{flex-direction:row; align-items:flex-start; gap:12px}
+  .card.product .thumb{width:64px; height:64px; border-radius:8px; object-fit:cover; background:var(--surface-2); flex:none}
+  .card.product .thumb.ph{display:flex; align-items:center; justify-content:center; font-size:1.4rem}
+  .card.product .body{flex:1; min-width:0; display:flex; flex-direction:column; gap:6px}
 
   .running-card{
     background:var(--surface); border:1px solid var(--border); border-left:4px solid var(--border); border-radius:12px;
@@ -764,13 +768,25 @@
   <section class="view" id="view-etsyshop">
     <section class="hero" style="align-items:center">
       <div class="hero-body">
-        <h2 class="disp">🧡 Loja Etsy · GLFDIGITAL</h2>
-        <div class="sub">só os produtos do nicho <code>etsy-natal-alemao</code> — pra focar no que precisa publicar hoje, sem o resto do catálogo misturado.</div>
+        <h2 class="disp">🧡 Loja Etsy <span id="etsyShopNameHero"></span></h2>
+        <div class="sub">dados puxados direto da API da Etsy — sempre ao vivo, nada digitado à mão.</div>
         <div class="goal-form">
-          <a class="btn btn-accent" href="https://www.etsy.com/shop/GLFDIGITAL" target="_blank" rel="noopener">Abrir loja no Etsy ↗</a>
-          <button class="btn" id="btnReloadEtsy" type="button">🔄 Recarregar</button>
+          <a class="btn btn-accent" id="etsyShopLink" href="https://www.etsy.com/shop/GLFDIGITAL" target="_blank" rel="noopener">Abrir loja no Etsy ↗</a>
+          <button class="btn" id="btnReloadEtsy" type="button">🔄 Atualizar dados</button>
         </div>
       </div>
+    </section>
+
+    <section class="goal-form" id="etsyPeriodBar" style="margin:2px 0 6px">
+      <button class="btn" data-etsydays="30" type="button">Últimos 30 dias</button>
+      <button class="btn" data-etsydays="60" type="button">Últimos 60 dias</button>
+      <button class="btn" data-etsydays="90" type="button">Últimos 90 dias</button>
+      <span class="hint">ou período personalizado:</span>
+      <input type="date" id="etsyCustomFrom" style="padding:6px 8px;border:1px solid var(--border,#ccc);border-radius:6px">
+      <span class="hint">até</span>
+      <input type="date" id="etsyCustomTo" style="padding:6px 8px;border:1px solid var(--border,#ccc);border-radius:6px">
+      <button class="btn btn-accent" id="btnEtsyCustomPeriod" type="button">Aplicar</button>
+      <span id="etsyDashStatus" class="hint"></span>
     </section>
 
     <section class="stats" id="statsEtsy"></section>
@@ -778,10 +794,10 @@
     <section>
       <div class="charts-row" style="margin-top:4px">
         <div class="chart-card">
-          <h4>Vendas por produto <span id="etsyPeriodLabel" class="hint" style="font-weight:400"></span></h4>
+          <h4>Produtos mais vistos <span id="etsyPeriodLabel" class="hint" style="font-weight:400"></span></h4>
           <div class="chart-wrap">
             <canvas id="chartEtsyVendas"></canvas>
-            <div class="chart-empty" id="chartEtsyVendasEmpty" style="display:none">Nenhuma venda registrada ainda neste período.</div>
+            <div class="chart-empty" id="chartEtsyVendasEmpty" style="display:none">Sem dados de visualização ainda.</div>
           </div>
         </div>
         <div class="chart-card">
@@ -818,15 +834,15 @@
     </details>
 
     <section>
-      <h3 class="section-title">🎯 Hoje — o que falta publicar</h3>
-      <div class="section-sub">produtos do nicho Etsy que ainda não estão com status "ativa"</div>
+      <h3 class="section-title">🎯 Em produção na Oficina</h3>
+      <div class="section-sub">produtos que você está preparando aqui e ainda não publicou no Etsy</div>
       <div class="grid" id="etsyTodoGrid" style="margin-top:10px"></div>
     </section>
 
     <section>
-      <h3 class="section-title">✅ Publicadas na loja</h3>
-      <div class="section-sub">status "ativa" — cole o link real do Etsy se ainda não tiver um salvo</div>
-      <div class="grid" id="etsyLiveGrid" style="margin-top:10px"></div>
+      <h3 class="section-title">📦 Produtos ativos na loja <span id="etsyActiveCount" class="hint" style="font-weight:400"></span></h3>
+      <div class="section-sub">direto da Etsy — preço, visualizações, favoritos e link real de cada anúncio</div>
+      <div class="grid" id="etsyActiveGrid" style="margin-top:10px"></div>
     </section>
   </section>
 
@@ -1287,6 +1303,8 @@
     etsyRevenueEur: 0,
     etsyFeesEur: 0,
     etsyPeriodLabel: "",
+    etsyDash: null, // dados ao vivo da etsy-dashboard-data (período, vendas, produtos ativos)
+    etsyDashDays: 30,
     filters: { search:"", niche:"all", status:"all", sort:"recent" },
     filtersOferta: { search:"", niche:"all", status:"all" },
     pendingCreatives: [],
@@ -1349,6 +1367,7 @@
     if (name === "paginavendas" && typeof populateOfferSelect === "function") populateOfferSelect("pgOfferSelect", "— escolha uma oferta —");
     if (name === "criativos" && typeof populateOfferSelect === "function") populateOfferSelect("crOfferSelect", "— escolha uma oferta —");
     if (name === "campanhas" && typeof renderCampanhasDashboard === "function") renderCampanhasDashboard();
+    if (name === "etsyshop" && typeof loadEtsyDashboard === "function" && !state.etsyDash) loadEtsyDashboard({ days: state.etsyDashDays });
     window.scrollTo({top:0, behavior:"smooth"});
   }
   document.getElementById("tabs").addEventListener("click", function(e){
@@ -2533,44 +2552,44 @@
       '</div>' +
     '</article>';
   }
-  function etsyLiveCardHtml(o){
-    var sales = Number(o.sales)||0;
-    return '<article class="card">' +
-      '<div class="top">' +
-        '<div class="title">'+escapeHtml(o.title||"Sem título")+'</div>' +
-        '<span class="status ativa">Ativa</span>' +
+  function etsyActiveCardHtml(l){
+    var thumb = l.image_url ?
+      '<img class="thumb" src="'+escapeHtml(l.image_url)+'" alt="">' :
+      '<div class="thumb ph">🖼️</div>';
+    return '<article class="card product">' +
+      thumb +
+      '<div class="body">' +
+        '<div class="title">'+escapeHtml(l.title||"Sem título")+'</div>' +
+        '<div class="tags">' +
+          '<span class="tag">'+fmtEUR(l.price_eur)+'</span>' +
+          '<span class="tag">👁️ '+(l.views==null?"—":l.views)+' views</span>' +
+          '<span class="tag">❤️ '+(l.num_favorers==null?0:l.num_favorers)+'</span>' +
+        '</div>' +
+        '<div class="card-actions"><a class="btn btn-accent" href="'+escapeHtml(l.url)+'" target="_blank" rel="noopener">Ver no Etsy ↗</a></div>' +
       '</div>' +
-      '<div class="tags"><span class="tag">vendas: '+sales+'</span></div>' +
-      (o.etsyUrl ?
-        '<div class="card-actions"><a class="btn btn-accent" href="'+escapeHtml(o.etsyUrl)+'" target="_blank" rel="noopener">Ver no Etsy ↗</a></div>' :
-        '<div class="card-actions" style="flex-wrap:wrap">' +
-          '<input type="url" placeholder="colar link do Etsy aqui" data-etsyinput="'+o.id+'" style="flex:1;min-width:200px;padding:6px 8px;border:1px solid var(--border, #ccc);border-radius:6px">' +
-          '<button class="btn btn-accent" data-act="saveetsyurl" data-id="'+o.id+'">Salvar link</button>' +
-        '</div>') +
-      '<div class="card-actions"><button class="btn" data-act="opendetail" data-id="'+o.id+'">Abrir detalhes →</button></div>' +
     '</article>';
   }
   var chartEtsyVendas = null;
-  function renderChartEtsyVendas(ativas){
+  function renderChartEtsyVendas(listings){
     var el = document.getElementById("chartEtsyVendas");
     var emptyEl = document.getElementById("chartEtsyVendasEmpty");
     if (!el || typeof Chart === "undefined") return;
-    var comVendas = ativas.filter(function(o){ return (Number(o.sales)||0) > 0; })
-      .sort(function(a,b){ return (Number(b.sales)||0) - (Number(a.sales)||0); });
-    var hasData = comVendas.length > 0;
+    var top = (listings||[]).filter(function(l){ return (Number(l.views)||0) > 0; })
+      .sort(function(a,b){ return (Number(b.views)||0) - (Number(a.views)||0); }).slice(0,10);
+    var hasData = top.length > 0;
     el.style.display = hasData ? "" : "none";
     if (emptyEl) emptyEl.style.display = hasData ? "none" : "";
     if (!hasData) return;
     var f = chartFonts();
-    var labels = comVendas.map(function(o){ return (o.title||"Sem título").slice(0,26); });
-    var data = comVendas.map(function(o){ return Number(o.sales)||0; });
+    var labels = top.map(function(l){ return (l.title||"Sem título").slice(0,26); });
+    var data = top.map(function(l){ return Number(l.views)||0; });
     if (chartEtsyVendas){
       chartEtsyVendas.data.labels = labels; chartEtsyVendas.data.datasets[0].data = data; chartEtsyVendas.update();
       return;
     }
     chartEtsyVendas = new Chart(el.getContext("2d"), {
       type: "bar",
-      data: { labels: labels, datasets: [{ label:"Vendas", data: data, backgroundColor: cssVar("--etsy-orange"), borderRadius: 4 }] },
+      data: { labels: labels, datasets: [{ label:"Views", data: data, backgroundColor: cssVar("--etsy-orange"), borderRadius: 4 }] },
       options: {
         indexAxis: "y",
         responsive: true, maintainAspectRatio: false,
@@ -2618,44 +2637,92 @@
       }
     });
   }
+  var ETSY_DASHBOARD_URL = SUPABASE_URL + "/functions/v1/etsy-dashboard-data";
+  function fmtDateBR(iso){
+    if (!iso) return "";
+    var d = new Date(iso);
+    return d.toLocaleDateString("pt-BR");
+  }
+  async function loadEtsyDashboard(opts){
+    var statusEl = document.getElementById("etsyDashStatus");
+    if (statusEl) statusEl.textContent = "carregando dados reais da Etsy…";
+    try {
+      var qs = "";
+      if (opts && opts.from && opts.to){
+        qs = "?from=" + encodeURIComponent(opts.from) + "&to=" + encodeURIComponent(opts.to);
+      } else {
+        qs = "?days=" + (opts && opts.days ? opts.days : state.etsyDashDays);
+      }
+      var resp = await fetch(ETSY_DASHBOARD_URL + qs, { headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY } });
+      var data = await resp.json();
+      if (!resp.ok || data.error) throw new Error(data.error || ("HTTP " + resp.status));
+      state.etsyDash = data;
+      if (!opts || !opts.from) state.etsyDashDays = (opts && opts.days) || state.etsyDashDays;
+      if (statusEl) statusEl.textContent = "atualizado agora";
+    } catch (e) {
+      console.error("loadEtsyDashboard", e);
+      if (statusEl) statusEl.textContent = "não consegui atualizar agora (" + (e.message||e) + ") — mostrando o último dado salvo.";
+    }
+    renderEtsyShop();
+  }
   function renderEtsyShop(){
     var statsEl = document.getElementById("statsEtsy");
     if (!statsEl) return; // module not present in this build
     var offers = etsyOffers();
-    var ativas = offers.filter(function(o){ return o.status==="ativa"; });
     var prontas = offers.filter(function(o){ return o.status==="pronta"; });
     var pendentes = offers.filter(function(o){ return o.status==="rascunho" || o.status==="ideia"; });
-    var semLink = ativas.filter(function(o){ return !o.etsyUrl; }).length;
-    var totalSales = ativas.reduce(function(s,o){ return s + (Number(o.sales)||0); }, 0);
-    // Faturamento real vem do fechamento oficial da Etsy (Monatliche Abrechnung: Verkäufe, valor bruto
-    // das vendas), não da soma por produto — a maioria das vendas não tem oferta individual cadastrada
-    // ainda. Taxas da Etsy + anúncios ficam no gráfico de resultado, como custo.
-    var etsyRevenue = Number(state.etsyRevenueEur)||0;
-    var etsyCosts = (Number(state.etsyFeesEur)||0) + (Number(state.etsyAdsSpentEur)||0);
+    var dash = state.etsyDash;
+    var listings = (dash && dash.active_listings) || [];
+
+    var heroName = document.getElementById("etsyShopNameHero");
+    if (heroName) heroName.textContent = dash && dash.shop_name ? "· " + dash.shop_name : "";
+    var shopLink = document.getElementById("etsyShopLink");
+    if (shopLink && dash && dash.shop_url) shopLink.href = dash.shop_url;
+
     statsEl.innerHTML =
-      '<div class="stat"><div class="n mono">'+fmtEUR(etsyRevenue)+'</div><div class="l">faturamento real</div></div>' +
-      '<div class="stat"><div class="n mono">'+ativas.length+'</div><div class="l">publicadas no Etsy</div></div>' +
+      '<div class="stat"><div class="n mono">'+fmtEUR(dash ? dash.revenue : 0)+'</div><div class="l">receita no período</div></div>' +
+      '<div class="stat"><div class="n mono">'+(dash ? dash.sales_count : "—")+'</div><div class="l">itens vendidos</div></div>' +
+      '<div class="stat"><div class="n mono">'+(dash ? dash.orders_count : "—")+'</div><div class="l">pedidos</div></div>' +
+      '<div class="stat"><div class="n mono">'+(dash ? dash.active_listings_count : "—")+'</div><div class="l">produtos ativos</div></div>' +
       '<div class="stat"><div class="n mono">'+prontas.length+'</div><div class="l">prontas, falta publicar</div></div>' +
-      '<div class="stat"><div class="n mono">'+pendentes.length+'</div><div class="l">em produção</div></div>' +
-      '<div class="stat"><div class="n mono">'+totalSales+'</div><div class="l">vendas (publicadas)</div></div>' +
-      (semLink ? '<div class="stat"><div class="n mono" style="color:var(--warn)">'+semLink+'</div><div class="l">ativas sem link salvo</div></div>' : "");
+      '<div class="stat"><div class="n mono">'+pendentes.length+'</div><div class="l">em produção</div></div>';
 
     var periodEl = document.getElementById("etsyPeriodLabel");
-    if (periodEl) periodEl.textContent = state.etsyPeriodLabel ? "· período: " + state.etsyPeriodLabel : "";
-    renderChartEtsyVendas(ativas);
-    renderChartEtsyResultado(etsyRevenue, etsyCosts);
+    if (periodEl && dash && dash.period) {
+      periodEl.textContent = "· " + fmtDateBR(dash.period.from) + " – " + fmtDateBR(dash.period.to);
+    }
+    var countEl = document.getElementById("etsyActiveCount");
+    if (countEl) countEl.textContent = listings.length ? "(" + listings.length + ")" : "";
+
+    renderChartEtsyVendas(listings);
+    var etsyCosts = (Number(state.etsyFeesEur)||0) + (Number(state.etsyAdsSpentEur)||0);
+    renderChartEtsyResultado(dash ? dash.revenue : 0, etsyCosts);
 
     var todo = prontas.concat(pendentes);
     var todoEl = document.getElementById("etsyTodoGrid");
     todoEl.innerHTML = todo.length ? todo.map(etsyTodoCardHtml).join("") :
-      '<div class="empty" style="grid-column:1/-1">Nada pendente — tudo que é Etsy já está publicado.</div>';
+      '<div class="empty" style="grid-column:1/-1">Nada em produção agora — tudo que estava sendo preparado já foi publicado.</div>';
 
-    var liveEl = document.getElementById("etsyLiveGrid");
-    liveEl.innerHTML = ativas.length ? ativas.map(etsyLiveCardHtml).join("") :
-      '<div class="empty" style="grid-column:1/-1">Nenhum produto Etsy ativo ainda.</div>';
+    var activeEl = document.getElementById("etsyActiveGrid");
+    if (!dash) {
+      activeEl.innerHTML = '<div class="empty" style="grid-column:1/-1">Carregando produtos ativos da Etsy…</div>';
+    } else {
+      activeEl.innerHTML = listings.length ? listings.map(etsyActiveCardHtml).join("") :
+        '<div class="empty" style="grid-column:1/-1">Nenhum produto ativo encontrado na loja.</div>';
+    }
   }
   var btnReloadEtsy = document.getElementById("btnReloadEtsy");
-  if (btnReloadEtsy) btnReloadEtsy.addEventListener("click", reloadData);
+  if (btnReloadEtsy) btnReloadEtsy.addEventListener("click", function(){ loadEtsyDashboard({ days: state.etsyDashDays }); });
+  document.querySelectorAll("[data-etsydays]").forEach(function(btn){
+    btn.addEventListener("click", function(){ loadEtsyDashboard({ days: Number(btn.getAttribute("data-etsydays")) }); });
+  });
+  var btnEtsyCustom = document.getElementById("btnEtsyCustomPeriod");
+  if (btnEtsyCustom) btnEtsyCustom.addEventListener("click", function(){
+    var from = document.getElementById("etsyCustomFrom").value;
+    var to = document.getElementById("etsyCustomTo").value;
+    if (!from || !to) { alert("Escolha as duas datas pra aplicar o período personalizado."); return; }
+    loadEtsyDashboard({ from: from, to: to });
+  });
 
   function fileToBase64(file){
     return new Promise(function(resolve, reject){

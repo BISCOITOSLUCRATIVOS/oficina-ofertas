@@ -622,6 +622,65 @@
   @media (max-width:360px){
     body{overflow-x:hidden}
   }
+
+  /* ---------- Meta Jabones (Jabones Viral Quest) ---------- */
+  .jm-hero{ background:linear-gradient(135deg, var(--accent-soft), var(--surface) 55%); }
+  .jm-eyebrow{ font-size:.74rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--accent); margin-bottom:2px }
+  .jm-week-sub{ font-size:.82rem; color:var(--fg-muted); margin-top:-6px; margin-bottom:8px }
+  .jm-motivational{ font-family:var(--font-display); font-weight:600; font-size:1rem; margin-bottom:10px }
+  .jm-ticket-row{ display:flex; flex-wrap:wrap; gap:6px }
+  .jm-ticket{
+    width:30px; height:30px; border-radius:8px; border:1.5px solid var(--border); background:var(--surface-2);
+    display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-size:.76rem;
+    font-weight:700; color:var(--fg-muted); flex:0 0 auto;
+  }
+  .jm-ticket.done{ background:var(--good); border-color:var(--good); color:#fff; animation:jmPop .35s ease }
+  .jm-ticket.goal{ background:var(--accent); border-color:var(--accent); color:#fff }
+  @keyframes jmPop{ 0%{transform:scale(.4)} 60%{transform:scale(1.15)} 100%{transform:scale(1)} }
+  .jm-register-panel{ border-color:var(--accent); box-shadow:0 2px 12px -6px color-mix(in srgb, var(--accent) 50%, transparent) }
+  .jm-register-panel summary{ font-size:1rem }
+  .jm-missions .card{ border-top:4px solid var(--accent) }
+  .jm-missions .card.latam{ border-top-color:var(--accent2) }
+  .jm-mission-head{ display:flex; align-items:center; justify-content:space-between; gap:8px }
+  .jm-mission-head .flag{ font-size:1.3rem }
+  .jm-mission-budget{ font-size:.76rem; color:var(--fg-muted) }
+  .jm-mini-track{ height:10px; border-radius:999px; background:var(--surface-2); overflow:hidden; border:1px solid var(--border) }
+  .jm-mini-fill{ height:100%; border-radius:999px; background:var(--accent); transition:width .4s ease }
+  .jm-mission-nums{ display:flex; flex-wrap:wrap; gap:12px; font-size:.78rem; color:var(--fg-muted) }
+  .jm-mission-nums strong{ color:var(--fg); font-family:var(--font-mono) }
+  .jm-game-row{ display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px }
+  .jm-game-stat{
+    background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:12px 14px;
+    display:flex; flex-direction:column; gap:2px;
+  }
+  .jm-game-stat .n{ font-family:var(--font-mono); font-size:1.35rem; font-weight:700 }
+  .jm-game-stat .l{ font-size:.7rem; color:var(--fg-muted) }
+  .jm-medals .pill{ opacity:.4; cursor:default }
+  .jm-medals .pill.unlocked{ opacity:1; background:var(--good-soft); border-color:var(--good); color:var(--good); font-weight:700 }
+  .jm-settings{ background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:4px 14px 14px; margin:10px 0 }
+  .jm-settings.hidden{ display:none }
+  .jm-sale-item{
+    display:flex; align-items:center; gap:10px; background:var(--surface); border:1px solid var(--border);
+    border-radius:10px; padding:9px 12px; flex-wrap:wrap;
+  }
+  .jm-sale-item .jm-sale-main{ flex:1 1 auto; min-width:0 }
+  .jm-sale-item .jm-sale-title{ font-weight:600; font-size:.86rem }
+  .jm-sale-item .jm-sale-sub{ font-size:.74rem; color:var(--fg-muted) }
+  .jm-sale-badge{ font-size:.68rem; font-weight:700; padding:3px 9px; border-radius:999px; white-space:nowrap }
+  .jm-sale-badge.usa{ background:var(--info-soft); color:var(--info) }
+  .jm-sale-badge.latam{ background:var(--good-soft); color:var(--good) }
+  .jm-sale-badge.unknown{ background:var(--neutral-soft); color:var(--fg-muted) }
+  .jm-history-item{
+    background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:12px 14px;
+    display:flex; flex-wrap:wrap; gap:14px; align-items:center; justify-content:space-between;
+  }
+  .jm-history-item.met{ border-color:var(--good) }
+  .jm-history-week{ font-family:var(--font-display); font-weight:600; font-size:.88rem }
+  .jm-history-nums{ display:flex; gap:14px; flex-wrap:wrap; font-size:.76rem; color:var(--fg-muted) }
+  .jm-history-nums strong{ color:var(--fg); font-family:var(--font-mono) }
+  @media (max-width:520px){
+    .jm-missions{ grid-template-columns:1fr }
+  }
 </style>
 
 <style>
@@ -731,6 +790,7 @@
     <button data-view="paginavendas" aria-selected="false"><span class="ico">🖥️</span><span class="num">7</span>Página de Vendas</button>
     <button data-view="criativos" aria-selected="false"><span class="ico">🎬</span><span class="num">8</span>Criativos</button>
     <button data-view="campanhas" aria-selected="false"><span class="ico">📊</span><span class="num">9</span>Campanhas</button>
+    <button data-view="jabonesmeta" aria-selected="false"><span class="ico">🏆</span><span class="num">10</span>Meta Jabones</button>
     <div class="nav-group-label">Utilidades</div>
     <button data-view="calendario" aria-selected="false"><span class="ico">🗓️</span>Calendário</button>
     <button data-view="cadastros" aria-selected="false"><span class="ico">⚙️</span>Cadastros</button>
@@ -759,6 +819,7 @@
       <button data-view="portfolio"><span class="ico">🗂️</span><span class="lbl">Portfólio &amp; Estágios</span></button>
       <button data-view="paginavendas"><span class="ico">🖥️</span><span class="lbl">Página de Vendas</span></button>
       <button data-view="criativos"><span class="ico">🎬</span><span class="lbl">Criativos</span></button>
+      <button data-view="jabonesmeta"><span class="ico">🏆</span><span class="lbl">Meta Jabones</span></button>
       <button data-view="calendario"><span class="ico">🗓️</span><span class="lbl">Calendário</span></button>
       <button data-view="cadastros"><span class="ico">⚙️</span><span class="lbl">Cadastros</span></button>
       <button data-view="cartoes"><span class="ico">🗂️</span><span class="lbl">Cartões</span></button>
@@ -1387,6 +1448,110 @@
     </section>
   </section>
 
+  <!-- ===================== META JABONES (Jabones Viral Quest) ===================== -->
+  <section class="view" id="view-jabonesmeta">
+    <section class="hero jm-hero">
+      <div class="hero-body">
+        <div class="jm-eyebrow">🧼 Jabones Virales — Kit Completo</div>
+        <h2 class="disp">Jabones Viral Quest</h2>
+        <div class="sub">Transforma vendas em conquistas — cada venda registrada é um passo rumo à meta da semana.</div>
+        <div class="goal-bar-horiz-wrap" style="margin-top:14px">
+          <div class="goal-bar-horiz-track" style="height:28px">
+            <div class="goal-bar-horiz-fill" id="jmWeekBarFill" style="background:var(--accent)"></div>
+          </div>
+          <div class="goal-bar-horiz-pct mono" id="jmWeekPct">0%</div>
+        </div>
+        <div class="jm-week-sub" id="jmWeekSub">0 de 11 vendas nesta semana</div>
+        <div class="jm-motivational" id="jmMotivational"></div>
+        <div class="jm-ticket-row" id="jmTicketRow"></div>
+      </div>
+    </section>
+
+    <details class="panel jm-register-panel" id="jmAddPanel" open>
+      <summary>🎯 Registrar nova venda</summary>
+      <div class="panel-body">
+        <form class="add-form" id="jmAddForm">
+          <label>Produto
+            <select name="product" id="jmProductSelect">
+              <option value="Kit Completo">Kit Completo (US$ 9,99)</option>
+              <option value="Oferta Simples">Oferta Simples (US$ 5,99)</option>
+            </select>
+          </label>
+          <label>Valor recebido (US$)
+            <input type="number" name="amount" id="jmAmountInput" min="0" step="0.01" required>
+          </label>
+          <label>Data da venda
+            <input type="date" name="saleDate" required>
+          </label>
+          <label>Campanha de origem
+            <select name="campaign">
+              <option value="unknown">Não identificado</option>
+              <option value="usa">🇺🇸 USA</option>
+              <option value="latam">🌎 LATAM</option>
+            </select>
+          </label>
+          <label class="full">Observação (opcional)
+            <input type="text" name="label" placeholder="ex: cliente via Instagram, bônus pedido...">
+          </label>
+          <div class="actions">
+            <span class="hint">cada venda soma XP e avança a barra da semana</span>
+            <button type="submit" class="btn btn-accent">Registrar venda 🎉</button>
+          </div>
+        </form>
+      </div>
+    </details>
+
+    <section class="stats" id="jmStats"></section>
+
+    <section>
+      <h3 class="section-title">Duas missões independentes</h3>
+      <div class="section-sub">cada campanha tem referência de 5 a 6 vendas por semana — não é obrigatório dividir igual</div>
+      <div class="grid jm-missions" id="jmMissions" style="margin-top:10px"></div>
+    </section>
+
+    <section>
+      <h3 class="section-title">Gamificação</h3>
+      <div class="jm-game-row" id="jmGameRow"></div>
+      <div class="pills jm-medals" id="jmMedals" style="margin-top:10px"></div>
+    </section>
+
+    <section>
+      <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px">
+        <h3 class="section-title">Vendas desta semana</h3>
+        <button type="button" class="btn" id="jmSettingsToggle">⚙️ Configurar metas</button>
+      </div>
+      <div class="jm-settings hidden" id="jmSettingsForm">
+        <form class="add-form" id="jmSettingsFormEl">
+          <label>Meta semanal (vendas)
+            <input type="number" name="weeklyGoal" min="1" step="1">
+          </label>
+          <label>Preço Kit Completo (US$)
+            <input type="number" name="priceKit" min="0" step="0.01">
+          </label>
+          <label>Preço Oferta Simples (US$)
+            <input type="number" name="priceSimple" min="0" step="0.01">
+          </label>
+          <label>Orçamento USA (US$/dia)
+            <input type="number" name="budgetUsa" min="0" step="0.5">
+          </label>
+          <label>Orçamento LATAM (US$/dia)
+            <input type="number" name="budgetLatam" min="0" step="0.5">
+          </label>
+          <div class="actions">
+            <span></span>
+            <button type="submit" class="btn btn-accent">Salvar configuração</button>
+          </div>
+        </form>
+      </div>
+      <div class="jm-sales-list" id="jmSalesList" style="margin-top:10px"></div>
+    </section>
+
+    <section>
+      <h3 class="section-title">Histórico semanal</h3>
+      <div class="jm-history" id="jmHistory" style="margin-top:10px"></div>
+    </section>
+  </section>
+
 </main>
 </div><!-- /.shell -->
 
@@ -1453,6 +1618,12 @@
     myOffers: [],
     events: [],
     registros: [],
+    jabonesSales: [],
+    jmWeeklyGoal: 11,
+    jmPriceKit: 9.99,
+    jmPriceSimple: 5.99,
+    jmBudgetUsaDaily: 5,
+    jmBudgetLatamDaily: 5,
     goal: 0,
     etsyAdsSpentEur: 0,
     etsyRevenueEur: 0,
@@ -1466,7 +1637,7 @@
     pendingCreatives: [],
     openFunnels: {}
   };
-  var store = { mode:"local", col:null, col2:null, colEvents:null, colRegistros:null, colSettings:null };
+  var store = { mode:"local", col:null, col2:null, colEvents:null, colRegistros:null, colSettings:null, colJabones:null };
   var assetsNS = null;
   var LOCAL_KEY = "garimpo_offers_v1";
   var LOCAL_KEY2 = "garimpo_myoffers_v1";
@@ -1528,6 +1699,7 @@
     if (name === "paginavendas" && typeof populateOfferSelect === "function") populateOfferSelect("pgOfferSelect", "— escolha uma oferta —");
     if (name === "criativos" && typeof populateOfferSelect === "function") populateOfferSelect("crOfferSelect", "— escolha uma oferta —");
     if (name === "campanhas" && typeof renderCampanhasDashboard === "function") renderCampanhasDashboard();
+    if (name === "jabonesmeta" && typeof renderJabonesMeta === "function") renderJabonesMeta();
     if (name === "etsyshop" && typeof loadEtsyDashboard === "function" && !state.etsyDash) loadEtsyDashboard({ days: state.etsyDashDays });
     if (name === "etsyshop" && typeof loadEtsyQueue === "function") loadEtsyQueue();
     closeMoreSheet();
@@ -1621,7 +1793,9 @@
   }
   var EVENTS_FIELDS = { createdAt:"created_at", date:"date", notes:"notes", title:"title", type:"type" };
   var REGISTROS_FIELDS = { category:"category", createdAt:"created_at", label:"label", notes:"notes", status:"status", value:"value" };
-  var SETTINGS_FIELDS = { goal:"goal", goalStartDate:"goal_start_date", goalEndDate:"goal_end_date", etsyAdsSpentEur:"etsy_ads_spent_eur", etsyRevenueEur:"etsy_revenue_eur", etsyFeesEur:"etsy_fees_eur", etsyPeriodLabel:"etsy_period_label" };
+  var JABONESSALES_FIELDS = { createdAt:"created_at", saleDate:"sale_date", product:"product", amount:"amount", campaign:"campaign", label:"label", notes:"notes" };
+  var SETTINGS_FIELDS = { goal:"goal", goalStartDate:"goal_start_date", goalEndDate:"goal_end_date", etsyAdsSpentEur:"etsy_ads_spent_eur", etsyRevenueEur:"etsy_revenue_eur", etsyFeesEur:"etsy_fees_eur", etsyPeriodLabel:"etsy_period_label",
+    jmWeeklyGoal:"jabones_weekly_goal", jmPriceKit:"jabones_price_kit", jmPriceSimple:"jabones_price_simple", jmBudgetUsaDaily:"jabones_budget_usa_daily", jmBudgetLatamDaily:"jabones_budget_latam_daily" };
   var GOAL_DEFAULT_START = "2026-11-11";
   var GOAL_DEFAULT_END = "2027-02-11";
 
@@ -1693,16 +1867,18 @@
     store.col2 = sbCollection("my_offers", MYOFFERS_FIELDS);
     store.colEvents = sbCollection("events", EVENTS_FIELDS);
     store.colRegistros = sbCollection("registros", REGISTROS_FIELDS);
+    store.colJabones = sbCollection("jabones_sales", JABONESSALES_FIELDS);
     store.colSettings = sbCollection("settings", SETTINGS_FIELDS);
     setStoreNote("conectando ao banco de dados…");
     try{
       var results = await Promise.all([
-        store.col.get(), store.col2.get(), store.colEvents.get(), store.colRegistros.get(), store.colSettings.doc("main").get()
+        store.col.get(), store.col2.get(), store.colEvents.get(), store.colRegistros.get(), store.colSettings.doc("main").get(), store.colJabones.get()
       ]);
       state.offers = results[0].docs.map(function(d){ var data=d.data()||{}; data.id=d.id; return data; });
       state.myOffers = results[1].docs.map(function(d){ var data=d.data()||{}; data.id=d.id; return data; });
       state.events = results[2].docs.map(function(d){ var data=d.data()||{}; data.id=d.id; return data; });
       state.registros = results[3].docs.map(function(d){ var data=d.data()||{}; data.id=d.id; return data; });
+      state.jabonesSales = results[5].docs.map(function(d){ var data=d.data()||{}; data.id=d.id; return data; });
       var sdoc = results[4];
       var sddata = (sdoc && sdoc.exists && sdoc.data()) ? sdoc.data() : {};
       state.goal = Number(sddata.goal)||0;
@@ -1712,9 +1888,14 @@
       state.etsyRevenueEur = Number(sddata.etsyRevenueEur)||0;
       state.etsyFeesEur = Number(sddata.etsyFeesEur)||0;
       state.etsyPeriodLabel = sddata.etsyPeriodLabel || "";
+      state.jmWeeklyGoal = Number(sddata.jmWeeklyGoal)||11;
+      state.jmPriceKit = Number(sddata.jmPriceKit)||9.99;
+      state.jmPriceSimple = Number(sddata.jmPriceSimple)||5.99;
+      state.jmBudgetUsaDaily = Number(sddata.jmBudgetUsaDaily)||5;
+      state.jmBudgetLatamDaily = Number(sddata.jmBudgetLatamDaily)||5;
       applyGoalInputsFromState();
       renderGarimpo(); renderOfertas(); populateBasedOnSelect();
-      renderCalendario(); renderCadastros(); renderPainel();
+      renderCalendario(); renderCadastros(); renderPainel(); renderJabonesMeta();
       setStoreNote("biblioteca salva na nuvem (Supabase)");
       assetsNS = null; updateUploadHint();
       applyQuickAdd();
@@ -1742,7 +1923,8 @@
           store.col2.get(),
           store.colEvents.get(),
           store.colRegistros.get(),
-          store.colSettings.doc("main").get()
+          store.colSettings.doc("main").get(),
+          store.colJabones ? store.colJabones.get() : Promise.resolve(null)
         ]);
         function docsOf(res){
           if (res.status !== "fulfilled" || !res.value || !res.value.docs) return null;
@@ -1752,10 +1934,12 @@
         var myOffersDocs = docsOf(results[1]);
         var eventsDocs = docsOf(results[2]);
         var registrosDocs = docsOf(results[3]);
+        var jabonesDocs = docsOf(results[5]);
         if (offersDocs){ state.offers = offersDocs; }
         if (myOffersDocs){ state.myOffers = myOffersDocs; }
         if (eventsDocs){ state.events = eventsDocs; }
         if (registrosDocs){ state.registros = registrosDocs; }
+        if (jabonesDocs){ state.jabonesSales = jabonesDocs; }
         if (results[4].status === "fulfilled" && results[4].value && results[4].value.exists){
           var sdata = results[4].value.data() || {};
           state.goal = Number(sdata.goal)||0;
@@ -1765,10 +1949,15 @@
           state.etsyRevenueEur = Number(sdata.etsyRevenueEur)||0;
           state.etsyFeesEur = Number(sdata.etsyFeesEur)||0;
           state.etsyPeriodLabel = sdata.etsyPeriodLabel || "";
+          state.jmWeeklyGoal = Number(sdata.jmWeeklyGoal)||11;
+          state.jmPriceKit = Number(sdata.jmPriceKit)||9.99;
+          state.jmPriceSimple = Number(sdata.jmPriceSimple)||5.99;
+          state.jmBudgetUsaDaily = Number(sdata.jmBudgetUsaDaily)||5;
+          state.jmBudgetLatamDaily = Number(sdata.jmBudgetLatamDaily)||5;
           applyGoalInputsFromState();
         }
         renderGarimpo(); renderOfertas(); populateBasedOnSelect();
-        renderCalendario(); renderCadastros(); renderPainel();
+        renderCalendario(); renderCadastros(); renderPainel(); renderJabonesMeta();
         var anyFailed = results.some(function(r){ return r.status !== "fulfilled"; });
         setStoreNote(anyFailed ? "biblioteca salva na nuvem (alguns itens falharam ao atualizar)" : "biblioteca salva na nuvem — atualizado agora");
       } else {
@@ -3332,6 +3521,364 @@
       btn.dataset.confirm = "1"; var original = btn.textContent; btn.textContent = "Confirmar?";
       setTimeout(function(){ if(btn.isConnected){ btn.dataset.confirm=""; btn.textContent = original; } }, 3500);
     }
+  });
+
+  // ===================== META JABONES (Jabones Viral Quest) =====================
+  // Semana = segunda a domingo, calculada a partir de sale_date (data da venda,
+  // não created_at) pra permitir registrar vendas em atraso no dia certo.
+  function jmPad2(n){ return (n<10?"0":"")+n; }
+  function jmYmd(d){ return d.getFullYear()+"-"+jmPad2(d.getMonth()+1)+"-"+jmPad2(d.getDate()); }
+  function jmParseDate(s){
+    var parts = (s||"").split("-");
+    if (parts.length!==3) return null;
+    var d = new Date(Number(parts[0]), Number(parts[1])-1, Number(parts[2]));
+    return isNaN(d.getTime()) ? null : d;
+  }
+  function jmMondayOf(dateStr){
+    var d = jmParseDate(dateStr) || new Date();
+    var day = d.getDay(); // 0=domingo..6=sábado
+    var diff = (day===0 ? -6 : 1-day); // volta até a segunda-feira
+    var monday = new Date(d.getFullYear(), d.getMonth(), d.getDate()+diff);
+    return monday;
+  }
+  function jmWeekKey(dateStr){ return jmYmd(jmMondayOf(dateStr)); }
+  function jmWeekRange(weekKeyStr){
+    var monday = jmParseDate(weekKeyStr);
+    var sunday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate()+6);
+    return { start: monday, end: sunday, startStr: jmYmd(monday), endStr: jmYmd(sunday) };
+  }
+  function jmFmtRangeLabel(weekKeyStr){
+    var r = jmWeekRange(weekKeyStr);
+    var fmt = function(d){ return jmPad2(d.getDate())+"/"+jmPad2(d.getMonth()+1); };
+    return fmt(r.start)+" – "+fmt(r.end);
+  }
+  function jmCurrentWeekKey(){ return jmWeekKey(jmYmd(new Date())); }
+  function jmSaleAmount(sale){ return Number(sale.amount)||0; }
+  function jmSalesForWeek(weekKeyStr){
+    return state.jabonesSales.filter(function(s){ return jmWeekKey(s.saleDate) === weekKeyStr; });
+  }
+  function jmWeekStats(weekKeyStr){
+    var sales = jmSalesForWeek(weekKeyStr);
+    var revenue = sales.reduce(function(sum,s){ return sum + jmSaleAmount(s); }, 0);
+    var usaSales = sales.filter(function(s){ return s.campaign==="usa"; });
+    var latamSales = sales.filter(function(s){ return s.campaign==="latam"; });
+    var r = jmWeekRange(weekKeyStr);
+    var today = new Date(); today.setHours(0,0,0,0);
+    var isCurrentWeek = weekKeyStr === jmCurrentWeekKey();
+    var daysElapsed = isCurrentWeek
+      ? Math.min(7, Math.floor((today - r.start) / 86400000) + 1)
+      : 7;
+    daysElapsed = Math.max(1, daysElapsed);
+    var investUsa = state.jmBudgetUsaDaily * daysElapsed;
+    var investLatam = state.jmBudgetLatamDaily * daysElapsed;
+    var investTotal = investUsa + investLatam;
+    var revenueUsa = usaSales.reduce(function(sum,s){ return sum + jmSaleAmount(s); }, 0);
+    var revenueLatam = latamSales.reduce(function(sum,s){ return sum + jmSaleAmount(s); }, 0);
+    return {
+      weekKey: weekKeyStr, range: r, sales: sales, count: sales.length,
+      usaCount: usaSales.length, latamCount: latamSales.length,
+      revenue: revenue, revenueUsa: revenueUsa, revenueLatam: revenueLatam,
+      investUsa: investUsa, investLatam: investLatam, investTotal: investTotal,
+      roas: investTotal>0 ? revenue/investTotal : 0,
+      roasUsa: investUsa>0 ? revenueUsa/investUsa : 0,
+      roasLatam: investLatam>0 ? revenueLatam/investLatam : 0,
+      cpaUsa: usaSales.length>0 ? investUsa/usaSales.length : null,
+      cpaLatam: latamSales.length>0 ? investLatam/latamSales.length : null,
+      result: revenue - investTotal,
+      metGoal: sales.length >= state.jmWeeklyGoal
+    };
+  }
+  function jmAllWeekKeys(){
+    var keys = {};
+    state.jabonesSales.forEach(function(s){ if (s.saleDate) keys[jmWeekKey(s.saleDate)] = true; });
+    keys[jmCurrentWeekKey()] = true;
+    return Object.keys(keys).sort();
+  }
+  function jmMotivationalMessage(count, goal){
+    if (count<=0) return "Registre a primeira venda da semana pra começar a jornada!";
+    if (count>=goal) return "MISSÃO CONCLUÍDA! 🏆";
+    if (count >= Math.ceil(goal*0.75)) return "Faltam poucas — quase lá!";
+    if (count >= Math.ceil(goal*0.5)) return "Já passaste da metade!";
+    if (count >= Math.ceil(goal*0.25)) return "Estás começando a ganhar ritmo!";
+    return "A primeira conquista chegou!";
+  }
+  function jmStreakDays(){
+    var daysWithSale = {};
+    state.jabonesSales.forEach(function(s){ if (s.saleDate) daysWithSale[s.saleDate] = true; });
+    var dates = Object.keys(daysWithSale).sort();
+    if (!dates.length) return 0;
+    var lastDate = jmParseDate(dates[dates.length-1]);
+    var today = new Date(); today.setHours(0,0,0,0);
+    var gapFromToday = Math.floor((today - lastDate) / 86400000);
+    if (gapFromToday > 1) return 0; // sequência quebrada (sem venda ontem nem hoje)
+    var streak = 0;
+    var cursor = lastDate;
+    while (daysWithSale[jmYmd(cursor)]){
+      streak++;
+      cursor = new Date(cursor.getFullYear(), cursor.getMonth(), cursor.getDate()-1);
+    }
+    return streak;
+  }
+  var JM_LEVELS = [
+    { min:0, name:"Nível 1 — Aprendiz" },
+    { min:20, name:"Nível 2 — Empreendedor" },
+    { min:50, name:"Nível 3 — Vendedor em evolução" },
+    { min:100, name:"Nível 4 — Mestre das vendas" },
+    { min:200, name:"Nível 5 — Lenda dos Jabones" }
+  ];
+  function jmLevelFor(xp){
+    var lvl = JM_LEVELS[0];
+    for (var i=0;i<JM_LEVELS.length;i++){ if (xp >= JM_LEVELS[i].min) lvl = JM_LEVELS[i]; }
+    return lvl;
+  }
+  var JM_MEDALS = [
+    { key:"primeira", label:"🥉 Primeira venda", check:function(allCount, bestWeek){ return allCount>=1; } },
+    { key:"bronze", label:"🥉 Bronze (3/semana)", check:function(allCount, bestWeek){ return bestWeek>=3; } },
+    { key:"prata", label:"🥈 Prata (6/semana)", check:function(allCount, bestWeek){ return bestWeek>=6; } },
+    { key:"ouro", label:"🥇 Ouro (9/semana)", check:function(allCount, bestWeek){ return bestWeek>=9; } },
+    { key:"meta", label:"🏆 Meta semanal concluída", check:function(allCount, bestWeek, metAny){ return !!metAny; } }
+  ];
+  function jmCampaignBadge(campaign){
+    if (campaign==="usa") return '<span class="jm-sale-badge usa">🇺🇸 USA</span>';
+    if (campaign==="latam") return '<span class="jm-sale-badge latam">🌎 LATAM</span>';
+    return '<span class="jm-sale-badge unknown">não identificado</span>';
+  }
+  function jmSaleItemHtml(s){
+    var productLabel = s.product==="Oferta Simples" ? "Oferta Simples" : "Kit Completo";
+    var dateLabel = s.saleDate ? s.saleDate.split("-").reverse().join("/") : "";
+    return '<div class="jm-sale-item">' +
+      '<div class="jm-sale-main">' +
+        '<div class="jm-sale-title">US$ '+jmSaleAmount(s).toFixed(2)+' · '+escapeHtml(productLabel)+'</div>' +
+        '<div class="jm-sale-sub">'+dateLabel+(s.label?' · '+escapeHtml(s.label):'')+'</div>' +
+      '</div>' +
+      jmCampaignBadge(s.campaign) +
+      '<button class="btn btn-danger" data-act="deljabonessale" data-id="'+s.id+'" style="padding:5px 9px; font-size:.7rem">Excluir</button>' +
+    '</div>';
+  }
+  function renderJabonesMeta(){
+    var weekKey = jmCurrentWeekKey();
+    var w = jmWeekStats(weekKey);
+    var goal = state.jmWeeklyGoal || 11;
+    var pct = Math.min(100, Math.round((w.count/goal)*100));
+
+    var fillEl = document.getElementById("jmWeekBarFill");
+    if (fillEl) fillEl.style.width = pct+"%";
+    var pctEl = document.getElementById("jmWeekPct"); if (pctEl) pctEl.textContent = pct+"%";
+    var subEl = document.getElementById("jmWeekSub");
+    if (subEl) subEl.textContent = w.count+" de "+goal+" vendas nesta semana ("+jmFmtRangeLabel(weekKey)+")";
+    var motEl = document.getElementById("jmMotivational");
+    if (motEl) motEl.textContent = jmMotivationalMessage(w.count, goal);
+
+    var ticketsEl = document.getElementById("jmTicketRow");
+    if (ticketsEl){
+      var tickets = "";
+      for (var i=1;i<=goal;i++){
+        var cls = i<=w.count ? "jm-ticket done" : "jm-ticket";
+        if (i===goal) cls += " goal";
+        tickets += '<div class="'+cls+'">'+i+'</div>';
+      }
+      ticketsEl.innerHTML = tickets;
+    }
+
+    // ---- resumo financeiro da semana ----
+    var statsEl = document.getElementById("jmStats");
+    if (statsEl){
+      statsEl.innerHTML =
+        '<div class="stat"><div class="n">US$ '+w.revenue.toFixed(2)+'</div><div class="l">Faturamento da semana</div></div>' +
+        '<div class="stat"><div class="n">US$ '+w.investTotal.toFixed(2)+'</div><div class="l">Investido em anúncios</div></div>' +
+        '<div class="stat"><div class="n">'+(w.roas?w.roas.toFixed(2):'—')+'</div><div class="l">ROAS atual</div></div>' +
+        '<div class="stat"><div class="n" style="color:'+(w.result>=0?'var(--good)':'var(--warn)')+'">US$ '+w.result.toFixed(2)+'</div><div class="l">Resultado após anúncios</div></div>';
+    }
+
+    // ---- missões USA / LATAM ----
+    var missionsEl = document.getElementById("jmMissions");
+    if (missionsEl){
+      var refMax = 6;
+      function missionCard(flag, name, cls, count, revenue, invest, roas, cpa){
+        var pctM = Math.min(100, Math.round((count/refMax)*100));
+        return '<article class="card '+cls+'">' +
+          '<div class="jm-mission-head"><span class="flag">'+flag+'</span><strong>'+name+'</strong></div>' +
+          '<div class="jm-mission-budget">US$ '+(cls==="latam"?state.jmBudgetLatamDaily:state.jmBudgetUsaDaily).toFixed(2)+'/dia · referência 5 a 6 vendas/semana</div>' +
+          '<div class="jm-mini-track"><div class="jm-mini-fill" style="width:'+pctM+'%"></div></div>' +
+          '<div class="jm-mission-nums">' +
+            '<span><strong>'+count+'</strong> vendas</span>' +
+            '<span><strong>US$ '+revenue.toFixed(2)+'</strong> faturado</span>' +
+            '<span><strong>US$ '+invest.toFixed(2)+'</strong> investido</span>' +
+            '<span><strong>'+(count>0?roas.toFixed(2):'—')+'</strong> ROAS</span>' +
+            '<span><strong>'+(cpa!=null?'US$ '+cpa.toFixed(2):'—')+'</strong> CPA</span>' +
+          '</div>' +
+        '</article>';
+      }
+      missionsEl.innerHTML =
+        missionCard('🇺🇸','Missão USA','usa', w.usaCount, w.revenueUsa, w.investUsa, w.roasUsa, w.cpaUsa) +
+        missionCard('🌎','Missão LATAM','latam', w.latamCount, w.revenueLatam, w.investLatam, w.roasLatam, w.cpaLatam);
+    }
+
+    // ---- gamificação ----
+    var totalSales = state.jabonesSales.length;
+    var totalXp = totalSales * 10;
+    var level = jmLevelFor(totalXp);
+    var streak = jmStreakDays();
+    var weekKeys = jmAllWeekKeys();
+    var bestWeekCount = 0;
+    var anyWeekMetGoal = false;
+    weekKeys.forEach(function(k){
+      var ws = jmWeekStats(k);
+      if (ws.count > bestWeekCount) bestWeekCount = ws.count;
+      if (ws.metGoal) anyWeekMetGoal = true;
+    });
+    var gameRowEl = document.getElementById("jmGameRow");
+    if (gameRowEl){
+      gameRowEl.innerHTML =
+        '<div class="jm-game-stat"><div class="n">⭐ '+totalXp+'</div><div class="l">XP total</div></div>' +
+        '<div class="jm-game-stat"><div class="n">'+level.name.split(" — ")[0]+'</div><div class="l">'+level.name.split(" — ")[1]+'</div></div>' +
+        '<div class="jm-game-stat"><div class="n">🔥 '+streak+'</div><div class="l">dias seguidos vendendo</div></div>' +
+        '<div class="jm-game-stat"><div class="n">🥇 '+bestWeekCount+'</div><div class="l">recorde pessoal (semana)</div></div>';
+    }
+    var medalsEl = document.getElementById("jmMedals");
+    if (medalsEl){
+      medalsEl.innerHTML = JM_MEDALS.map(function(m){
+        var unlocked = m.check(totalSales, bestWeekCount, anyWeekMetGoal);
+        return '<span class="pill'+(unlocked?' unlocked':'')+'">'+m.label+'</span>';
+      }).join('');
+    }
+
+    // ---- lista de vendas da semana ----
+    var listEl = document.getElementById("jmSalesList");
+    if (listEl){
+      var weekSales = w.sales.slice().sort(function(a,b){ return (b.saleDate||"").localeCompare(a.saleDate||""); });
+      listEl.innerHTML = weekSales.length ? weekSales.map(jmSaleItemHtml).join('') :
+        '<div class="empty">Nenhuma venda registrada ainda nesta semana.</div>';
+    }
+
+    // ---- histórico semanal ----
+    var historyEl = document.getElementById("jmHistory");
+    if (historyEl){
+      var pastKeys = weekKeys.slice().sort().reverse();
+      historyEl.innerHTML = pastKeys.length ? pastKeys.map(function(k){
+        var ws = jmWeekStats(k);
+        return '<div class="jm-history-item'+(ws.metGoal?' met':'')+'">' +
+          '<div><div class="jm-history-week">'+(ws.metGoal?'🏆 ':'')+jmFmtRangeLabel(k)+'</div>' +
+          '<div class="jm-history-nums">' +
+            '<span><strong>'+ws.count+'</strong>/'+goal+' vendas</span>' +
+            '<span>US$ <strong>'+ws.revenue.toFixed(2)+'</strong> faturado</span>' +
+            '<span>US$ <strong>'+ws.investTotal.toFixed(2)+'</strong> investido</span>' +
+            '<span>ROAS <strong>'+(ws.roas?ws.roas.toFixed(2):'—')+'</strong></span>' +
+          '</div></div>' +
+        '</div>';
+      }).join('') : '<div class="empty">Sem histórico ainda.</div>';
+    }
+
+    // ---- preenche inputs de configuração ----
+    var wg = document.querySelector('#jmSettingsFormEl [name=weeklyGoal]');
+    if (wg && document.activeElement !== wg) wg.value = state.jmWeeklyGoal;
+    var pk = document.querySelector('#jmSettingsFormEl [name=priceKit]');
+    if (pk && document.activeElement !== pk) pk.value = state.jmPriceKit;
+    var ps = document.querySelector('#jmSettingsFormEl [name=priceSimple]');
+    if (ps && document.activeElement !== ps) ps.value = state.jmPriceSimple;
+    var bu = document.querySelector('#jmSettingsFormEl [name=budgetUsa]');
+    if (bu && document.activeElement !== bu) bu.value = state.jmBudgetUsaDaily;
+    var bl = document.querySelector('#jmSettingsFormEl [name=budgetLatam]');
+    if (bl && document.activeElement !== bl) bl.value = state.jmBudgetLatamDaily;
+  }
+
+  async function addJabonesSale(data){
+    data.createdAt = Date.now();
+    if (store.mode === "db" && store.colJabones){
+      var tempId = "_pending_" + uid();
+      var optimistic = Object.assign({ id: tempId }, data);
+      state.jabonesSales = state.jabonesSales.concat([optimistic]);
+      renderJabonesMeta();
+      try{
+        var ref = await store.colJabones.add(data);
+        var idx = state.jabonesSales.findIndex(function(x){ return x.id === tempId; });
+        if (idx !== -1){ state.jabonesSales[idx] = Object.assign({}, state.jabonesSales[idx], { id: ref.id }); }
+        renderJabonesMeta();
+      }catch(e){
+        console.error("addJabonesSale failed", e);
+        state.jabonesSales = state.jabonesSales.filter(function(x){ return x.id !== tempId; });
+        renderJabonesMeta();
+        alert("Não consegui salvar a venda. Tente de novo.");
+      }
+    } else {
+      data.id = uid();
+      state.jabonesSales = state.jabonesSales.concat([data]);
+      renderJabonesMeta();
+    }
+  }
+  async function deleteJabonesSale(id){
+    if (store.mode === "db" && store.colJabones){
+      var prev = state.jabonesSales;
+      state.jabonesSales = state.jabonesSales.filter(function(o){ return o.id!==id; });
+      renderJabonesMeta();
+      try{ await store.colJabones.doc(id).delete(); }
+      catch(e){ console.error("deleteJabonesSale failed", e); state.jabonesSales = prev; renderJabonesMeta(); }
+    } else {
+      state.jabonesSales = state.jabonesSales.filter(function(o){ return o.id!==id; });
+      renderJabonesMeta();
+    }
+  }
+  async function saveJabonesSettings(patch){
+    Object.assign(state, patch);
+    renderJabonesMeta();
+    if (store.colSettings){
+      try{ await store.colSettings.doc("main").update(patch); }
+      catch(e){ console.error("saveJabonesSettings failed", e); }
+    }
+  }
+
+  var jmProductSelectEl = document.getElementById("jmProductSelect");
+  var jmAmountInputEl = document.getElementById("jmAmountInput");
+  function jmSyncAmountWithProduct(){
+    if (!jmProductSelectEl || !jmAmountInputEl) return;
+    jmAmountInputEl.value = jmProductSelectEl.value === "Oferta Simples" ? state.jmPriceSimple : state.jmPriceKit;
+  }
+  if (jmProductSelectEl) jmProductSelectEl.addEventListener("change", jmSyncAmountWithProduct);
+  var jmSaleDateInputEl = document.querySelector('#jmAddForm [name=saleDate]');
+  if (jmSaleDateInputEl && !jmSaleDateInputEl.value) jmSaleDateInputEl.value = jmYmd(new Date());
+  jmSyncAmountWithProduct();
+
+  var jmAddFormEl = document.getElementById("jmAddForm");
+  if (jmAddFormEl) jmAddFormEl.addEventListener("submit", function(e){
+    e.preventDefault();
+    var fd = new FormData(e.target);
+    var data = {
+      product: (fd.get("product")||"Kit Completo").toString(),
+      amount: Number(fd.get("amount"))||0,
+      saleDate: (fd.get("saleDate")||jmYmd(new Date())).toString(),
+      campaign: (fd.get("campaign")||"unknown").toString(),
+      label: (fd.get("label")||"").toString().trim()
+    };
+    if (!data.amount) return;
+    addJabonesSale(data);
+    e.target.reset();
+    jmSaleDateInputEl = document.querySelector('#jmAddForm [name=saleDate]');
+    if (jmSaleDateInputEl) jmSaleDateInputEl.value = jmYmd(new Date());
+    jmSyncAmountWithProduct();
+  });
+  var jmSalesListEl = document.getElementById("jmSalesList");
+  if (jmSalesListEl) jmSalesListEl.addEventListener("click", function(e){
+    var btn = e.target.closest("button[data-act=deljabonessale]"); if (!btn) return;
+    deleteJabonesSale(btn.dataset.id);
+  });
+  var jmSettingsToggleEl = document.getElementById("jmSettingsToggle");
+  var jmSettingsFormWrapEl = document.getElementById("jmSettingsForm");
+  if (jmSettingsToggleEl && jmSettingsFormWrapEl) jmSettingsToggleEl.addEventListener("click", function(){
+    jmSettingsFormWrapEl.classList.toggle("hidden");
+  });
+  var jmSettingsFormElEl = document.getElementById("jmSettingsFormEl");
+  if (jmSettingsFormElEl) jmSettingsFormElEl.addEventListener("submit", function(e){
+    e.preventDefault();
+    var fd = new FormData(e.target);
+    saveJabonesSettings({
+      jmWeeklyGoal: Number(fd.get("weeklyGoal"))||11,
+      jmPriceKit: Number(fd.get("priceKit"))||9.99,
+      jmPriceSimple: Number(fd.get("priceSimple"))||5.99,
+      jmBudgetUsaDaily: Number(fd.get("budgetUsa"))||5,
+      jmBudgetLatamDaily: Number(fd.get("budgetLatam"))||5
+    });
+    jmSyncAmountWithProduct();
+    if (jmSettingsFormWrapEl) jmSettingsFormWrapEl.classList.add("hidden");
   });
 
   // ---------- pending creatives (add form) ----------

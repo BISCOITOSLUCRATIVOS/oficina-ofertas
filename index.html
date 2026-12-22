@@ -284,6 +284,7 @@
   .running-card.amarelo{border-left-color:var(--warn)}
   .running-card.vermelho{border-left-color:var(--warn)}
   .running-card.azul{border-left-color:var(--info)}
+  .running-card.paused{border-left-color:var(--fg-muted); opacity:.9}
   .running-top{display:flex; justify-content:space-between; align-items:flex-start; gap:10px}
   .running-top .title{font-family:var(--font-display); font-weight:600; font-size:1.02rem; line-height:1.25; word-wrap:break-word}
   .running-since{font-size:.74rem; color:var(--fg-muted); margin-top:2px}
@@ -3181,6 +3182,10 @@
   }
   var btnReloadEtsy = document.getElementById("btnReloadEtsy");
   if (btnReloadEtsy) btnReloadEtsy.addEventListener("click", function(){ loadEtsyDashboard({ days: state.etsyDashDays }); });
+  var btnOffersAtivasEl = document.getElementById("btnOffersAtivas");
+  var btnOffersPausadasEl = document.getElementById("btnOffersPausadas");
+  if (btnOffersAtivasEl) btnOffersAtivasEl.addEventListener("click", function(){ state.runningFilter = "ativas"; renderPainel(); });
+  if (btnOffersPausadasEl) btnOffersPausadasEl.addEventListener("click", function(){ state.runningFilter = "pausadas"; renderPainel(); });
   document.querySelectorAll("[data-etsydays]").forEach(function(btn){
     btn.addEventListener("click", function(){ loadEtsyDashboard({ days: Number(btn.getAttribute("data-etsydays")) }); });
   });

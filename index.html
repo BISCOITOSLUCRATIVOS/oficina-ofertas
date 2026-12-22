@@ -917,6 +917,10 @@
     <section>
       <h3 class="section-title">Ofertas rodando no momento</h3>
       <div class="section-sub">campanhas com data de início lançada — gasto, receita e resultado em tempo real</div>
+      <div class="chip-row" style="margin-top:10px">
+        <button class="btn chip" id="btnOffersAtivas" data-runningfilter="ativas" type="button">🟢 Ativas</button>
+        <button class="btn chip" id="btnOffersPausadas" data-runningfilter="pausadas" type="button">⏸️ Pausadas</button>
+      </div>
       <div class="grid" id="attentionGrid" style="margin-top:10px"></div>
       <div class="chart-card" style="margin-top:14px">
         <h4>Gasto × Receita × Resultado por oferta rodando</h4>
@@ -1628,7 +1632,11 @@
     etsyAdsSpentEur: 0,
     etsyRevenueEur: 0,
     etsyFeesEur: 0,
+    etsyRevenueLifetimeEur: null,
+    etsyFeesLifetimeEur: null,
+    etsyAdsLifetimeEur: null,
     etsyPeriodLabel: "",
+    runningFilter: "ativas", // "ativas" | "pausadas" — filtro da seção "Ofertas rodando no momento"
     etsyDash: null, // dados ao vivo da etsy-dashboard-data (período, vendas, produtos ativos)
     etsyDashDays: 30,
     etsyQueue: [],
@@ -1762,7 +1770,7 @@
   var SUPABASE_KEY = "sb_publishable_Ivu40x63bk6LHFdVW9LpxA_TJXGJtw4";
 
   var OFFERS_FIELDS = { country:"country", createdAt:"created_at", creativeCount:"creative_count", daysActive:"days_active", isExample:"is_example", keyword:"keyword", link:"link", siteLink:"site_link", checkoutLink:"checkout_link", niche:"niche", notes:"notes", status:"status", title:"title", previewImages:"preview_images" };
-  var MYOFFERS_FIELDS = { allocatedBudget:"allocated_budget", basedOnId:"based_on_id", campaignStart:"campaign_start", campaignLive:"campaign_live", checkoutStarted:"checkout_started", clicks:"clicks", copy:"copy", createdAt:"created_at", creatives:"creatives", impressions:"impressions", niche:"niche", notes:"notes", priceBump:"price_bump", priceTripwire:"price_tripwire", progress:"progress", revenue:"revenue", sales:"sales", spent:"spent", status:"status", title:"title",
+  var MYOFFERS_FIELDS = { allocatedBudget:"allocated_budget", basedOnId:"based_on_id", campaignStart:"campaign_start", campaignLive:"campaign_live", lifetimeSpent:"lifetime_spent", checkoutStarted:"checkout_started", clicks:"clicks", copy:"copy", createdAt:"created_at", creatives:"creatives", impressions:"impressions", niche:"niche", notes:"notes", priceBump:"price_bump", priceTripwire:"price_tripwire", progress:"progress", revenue:"revenue", sales:"sales", spent:"spent", status:"status", title:"title",
     country:"country", language:"language", coverImageUrl:"cover_image_url", active:"active", stage:"stage",
     salePrice:"sale_price", costAmount:"cost_amount", checkoutFeePct:"checkout_fee_pct",
     positioning:"positioning", promise:"promise", targetAudience:"target_audience", salesMechanism:"sales_mechanism",
@@ -1795,6 +1803,7 @@
   var REGISTROS_FIELDS = { category:"category", createdAt:"created_at", label:"label", notes:"notes", status:"status", value:"value" };
   var JABONESSALES_FIELDS = { createdAt:"created_at", saleDate:"sale_date", product:"product", amount:"amount", campaign:"campaign", label:"label", notes:"notes" };
   var SETTINGS_FIELDS = { goal:"goal", goalStartDate:"goal_start_date", goalEndDate:"goal_end_date", etsyAdsSpentEur:"etsy_ads_spent_eur", etsyRevenueEur:"etsy_revenue_eur", etsyFeesEur:"etsy_fees_eur", etsyPeriodLabel:"etsy_period_label",
+    etsyRevenueLifetimeEur:"etsy_revenue_lifetime_eur", etsyFeesLifetimeEur:"etsy_fees_lifetime_eur", etsyAdsLifetimeEur:"etsy_ads_lifetime_eur",
     jmWeeklyGoal:"jabones_weekly_goal", jmPriceKit:"jabones_price_kit", jmPriceSimple:"jabones_price_simple", jmBudgetUsaDaily:"jabones_budget_usa_daily", jmBudgetLatamDaily:"jabones_budget_latam_daily" };
   var GOAL_DEFAULT_START = "2026-11-11";
   var GOAL_DEFAULT_END = "2027-02-11";
@@ -2528,26 +2537,31 @@
     return dd + "/" + mm + "/" + d.getFullYear();
   }
 
-  function runningOfferCardHtml(o){
+  function runningOfferCardHtml(o, isPaused){
     var sig = offerSignal(o);
     var days = daysSinceCampaign(o);
     var daysLabel = days==null ? "" : ("há " + Math.max(1, Math.floor(days)) + (Math.floor(days)===1 ? " dia" : " dias"));
-    var spent = Number(o.spent)||0, revenue = Number(o.revenue)||0, sales = Number(o.sales)||0;
+    // No modo "Pausadas" mostra o gasto HISTÓRICO TOTAL (lifetime_spent, desde
+    // o 1º dia da campanha), não só os últimos 30 dias — é o que faz sentido
+    // perguntar "quanto eu já gastei nisso", já que não tá mais rodando.
+    var spent = isPaused ? Number(o.lifetimeSpent!=null?o.lifetimeSpent:o.spent)||0 : Number(o.spent)||0;
+    var revenue = Number(o.revenue)||0, sales = Number(o.sales)||0;
     var resultado = revenue - spent;
     var roas = spent>0 ? (revenue/spent) : null;
     var maxv = Math.max(spent, revenue, 0.01);
     var spentPct = (spent/maxv*100).toFixed(1);
     var revPct = (revenue/maxv*100).toFixed(1);
-    return '<article class="running-card '+sig.level+'">' +
+    var gastoLabel = isPaused ? "gasto total (histórico)" : "gasto";
+    return '<article class="running-card '+(isPaused?"paused":sig.level)+'">' +
       '<div class="running-top">' +
         '<div>' +
-          '<div class="title">'+escapeHtml(o.title||"Sem título")+'</div>' +
-          '<div class="running-since">rodando '+daysLabel+(o.campaignStart?' · desde '+fmtDateBR(o.campaignStart):'')+'</div>' +
+          '<div class="title">'+escapeHtml(o.title||"Sem título")+(isPaused?' <span class="status pausada" style="margin-left:6px">⏸️ Pausada</span>':'')+'</div>' +
+          '<div class="running-since">'+(isPaused ? "rodou "+daysLabel : "rodando "+daysLabel)+(o.campaignStart?' · desde '+fmtDateBR(o.campaignStart):'')+'</div>' +
         '</div>' +
         '<span class="rank-signal '+sig.level+'">'+SEMAFORO_EMOJI[sig.level]+'</span>' +
       '</div>' +
       '<div class="running-stats">' +
-        '<div><div class="n">'+fmtEUR(spent)+'</div><div class="l">gasto</div></div>' +
+        '<div><div class="n">'+fmtEUR(spent)+'</div><div class="l">'+gastoLabel+'</div></div>' +
         '<div><div class="n">'+fmtEUR(revenue)+'</div><div class="l">receita</div></div>' +
         '<div><div class="n" style="color:'+(resultado>=0?'var(--good)':'var(--warn)')+'">'+fmtEUR(resultado)+'</div><div class="l">resultado</div></div>' +
         '<div><div class="n">'+(roas!=null?roas.toFixed(2)+"x":"—")+'</div><div class="l">ROAS</div></div>' +
@@ -2840,7 +2854,8 @@
   function renderPainel(){
     // Direct Response (Hotmart): valores vêm direto das ofertas (revenue = líquido já recebido).
     var drRevenue = state.myOffers.reduce(function(s,o){ return s + (o.niche!==ETSY_NICHE ? (Number(o.revenue)||0) : 0); }, 0);
-    var drTotalSpent = state.myOffers.reduce(function(s,o){ return s + (o.niche!==ETSY_NICHE ? (Number(o.spent)||0) : 0); }, 0);
+    // gasto Meta HISTÓRICO TOTAL (desde o 1º dia de cada campanha), não só os últimos 30 dias.
+    var drTotalSpent = state.myOffers.reduce(function(s,o){ return s + (o.niche!==ETSY_NICHE ? (Number(o.lifetimeSpent!=null?o.lifetimeSpent:o.spent)||0) : 0); }, 0);
     var totalBudget = state.myOffers.reduce(function(s,o){ return s + (Number(o.allocatedBudget)||0); }, 0);
     var totalSales = state.myOffers.reduce(function(s,o){ return s + (Number(o.sales)||0); }, 0);
     var totalClicks = state.myOffers.reduce(function(s,o){ return s + (Number(o.clicks)||0); }, 0);
@@ -2848,9 +2863,11 @@
     // a maioria das vendas não tem oferta individual cadastrada, então somar por produto subestima muito.
     // etsyRevenue aqui é o valor bruto das vendas (Verkäufe) — o faturamento real, igual ao que se vê
     // na Hotmart. Taxas da Etsy (Gebühren) + anúncios (Marketing) são o custo, ficam só no detalhamento.
-    var etsyRevenue = Number(state.etsyRevenueEur)||0;
-    var etsyFees = Number(state.etsyFeesEur)||0;
-    var etsySpentAds = Number(state.etsyAdsSpentEur)||0;
+    // Totais VITALÍCIOS da Etsy (desde a 1ª venda, não só os últimos 30 dias) —
+    // calculados direto do razão de pagamentos real da Etsy (bate com o saldo do app).
+    var etsyRevenue = Number(state.etsyRevenueLifetimeEur!=null?state.etsyRevenueLifetimeEur:state.etsyRevenueEur)||0;
+    var etsyFees = Number(state.etsyFeesLifetimeEur!=null?state.etsyFeesLifetimeEur:state.etsyFeesEur)||0;
+    var etsySpentAds = Number(state.etsyAdsLifetimeEur!=null?state.etsyAdsLifetimeEur:state.etsyAdsSpentEur)||0;
     var etsyTotalSpent = etsyFees + etsySpentAds;
     var etsyLucro = etsyRevenue - etsyTotalSpent;
 
@@ -2921,7 +2938,7 @@
     renderChartResult(totalRevenue, totalSpent, lucro);
     renderChartChannel(etsyRevenue, drRevenue);
 
-    var running = state.myOffers.filter(function(o){
+    var isActiveNow = function(o){
       // campaignLive vem direto do status real da campanha no Meta (ACTIVE
       // agora, nao so "teve gasto em algum dia dos ultimos 30"). Pra ofertas
       // sem campanha no Meta (ex: lançadas só manualmente), cai no fallback
@@ -2930,12 +2947,34 @@
       if (o.campaignLive === false) return false;
       return !!o.campaignStart && o.status === "ativa" && o.active !== false &&
         (Number(o.spent)>0 || Number(o.revenue)>0 || Number(o.sales)>0);
-    }).sort(function(a,b){
+    };
+    var running = state.myOffers.filter(isActiveNow).sort(function(a,b){
       return new Date(b.campaignStart) - new Date(a.campaignStart);
     });
+    var paused = state.myOffers.filter(function(o){
+      if (isActiveNow(o)) return false;
+      // só entra aqui quem de fato já rodou anúncio alguma vez (tem gasto
+      // histórico real no Meta ou já teve campanha/gasto registrado).
+      return (Number(o.lifetimeSpent) > 0) || !!o.campaignStart || Number(o.spent) > 0;
+    }).sort(function(a,b){
+      return (Number(b.lifetimeSpent||b.spent)||0) - (Number(a.lifetimeSpent||a.spent)||0);
+    });
+
+    var btnAtivas = document.getElementById("btnOffersAtivas");
+    var btnPausadas = document.getElementById("btnOffersPausadas");
+    if (btnAtivas && btnPausadas) {
+      btnAtivas.classList.toggle("btn-accent", state.runningFilter !== "pausadas");
+      btnPausadas.classList.toggle("btn-accent", state.runningFilter === "pausadas");
+      btnAtivas.textContent = "🟢 Ativas (" + running.length + ")";
+      btnPausadas.textContent = "⏸️ Pausadas (" + paused.length + ")";
+    }
+
+    var shownList = state.runningFilter === "pausadas" ? paused : running;
     var aGrid = document.getElementById("attentionGrid");
-    aGrid.innerHTML = running.length ? running.map(runningOfferCardHtml).join("") :
-      '<div class="empty" style="grid-column:1/-1">Nenhuma oferta rodando agora — assim que uma campanha tiver data de início e algum dado de gasto/venda, ela aparece aqui.</div>';
+    aGrid.innerHTML = shownList.length ? shownList.map(function(o){ return runningOfferCardHtml(o, state.runningFilter === "pausadas"); }).join("") :
+      (state.runningFilter === "pausadas"
+        ? '<div class="empty" style="grid-column:1/-1">Nenhuma oferta pausada com histórico de anúncio ainda.</div>'
+        : '<div class="empty" style="grid-column:1/-1">Nenhuma oferta rodando agora — assim que uma campanha tiver data de início e algum dado de gasto/venda, ela aparece aqui.</div>');
     renderChartRunning(running);
 
     var withCampaign = state.myOffers.filter(function(o){ return !!o.campaignStart; })

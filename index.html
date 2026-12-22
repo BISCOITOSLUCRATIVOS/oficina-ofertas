@@ -2922,7 +2922,8 @@
     renderChartChannel(etsyRevenue, drRevenue);
 
     var running = state.myOffers.filter(function(o){
-      return !!o.campaignStart && (Number(o.spent)>0 || Number(o.revenue)>0 || Number(o.sales)>0);
+      return !!o.campaignStart && o.status === "ativa" && o.active !== false &&
+        (Number(o.spent)>0 || Number(o.revenue)>0 || Number(o.sales)>0);
     }).sort(function(a,b){
       return new Date(b.campaignStart) - new Date(a.campaignStart);
     });

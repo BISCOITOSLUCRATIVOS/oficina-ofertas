@@ -1762,7 +1762,7 @@
   var SUPABASE_KEY = "sb_publishable_Ivu40x63bk6LHFdVW9LpxA_TJXGJtw4";
 
   var OFFERS_FIELDS = { country:"country", createdAt:"created_at", creativeCount:"creative_count", daysActive:"days_active", isExample:"is_example", keyword:"keyword", link:"link", siteLink:"site_link", checkoutLink:"checkout_link", niche:"niche", notes:"notes", status:"status", title:"title", previewImages:"preview_images" };
-  var MYOFFERS_FIELDS = { allocatedBudget:"allocated_budget", basedOnId:"based_on_id", campaignStart:"campaign_start", checkoutStarted:"checkout_started", clicks:"clicks", copy:"copy", createdAt:"created_at", creatives:"creatives", impressions:"impressions", niche:"niche", notes:"notes", priceBump:"price_bump", priceTripwire:"price_tripwire", progress:"progress", revenue:"revenue", sales:"sales", spent:"spent", status:"status", title:"title",
+  var MYOFFERS_FIELDS = { allocatedBudget:"allocated_budget", basedOnId:"based_on_id", campaignStart:"campaign_start", campaignLive:"campaign_live", checkoutStarted:"checkout_started", clicks:"clicks", copy:"copy", createdAt:"created_at", creatives:"creatives", impressions:"impressions", niche:"niche", notes:"notes", priceBump:"price_bump", priceTripwire:"price_tripwire", progress:"progress", revenue:"revenue", sales:"sales", spent:"spent", status:"status", title:"title",
     country:"country", language:"language", coverImageUrl:"cover_image_url", active:"active", stage:"stage",
     salePrice:"sale_price", costAmount:"cost_amount", checkoutFeePct:"checkout_fee_pct",
     positioning:"positioning", promise:"promise", targetAudience:"target_audience", salesMechanism:"sales_mechanism",
@@ -2922,6 +2922,12 @@
     renderChartChannel(etsyRevenue, drRevenue);
 
     var running = state.myOffers.filter(function(o){
+      // campaignLive vem direto do status real da campanha no Meta (ACTIVE
+      // agora, nao so "teve gasto em algum dia dos ultimos 30"). Pra ofertas
+      // sem campanha no Meta (ex: lançadas só manualmente), cai no fallback
+      // de status/active antigo.
+      if (o.campaignLive === true) return true;
+      if (o.campaignLive === false) return false;
       return !!o.campaignStart && o.status === "ativa" && o.active !== false &&
         (Number(o.spent)>0 || Number(o.revenue)>0 || Number(o.sales)>0);
     }).sort(function(a,b){

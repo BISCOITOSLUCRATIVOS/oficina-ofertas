@@ -803,6 +803,7 @@
     <button data-view="criativos" aria-selected="false"><span class="ico">🎬</span><span class="num">8</span>Criativos</button>
     <button data-view="campanhas" aria-selected="false"><span class="ico">📊</span><span class="num">9</span>Campanhas</button>
     <button data-view="jabonesmeta" aria-selected="false"><span class="ico">🏆</span><span class="num">10</span>Meta Jabones</button>
+    <button data-view="caixa" aria-selected="false"><span class="ico">💰</span><span class="num">11</span>Caixa &amp; Fluxo</button>
     <div class="nav-group-label">Utilidades</div>
     <button data-view="calendario" aria-selected="false"><span class="ico">🗓️</span>Calendário</button>
     <button data-view="cadastros" aria-selected="false"><span class="ico">⚙️</span>Cadastros</button>
@@ -832,6 +833,7 @@
       <button data-view="paginavendas"><span class="ico">🖥️</span><span class="lbl">Página de Vendas</span></button>
       <button data-view="criativos"><span class="ico">🎬</span><span class="lbl">Criativos</span></button>
       <button data-view="jabonesmeta"><span class="ico">🏆</span><span class="lbl">Meta Jabones</span></button>
+      <button data-view="caixa"><span class="ico">💰</span><span class="lbl">Caixa &amp; Fluxo</span></button>
       <button data-view="calendario"><span class="ico">🗓️</span><span class="lbl">Calendário</span></button>
       <button data-view="cadastros"><span class="ico">⚙️</span><span class="lbl">Cadastros</span></button>
       <button data-view="cartoes"><span class="ico">🗂️</span><span class="lbl">Cartões</span></button>
@@ -1569,6 +1571,82 @@
     </section>
   </section>
 
+  <section class="view" id="view-caixa">
+    <section class="hero">
+      <div class="hero-body">
+        <div class="jm-eyebrow">💰 Visão consolidada de todas as ofertas</div>
+        <h2 class="disp">Caixa &amp; Fluxo</h2>
+        <div class="sub">Vendas na Hotmart só ficam disponíveis <strong id="cxReleaseDaysLabel">14</strong> dias depois da compra. Aqui dá pra ver o que já está liberado pra reinvestir, o que ainda está preso, e planejar o próximo saque.</div>
+      </div>
+    </section>
+
+    <details class="panel" id="cxAddPanel" open>
+      <summary>➕ Registrar lançamento</summary>
+      <div class="panel-body">
+        <form class="add-form" id="cxAddForm">
+          <label>Tipo
+            <select name="entryType" id="cxEntryType">
+              <option value="venda">💰 Venda</option>
+              <option value="gasto">📣 Gasto com anúncios</option>
+              <option value="saque">🏧 Saque / retirada</option>
+            </select>
+          </label>
+          <label>Oferta / canal
+            <input type="text" name="offerLabel" id="cxOfferLabel" list="cxOfferOptions" placeholder="ex: Jabones Virales, Biscoitos de Natal..." required>
+            <datalist id="cxOfferOptions"></datalist>
+          </label>
+          <label>Moeda
+            <select name="currency">
+              <option value="USD">US$ Dólar</option>
+              <option value="EUR">€ Euro</option>
+            </select>
+          </label>
+          <label id="cxGrossLabelWrap">Valor bruto
+            <input type="number" name="grossAmount" min="0" step="0.01" required>
+          </label>
+          <label id="cxFeeLabelWrap">Taxa da plataforma (Hotmart etc.)
+            <input type="number" name="feeAmount" min="0" step="0.01" value="0">
+          </label>
+          <label>Data
+            <input type="date" name="entryDate" required>
+          </label>
+          <label class="full">Observação (opcional)
+            <input type="text" name="notes" placeholder="ex: saque pro Stripe, campanha LATAM...">
+          </label>
+          <div class="actions">
+            <span class="hint">vendas entram no caixa já líquidas da taxa, só liberam após o prazo configurado</span>
+            <button type="submit" class="btn btn-accent">Registrar</button>
+          </div>
+        </form>
+      </div>
+    </details>
+
+    <section>
+      <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px">
+        <h3 class="section-title">Por moeda</h3>
+        <button type="button" class="btn" id="cxSettingsToggle">⚙️ Configurar prazo de liberação</button>
+      </div>
+      <div class="jm-settings hidden" id="cxSettingsForm">
+        <form class="add-form" id="cxSettingsFormEl">
+          <label>Dias até a venda ficar disponível (D+)
+            <input type="number" name="releaseDays" min="0" step="1">
+          </label>
+          <div class="actions">
+            <span></span>
+            <button type="submit" class="btn btn-accent">Salvar configuração</button>
+          </div>
+        </form>
+      </div>
+      <div id="cxCurrencyPanels" style="margin-top:10px"></div>
+    </section>
+
+    <section>
+      <h3 class="section-title">Lançamentos</h3>
+      <div class="section-sub">mais recentes primeiro — inclui vendas, gastos com anúncios e saques de todas as ofertas</div>
+      <div class="jm-sales-list" id="cxLedgerList" style="margin-top:10px"></div>
+    </section>
+  </section>
+
 </main>
 </div><!-- /.shell -->
 
@@ -1636,6 +1714,8 @@
     events: [],
     registros: [],
     jabonesSales: [],
+    cashEntries: [],
+    cashReleaseDays: 14,
     jmWeeklyGoal: 11,
     jmPriceKit: 9.99,
     jmPriceSimple: 5.99,
@@ -1721,6 +1801,7 @@
     if (name === "criativos" && typeof populateOfferSelect === "function") populateOfferSelect("crOfferSelect", "— escolha uma oferta —");
     if (name === "campanhas" && typeof renderCampanhasDashboard === "function") renderCampanhasDashboard();
     if (name === "jabonesmeta" && typeof renderJabonesMeta === "function") renderJabonesMeta();
+    if (name === "caixa" && typeof renderCaixa === "function") renderCaixa();
     if (name === "etsyshop" && typeof loadEtsyDashboard === "function" && !state.etsyDash) loadEtsyDashboard({ days: state.etsyDashDays });
     if (name === "etsyshop" && typeof loadEtsyQueue === "function") loadEtsyQueue();
     closeMoreSheet();
@@ -1816,9 +1897,11 @@
   var EVENTS_FIELDS = { createdAt:"created_at", date:"date", notes:"notes", title:"title", type:"type" };
   var REGISTROS_FIELDS = { category:"category", createdAt:"created_at", label:"label", notes:"notes", status:"status", value:"value" };
   var JABONESSALES_FIELDS = { createdAt:"created_at", saleDate:"sale_date", product:"product", amount:"amount", campaign:"campaign", label:"label", notes:"notes" };
+  var CASHENTRIES_FIELDS = { createdAt:"created_at", entryDate:"entry_date", entryType:"entry_type", offerLabel:"offer_label", currency:"currency", grossAmount:"gross_amount", feeAmount:"fee_amount", notes:"notes" };
   var SETTINGS_FIELDS = { goal:"goal", goalStartDate:"goal_start_date", goalEndDate:"goal_end_date", etsyAdsSpentEur:"etsy_ads_spent_eur", etsyRevenueEur:"etsy_revenue_eur", etsyFeesEur:"etsy_fees_eur", etsyPeriodLabel:"etsy_period_label",
     etsyRevenueLifetimeEur:"etsy_revenue_lifetime_eur", etsyFeesLifetimeEur:"etsy_fees_lifetime_eur", etsyAdsLifetimeEur:"etsy_ads_lifetime_eur",
-    jmWeeklyGoal:"jabones_weekly_goal", jmPriceKit:"jabones_price_kit", jmPriceSimple:"jabones_price_simple", jmBudgetUsaDaily:"jabones_budget_usa_daily", jmBudgetLatamDaily:"jabones_budget_latam_daily" };
+    jmWeeklyGoal:"jabones_weekly_goal", jmPriceKit:"jabones_price_kit", jmPriceSimple:"jabones_price_simple", jmBudgetUsaDaily:"jabones_budget_usa_daily", jmBudgetLatamDaily:"jabones_budget_latam_daily",
+    cashReleaseDays:"cash_release_days" };
   var GOAL_DEFAULT_START = "2026-11-11";
   var GOAL_DEFAULT_END = "2027-02-11";
 
@@ -1891,17 +1974,19 @@
     store.colEvents = sbCollection("events", EVENTS_FIELDS);
     store.colRegistros = sbCollection("registros", REGISTROS_FIELDS);
     store.colJabones = sbCollection("jabones_sales", JABONESSALES_FIELDS);
+    store.colCash = sbCollection("cash_entries", CASHENTRIES_FIELDS);
     store.colSettings = sbCollection("settings", SETTINGS_FIELDS);
     setStoreNote("conectando ao banco de dados…");
     try{
       var results = await Promise.all([
-        store.col.get(), store.col2.get(), store.colEvents.get(), store.colRegistros.get(), store.colSettings.doc("main").get(), store.colJabones.get()
+        store.col.get(), store.col2.get(), store.colEvents.get(), store.colRegistros.get(), store.colSettings.doc("main").get(), store.colJabones.get(), store.colCash.get()
       ]);
       state.offers = results[0].docs.map(function(d){ var data=d.data()||{}; data.id=d.id; return data; });
       state.myOffers = results[1].docs.map(function(d){ var data=d.data()||{}; data.id=d.id; return data; });
       state.events = results[2].docs.map(function(d){ var data=d.data()||{}; data.id=d.id; return data; });
       state.registros = results[3].docs.map(function(d){ var data=d.data()||{}; data.id=d.id; return data; });
       state.jabonesSales = results[5].docs.map(function(d){ var data=d.data()||{}; data.id=d.id; return data; });
+      state.cashEntries = results[6].docs.map(function(d){ var data=d.data()||{}; data.id=d.id; return data; });
       var sdoc = results[4];
       var sddata = (sdoc && sdoc.exists && sdoc.data()) ? sdoc.data() : {};
       state.goal = Number(sddata.goal)||0;
@@ -1916,9 +2001,10 @@
       state.jmPriceSimple = Number(sddata.jmPriceSimple)||5.99;
       state.jmBudgetUsaDaily = Number(sddata.jmBudgetUsaDaily)||5;
       state.jmBudgetLatamDaily = Number(sddata.jmBudgetLatamDaily)||5;
+      state.cashReleaseDays = Number(sddata.cashReleaseDays)||14;
       applyGoalInputsFromState();
       renderGarimpo(); renderOfertas(); populateBasedOnSelect();
-      renderCalendario(); renderCadastros(); renderPainel(); renderJabonesMeta();
+      renderCalendario(); renderCadastros(); renderPainel(); renderJabonesMeta(); renderCaixa();
       setStoreNote("biblioteca salva na nuvem (Supabase)");
       assetsNS = null; updateUploadHint();
       applyQuickAdd();
@@ -1947,7 +2033,8 @@
           store.colEvents.get(),
           store.colRegistros.get(),
           store.colSettings.doc("main").get(),
-          store.colJabones ? store.colJabones.get() : Promise.resolve(null)
+          store.colJabones ? store.colJabones.get() : Promise.resolve(null),
+          store.colCash ? store.colCash.get() : Promise.resolve(null)
         ]);
         function docsOf(res){
           if (res.status !== "fulfilled" || !res.value || !res.value.docs) return null;
@@ -1958,11 +2045,13 @@
         var eventsDocs = docsOf(results[2]);
         var registrosDocs = docsOf(results[3]);
         var jabonesDocs = docsOf(results[5]);
+        var cashDocs = docsOf(results[6]);
         if (offersDocs){ state.offers = offersDocs; }
         if (myOffersDocs){ state.myOffers = myOffersDocs; }
         if (eventsDocs){ state.events = eventsDocs; }
         if (registrosDocs){ state.registros = registrosDocs; }
         if (jabonesDocs){ state.jabonesSales = jabonesDocs; }
+        if (cashDocs){ state.cashEntries = cashDocs; }
         if (results[4].status === "fulfilled" && results[4].value && results[4].value.exists){
           var sdata = results[4].value.data() || {};
           state.goal = Number(sdata.goal)||0;
@@ -1977,10 +2066,11 @@
           state.jmPriceSimple = Number(sdata.jmPriceSimple)||5.99;
           state.jmBudgetUsaDaily = Number(sdata.jmBudgetUsaDaily)||5;
           state.jmBudgetLatamDaily = Number(sdata.jmBudgetLatamDaily)||5;
+          state.cashReleaseDays = Number(sdata.cashReleaseDays)||14;
           applyGoalInputsFromState();
         }
         renderGarimpo(); renderOfertas(); populateBasedOnSelect();
-        renderCalendario(); renderCadastros(); renderPainel(); renderJabonesMeta();
+        renderCalendario(); renderCadastros(); renderPainel(); renderJabonesMeta(); renderCaixa();
         var anyFailed = results.some(function(r){ return r.status !== "fulfilled"; });
         setStoreNote(anyFailed ? "biblioteca salva na nuvem (alguns itens falharam ao atualizar)" : "biblioteca salva na nuvem — atualizado agora");
       } else {
@@ -4060,6 +4150,250 @@
     });
     jmSyncAmountWithProduct();
     if (jmSettingsFormWrapEl) jmSettingsFormWrapEl.classList.add("hidden");
+  });
+
+  // ===================== CAIXA & FLUXO (controle de caixa consolidado) =====================
+  // Reaproveita os utilitários de data/semana já definidos acima (jmYmd, jmParseDate,
+  // jmWeekKey, jmCurrentWeekKey). "Disponível" = vendas cuja data de liberação (entry_date +
+  // cashReleaseDays dias, default 14 — regra da Hotmart) já passou; gastos com anúncios e
+  // saques contam como saída de caixa a partir da própria data do lançamento.
+  var CX_CURRENCIES = ["USD", "EUR"];
+  function cxSym(currency){ return currency === "EUR" ? "€" : "US$"; }
+  function cxFmtMoney(currency, value){
+    var neg = value < 0;
+    return (neg ? "-" : "") + cxSym(currency) + " " + Math.abs(value).toFixed(2);
+  }
+  function cxToday(){ return jmYmd(new Date()); }
+  function cxAddDays(dateStr, days){
+    var d = jmParseDate(dateStr) || new Date();
+    var r = new Date(d.getFullYear(), d.getMonth(), d.getDate() + days);
+    return jmYmd(r);
+  }
+  function cxNet(e){
+    var g = Number(e.grossAmount) || 0, f = Number(e.feeAmount) || 0;
+    return e.entryType === "venda" ? (g - f) : -g;
+  }
+  function cxAvailableDate(e){
+    if (e.entryType !== "venda") return e.entryDate;
+    return cxAddDays(e.entryDate, Number(state.cashReleaseDays) || 14);
+  }
+  function cxEntriesFor(currency){
+    return state.cashEntries.filter(function(e){ return (e.currency || "USD") === currency; });
+  }
+  function cxKnownOfferLabels(){
+    var set = {};
+    state.cashEntries.forEach(function(e){ if (e.offerLabel) set[e.offerLabel] = true; });
+    (state.myOffers || []).forEach(function(o){ if (o && o.title) set[o.title] = true; });
+    return Object.keys(set).sort();
+  }
+  function cxCurrencyStats(currency){
+    var entries = cxEntriesFor(currency);
+    var today = cxToday();
+    var in7 = cxAddDays(today, 7);
+    var in30 = cxAddDays(today, 30);
+    var disponivel = 0, bloqueado = 0, prox7 = 0, prox30 = 0;
+    entries.forEach(function(e){
+      if (e.entryType !== "venda"){
+        if ((e.entryDate || "") <= today) disponivel += cxNet(e);
+        return;
+      }
+      var net = cxNet(e);
+      var ad = cxAvailableDate(e);
+      if (ad <= today){ disponivel += net; }
+      else {
+        bloqueado += net;
+        if (ad <= in7) prox7 += net;
+        if (ad <= in30) prox30 += net;
+      }
+    });
+    var wk = jmCurrentWeekKey();
+    var weekSalesNet = 0, weekAdsSpend = 0, weekSaques = 0;
+    entries.forEach(function(e){
+      if (jmWeekKey(e.entryDate) !== wk) return;
+      if (e.entryType === "venda") weekSalesNet += cxNet(e);
+      if (e.entryType === "gasto") weekAdsSpend += (Number(e.grossAmount) || 0);
+      if (e.entryType === "saque") weekSaques += (Number(e.grossAmount) || 0);
+    });
+    return {
+      currency: currency, count: entries.length,
+      disponivel: disponivel, bloqueado: bloqueado, prox7: prox7, prox30: prox30,
+      weekSalesNet: weekSalesNet, weekAdsSpend: weekAdsSpend, weekSaques: weekSaques,
+      weekResult: weekSalesNet - weekAdsSpend
+    };
+  }
+  function cxEntryTypeLabel(type){
+    if (type === "gasto") return "📣 Gasto com anúncios";
+    if (type === "saque") return "🏧 Saque";
+    return "💰 Venda";
+  }
+  function cxLedgerItemHtml(e){
+    var net = cxNet(e);
+    var dateLabel = e.entryDate ? e.entryDate.split("-").reverse().join("/") : "";
+    var badge = "";
+    if (e.entryType === "venda"){
+      var ad = cxAvailableDate(e);
+      var adLabel = ad.split("-").reverse().join("/");
+      badge = ad <= cxToday()
+        ? '<span class="jm-sale-badge latam">disponível</span>'
+        : '<span class="jm-sale-badge unknown">libera '+adLabel+'</span>';
+    }
+    return '<div class="jm-sale-item">' +
+      '<div class="jm-sale-main">' +
+        '<div class="jm-sale-title">'+cxEntryTypeLabel(e.entryType)+' · '+(net>=0?'+':'')+cxFmtMoney(e.currency||"USD", net)+' · '+escapeHtml(e.offerLabel||"")+'</div>' +
+        '<div class="jm-sale-sub">'+dateLabel+(e.entryType==="venda" && Number(e.feeAmount)>0 ? ' · taxa '+cxFmtMoney(e.currency||"USD", Number(e.feeAmount)) : '')+(e.notes?' · '+escapeHtml(e.notes):'')+'</div>' +
+      '</div>' +
+      badge +
+      '<button class="btn btn-danger" data-act="delcash" data-id="'+e.id+'" style="padding:5px 9px; font-size:.7rem">Excluir</button>' +
+    '</div>';
+  }
+  function cxCurrencyPanelHtml(stats){
+    return '<article class="card" style="margin-bottom:12px">' +
+      '<div class="jm-mission-head"><strong>'+cxSym(stats.currency)+' '+stats.currency+'</strong>' +
+        '<span class="jm-mission-budget">'+stats.count+' lançamento(s)</span></div>' +
+      '<section class="stats" style="margin-top:10px">' +
+        '<div class="stat" style="border-top-color:var(--good)"><div class="n">'+cxFmtMoney(stats.currency, stats.disponivel)+'</div><div class="l">Disponível agora pra reinvestir</div></div>' +
+        '<div class="stat"><div class="n">'+cxFmtMoney(stats.currency, stats.bloqueado)+'</div><div class="l">Preso (ainda no prazo D+'+(Number(state.cashReleaseDays)||14)+')</div></div>' +
+        '<div class="stat"><div class="n">'+cxFmtMoney(stats.currency, stats.prox7)+'</div><div class="l">Libera nos próximos 7 dias</div></div>' +
+        '<div class="stat"><div class="n">'+cxFmtMoney(stats.currency, stats.prox30)+'</div><div class="l">Libera nos próximos 30 dias</div></div>' +
+      '</section>' +
+      '<div class="jm-mission-nums" style="margin-top:10px">' +
+        '<span>Semana atual — faturado: <strong>'+cxFmtMoney(stats.currency, stats.weekSalesNet)+'</strong></span>' +
+        '<span>gasto em anúncios: <strong>'+cxFmtMoney(stats.currency, stats.weekAdsSpend)+'</strong></span>' +
+        '<span>sacado: <strong>'+cxFmtMoney(stats.currency, stats.weekSaques)+'</strong></span>' +
+        '<span>resultado: <strong style="color:'+(stats.weekResult>=0?'var(--good)':'var(--warn)')+'">'+cxFmtMoney(stats.currency, stats.weekResult)+'</strong></span>' +
+      '</div>' +
+    '</article>';
+  }
+  function renderCaixa(){
+    var lbl = document.getElementById("cxReleaseDaysLabel");
+    if (lbl) lbl.textContent = Number(state.cashReleaseDays)||14;
+
+    var panelsEl = document.getElementById("cxCurrencyPanels");
+    if (panelsEl){
+      var withData = CX_CURRENCIES.filter(function(c){ return cxEntriesFor(c).length > 0; });
+      if (!withData.length){
+        panelsEl.innerHTML = '<div class="empty">Nenhum lançamento registrado ainda — comece registrando uma venda, um gasto com anúncio ou um saque acima.</div>';
+      } else {
+        panelsEl.innerHTML = withData.map(function(c){ return cxCurrencyPanelHtml(cxCurrencyStats(c)); }).join('');
+      }
+    }
+
+    var listEl = document.getElementById("cxLedgerList");
+    if (listEl){
+      var sorted = state.cashEntries.slice().sort(function(a,b){
+        return (b.entryDate||"").localeCompare(a.entryDate||"") || (b.createdAt||0)-(a.createdAt||0);
+      });
+      listEl.innerHTML = sorted.length ? sorted.map(cxLedgerItemHtml).join('') :
+        '<div class="empty">Nenhum lançamento ainda.</div>';
+    }
+
+    var optsEl = document.getElementById("cxOfferOptions");
+    if (optsEl){
+      optsEl.innerHTML = cxKnownOfferLabels().map(function(l){ return '<option value="'+escapeHtml(l)+'"></option>'; }).join('');
+    }
+
+    var rd = document.querySelector('#cxSettingsFormEl [name=releaseDays]');
+    if (rd && document.activeElement !== rd) rd.value = Number(state.cashReleaseDays)||14;
+  }
+  async function addCashEntry(data){
+    data.createdAt = Date.now();
+    if (store.mode === "db" && store.colCash){
+      var tempId = "_pending_" + uid();
+      var optimistic = Object.assign({ id: tempId }, data);
+      state.cashEntries = state.cashEntries.concat([optimistic]);
+      renderCaixa();
+      try{
+        var ref = await store.colCash.add(data);
+        var idx = state.cashEntries.findIndex(function(x){ return x.id === tempId; });
+        if (idx !== -1){ state.cashEntries[idx] = Object.assign({}, state.cashEntries[idx], { id: ref.id }); }
+        renderCaixa();
+      }catch(e){
+        console.error("addCashEntry failed", e);
+        state.cashEntries = state.cashEntries.filter(function(x){ return x.id !== tempId; });
+        renderCaixa();
+        alert("Não consegui salvar o lançamento. Tente de novo.");
+      }
+    } else {
+      data.id = uid();
+      state.cashEntries = state.cashEntries.concat([data]);
+      renderCaixa();
+    }
+  }
+  async function deleteCashEntry(id){
+    if (store.mode === "db" && store.colCash){
+      var prev = state.cashEntries;
+      state.cashEntries = state.cashEntries.filter(function(o){ return o.id!==id; });
+      renderCaixa();
+      try{ await store.colCash.doc(id).delete(); }
+      catch(e){ console.error("deleteCashEntry failed", e); state.cashEntries = prev; renderCaixa(); }
+    } else {
+      state.cashEntries = state.cashEntries.filter(function(o){ return o.id!==id; });
+      renderCaixa();
+    }
+  }
+  async function saveCashSettings(patch){
+    Object.assign(state, patch);
+    renderCaixa();
+    if (store.colSettings){
+      try{ await store.colSettings.doc("main").update(patch); }
+      catch(e){ console.error("saveCashSettings failed", e); }
+    }
+  }
+
+  var cxEntryTypeEl = document.getElementById("cxEntryType");
+  var cxGrossWrapEl = document.getElementById("cxGrossLabelWrap");
+  var cxFeeWrapEl = document.getElementById("cxFeeLabelWrap");
+  function cxSyncFormForType(){
+    if (!cxEntryTypeEl) return;
+    var t = cxEntryTypeEl.value;
+    if (cxGrossWrapEl) cxGrossWrapEl.firstChild.textContent = t === "venda" ? "Valor bruto da venda" : (t === "gasto" ? "Valor gasto" : "Valor sacado");
+    if (cxFeeWrapEl) cxFeeWrapEl.style.display = t === "venda" ? "" : "none";
+  }
+  if (cxEntryTypeEl){ cxEntryTypeEl.addEventListener("change", cxSyncFormForType); cxSyncFormForType(); }
+  var cxEntryDateEl = document.querySelector('#cxAddForm [name=entryDate]');
+  if (cxEntryDateEl && !cxEntryDateEl.value) cxEntryDateEl.value = jmYmd(new Date());
+
+  var cxAddFormEl = document.getElementById("cxAddForm");
+  if (cxAddFormEl) cxAddFormEl.addEventListener("submit", function(e){
+    e.preventDefault();
+    var fd = new FormData(e.target);
+    var data = {
+      entryType: (fd.get("entryType")||"venda").toString(),
+      offerLabel: (fd.get("offerLabel")||"").toString().trim(),
+      currency: (fd.get("currency")||"USD").toString(),
+      grossAmount: Number(fd.get("grossAmount"))||0,
+      feeAmount: Number(fd.get("feeAmount"))||0,
+      entryDate: (fd.get("entryDate")||jmYmd(new Date())).toString(),
+      notes: (fd.get("notes")||"").toString().trim()
+    };
+    if (!data.grossAmount || !data.offerLabel) return;
+    if (data.entryType !== "venda") data.feeAmount = 0;
+    addCashEntry(data);
+    e.target.reset();
+    cxEntryDateEl = document.querySelector('#cxAddForm [name=entryDate]');
+    if (cxEntryDateEl) cxEntryDateEl.value = jmYmd(new Date());
+    cxSyncFormForType();
+  });
+  var cxLedgerListEl = document.getElementById("cxLedgerList");
+  if (cxLedgerListEl) cxLedgerListEl.addEventListener("click", function(e){
+    var btn = e.target.closest("button[data-act=delcash]"); if (!btn) return;
+    if (btn.dataset.confirm === "1"){ deleteCashEntry(btn.dataset.id); }
+    else {
+      btn.dataset.confirm = "1"; var original = btn.textContent; btn.textContent = "Confirmar?";
+      setTimeout(function(){ if(btn.isConnected){ btn.dataset.confirm=""; btn.textContent = original; } }, 3500);
+    }
+  });
+  var cxSettingsToggleEl = document.getElementById("cxSettingsToggle");
+  var cxSettingsFormWrapEl = document.getElementById("cxSettingsForm");
+  if (cxSettingsToggleEl && cxSettingsFormWrapEl) cxSettingsToggleEl.addEventListener("click", function(){
+    cxSettingsFormWrapEl.classList.toggle("hidden");
+  });
+  var cxSettingsFormElEl = document.getElementById("cxSettingsFormEl");
+  if (cxSettingsFormElEl) cxSettingsFormElEl.addEventListener("submit", function(e){
+    e.preventDefault();
+    var fd = new FormData(e.target);
+    saveCashSettings({ cashReleaseDays: Number(fd.get("releaseDays"))||14 });
+    if (cxSettingsFormWrapEl) cxSettingsFormWrapEl.classList.add("hidden");
   });
 
   // ---------- pending creatives (add form) ----------

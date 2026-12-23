@@ -2866,7 +2866,8 @@
     dt.setDate(dt.getDate()+diff); dt.setHours(0,0,0,0);
     return dt;
   }
-  function metaSemanalCardHtml(o, dayBuckets, salesWeek, coreSpentWeek, testSpentWeek, todayIdx){
+  var GOAL_LADDER = [20,40,60,80,100];
+  function metaSemanalCardHtml(o, dayBuckets, salesWeek, coreSpentWeek, testSpentWeek, todayIdx, weekHistory){
     var profitTarget = Number(o.weeklyProfitTarget)||0;
     var hoursTarget = Number(o.weeklyHoursTarget)||0;
     var budgetCore = Number(o.weeklyBudgetCore)||0;
@@ -2893,6 +2894,19 @@
     for (var i=0;i<=todayIdx;i++){ if (dayBuckets[i].sales>0) streak++; else if (i<todayIdx) streak = 0; }
     var roasColor = roasWeek==null ? "var(--fg-muted)" : (roasWeek>=targetRoas ? "var(--good)" : (roasWeek>=minFloor ? "var(--warn)" : "var(--bad, #e5484d)"));
     var profitColor = profitWeek>=profitTarget ? "var(--good)" : (profitWeek>=0 ? "var(--warn)" : "var(--bad, #e5484d)");
+    // nível da régua €20→€40→€60→€80→€100 e quantas semanas FECHADAS seguidas
+    // (do histórico, não a atual) já bateram a meta vigente — sobe de nível
+    // sozinho (via weekly-goal-stepup) depois de 2 seguidas.
+    var levelIdx = GOAL_LADDER.indexOf(profitTarget);
+    var nextLevel = GOAL_LADDER.filter(function(v){ return v>profitTarget; })[0] || null;
+    weekHistory = weekHistory || [];
+    var weekStreak = 0;
+    for (var wi=0; wi<weekHistory.length; wi++){
+      if (weekHistory[wi].hit && Number(weekHistory[wi].target_at_time)===profitTarget) weekStreak++; else break;
+    }
+    var levelLine = '<div class="hint" style="margin-top:4px">🏆 Nível atual: <strong>'+fmtEUR(profitTarget)+'/semana</strong>' +
+      (nextLevel ? ' · semanas fechadas batendo essa meta: <strong>'+weekStreak+'/2</strong> (bate 2 seguidas e sobe sozinho pra '+fmtEUR(nextLevel)+'/semana, rumo aos €100)' : ' · você já está no teto da régua (€100/semana) 🎉') +
+    '</div>';
     var dayChips = dayBuckets.map(function(d, i){
       var state_ = i>todayIdx ? "future" : (d.sales>0 ? "hit" : "miss");
       var bg = state_==="future" ? "var(--surface-2)" : (state_==="hit" ? "var(--good-soft, rgba(34,197,94,.18))" : "var(--warn-soft, rgba(234,179,8,.18))");
@@ -2914,6 +2928,7 @@
       '</div>' +
       '<div style="display:flex;gap:4px;margin-top:12px">'+dayChips+'</div>' +
       '<div class="hint" style="margin-top:10px">Pra fechar a semana com '+fmtEUR(profitTarget)+' de lucro a '+targetRoas.toFixed(1)+'x de ROAS: preciso de ~'+fmtEUR(requiredCoreSpend||0)+' de gasto núcleo → ~'+fmtEUR(requiredRevenue||0)+' de receita → <strong>~'+(requiredSales!=null?requiredSales:"—")+' vendas</strong> (ticket médio atual '+(avgTicket!=null?fmtEUR(avgTicket):"—")+'). ROAS núcleo da semana: <strong style="color:'+roasColor+'">'+(roasWeek!=null?roasWeek.toFixed(2)+"x":"—")+'</strong> (piso mínimo '+minFloor.toFixed(1)+'x) · meta de horas de tráfego: '+hoursTarget+'h/semana</div>' +
+      levelLine +
     '</div>';
   }
   async function renderMetaSemanal(){
@@ -2945,7 +2960,11 @@
           });
         }catch(e){ console.error("meta semanal: vendas falhou", e); }
         var salesWeek = dayBuckets.reduce(function(s,d){ return s+d.sales; }, 0);
-        return metaSemanalCardHtml(o, dayBuckets, salesWeek, coreSpentWeek, testSpentWeek, todayIdx);
+        var weekHistory = [];
+        try{
+          weekHistory = await sbRequest("GET", "offer_weekly_results?select=week_start,hit,profit,target_at_time&offer_id=eq."+encodeURIComponent(o.id)+"&order=week_start.desc&limit=2", null, null) || [];
+        }catch(e){ console.error("meta semanal: historico falhou", e); }
+        return metaSemanalCardHtml(o, dayBuckets, salesWeek, coreSpentWeek, testSpentWeek, todayIdx, weekHistory);
       }));
       section.innerHTML = cards.join("");
     }catch(e){ console.error("renderMetaSemanal failed", e); }

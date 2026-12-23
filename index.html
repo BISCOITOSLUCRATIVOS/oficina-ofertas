@@ -1773,7 +1773,7 @@
 
   var OFFERS_FIELDS = { country:"country", createdAt:"created_at", creativeCount:"creative_count", daysActive:"days_active", isExample:"is_example", keyword:"keyword", link:"link", siteLink:"site_link", checkoutLink:"checkout_link", niche:"niche", notes:"notes", status:"status", title:"title", previewImages:"preview_images" };
   var MYOFFERS_FIELDS = { allocatedBudget:"allocated_budget", basedOnId:"based_on_id", campaignStart:"campaign_start", campaignLive:"campaign_live", lifetimeSpent:"lifetime_spent", checkoutStarted:"checkout_started", clicks:"clicks", copy:"copy", createdAt:"created_at", creatives:"creatives", impressions:"impressions", niche:"niche", notes:"notes", priceBump:"price_bump", priceTripwire:"price_tripwire", progress:"progress", revenue:"revenue", sales:"sales", spent:"spent", status:"status", title:"title",
-    weeklySalesTarget:"weekly_sales_target", weeklyHoursTarget:"weekly_hours_target", weeklyBudgetCore:"weekly_budget_core", weeklyBudgetTest:"weekly_budget_test", targetRoas:"target_roas", minRoasFloor:"min_roas_floor",
+    weeklySalesTarget:"weekly_sales_target", weeklyHoursTarget:"weekly_hours_target", weeklyBudgetCore:"weekly_budget_core", weeklyBudgetTest:"weekly_budget_test", targetRoas:"target_roas", minRoasFloor:"min_roas_floor", weeklyProfitTarget:"weekly_profit_target",
     country:"country", language:"language", coverImageUrl:"cover_image_url", active:"active", stage:"stage",
     salePrice:"sale_price", costAmount:"cost_amount", checkoutFeePct:"checkout_fee_pct",
     positioning:"positioning", promise:"promise", targetAudience:"target_audience", salesMechanism:"sales_mechanism",
@@ -2867,20 +2867,32 @@
     return dt;
   }
   function metaSemanalCardHtml(o, dayBuckets, salesWeek, coreSpentWeek, testSpentWeek, todayIdx){
-    var salesTarget = Number(o.weeklySalesTarget)||0;
+    var profitTarget = Number(o.weeklyProfitTarget)||0;
     var hoursTarget = Number(o.weeklyHoursTarget)||0;
     var budgetCore = Number(o.weeklyBudgetCore)||0;
     var budgetTest = Number(o.weeklyBudgetTest)||0;
     var targetRoas = Number(o.targetRoas)||0;
     var minFloor = Number(o.minRoasFloor)||0;
-    var roasWeek = coreSpentWeek>0 ? (dayBuckets.reduce(function(s,d){return s+d.revenue;},0)/coreSpentWeek) : null;
-    var salesPct = salesTarget>0 ? Math.min(100, (salesWeek/salesTarget*100)) : 0;
+    var revenueWeek = dayBuckets.reduce(function(s,d){return s+d.revenue;},0);
+    var profitWeek = revenueWeek - coreSpentWeek - testSpentWeek;
+    var roasWeek = coreSpentWeek>0 ? (revenueWeek/coreSpentWeek) : null;
+    // quantas vendas preciso pra bater a meta de LUCRO, dado o ROAS alvo e o
+    // orçamento de teste (que é custo mas não entra na receita esperada):
+    // lucro = receita - gastoNucleo - gastoTeste, com receita = ROASalvo * gastoNucleo
+    // => gastoNucleo = (lucroAlvo + gastoTeste) / (ROASalvo - 1)
+    var avgTicket = (Number(o.sales)>0) ? (Number(o.revenue)||0)/Number(o.sales) : null;
+    var requiredCoreSpend = targetRoas>1 ? (profitTarget+budgetTest)/(targetRoas-1) : null;
+    var requiredRevenue = requiredCoreSpend!=null ? targetRoas*requiredCoreSpend : null;
+    var requiredSales = (requiredRevenue!=null && avgTicket>0) ? Math.ceil(requiredRevenue/avgTicket) : null;
+    var profitPct = profitTarget>0 ? Math.min(100, Math.max(0,(profitWeek/profitTarget*100))) : 0;
+    var salesPct = requiredSales>0 ? Math.min(100, (salesWeek/requiredSales*100)) : 0;
     var corePct = budgetCore>0 ? Math.min(100, (coreSpentWeek/budgetCore*100)) : 0;
     var testPct = budgetTest>0 ? Math.min(100, (testSpentWeek/budgetTest*100)) : 0;
     // streak: dias consecutivos (a partir de segunda) com pelo menos 1 venda
     var streak = 0;
     for (var i=0;i<=todayIdx;i++){ if (dayBuckets[i].sales>0) streak++; else if (i<todayIdx) streak = 0; }
     var roasColor = roasWeek==null ? "var(--fg-muted)" : (roasWeek>=targetRoas ? "var(--good)" : (roasWeek>=minFloor ? "var(--warn)" : "var(--bad, #e5484d)"));
+    var profitColor = profitWeek>=profitTarget ? "var(--good)" : (profitWeek>=0 ? "var(--warn)" : "var(--bad, #e5484d)");
     var dayChips = dayBuckets.map(function(d, i){
       var state_ = i>todayIdx ? "future" : (d.sales>0 ? "hit" : "miss");
       var bg = state_==="future" ? "var(--surface-2)" : (state_==="hit" ? "var(--good-soft, rgba(34,197,94,.18))" : "var(--warn-soft, rgba(234,179,8,.18))");
@@ -2895,18 +2907,19 @@
     return '<div class="chart-card" style="margin-top:14px">' +
       '<h4>🎮 Meta da semana — '+escapeHtml(o.title||"")+(streak>0?' <span style="font-weight:400;color:var(--warn)">· 🔥 '+streak+(streak===1?" dia":" dias")+' seguidos com venda</span>':'')+'</h4>' +
       '<div class="mini-bars" style="margin-top:8px">' +
-        '<div class="mini-bar-row"><span class="mini-label">Vendas</span><div class="mini-track"><div class="mini-fill revenue" style="width:'+salesPct+'%"></div></div><span class="mini-val">'+salesWeek+' / '+salesTarget+'</span></div>' +
+        '<div class="mini-bar-row"><span class="mini-label">💰 Lucro</span><div class="mini-track"><div class="mini-fill revenue" style="width:'+profitPct+'%"></div></div><span class="mini-val" style="color:'+profitColor+'">'+fmtEUR(profitWeek)+' / '+fmtEUR(profitTarget)+'</span></div>' +
+        '<div class="mini-bar-row"><span class="mini-label">Vendas (rumo à meta)</span><div class="mini-track"><div class="mini-fill revenue" style="width:'+salesPct+'%;opacity:.75"></div></div><span class="mini-val">'+salesWeek+' / '+(requiredSales!=null?requiredSales:"—")+'</span></div>' +
         '<div class="mini-bar-row"><span class="mini-label">Orçamento núcleo</span><div class="mini-track"><div class="mini-fill spent" style="width:'+corePct+'%"></div></div><span class="mini-val">'+fmtEUR(coreSpentWeek)+' / '+fmtEUR(budgetCore)+'</span></div>' +
         '<div class="mini-bar-row"><span class="mini-label">Orçamento teste (UGC)</span><div class="mini-track"><div class="mini-fill spent" style="width:'+testPct+'%;opacity:.6"></div></div><span class="mini-val">'+fmtEUR(testSpentWeek)+' / '+fmtEUR(budgetTest)+'</span></div>' +
       '</div>' +
       '<div style="display:flex;gap:4px;margin-top:12px">'+dayChips+'</div>' +
-      '<div class="hint" style="margin-top:10px">ROAS núcleo da semana: <strong style="color:'+roasColor+'">'+(roasWeek!=null?roasWeek.toFixed(2)+"x":"—")+'</strong> · meta '+targetRoas.toFixed(1)+'x (piso mínimo '+minFloor.toFixed(1)+'x) · meta de horas de tráfego: '+hoursTarget+'h/semana</div>' +
+      '<div class="hint" style="margin-top:10px">Pra fechar a semana com '+fmtEUR(profitTarget)+' de lucro a '+targetRoas.toFixed(1)+'x de ROAS: preciso de ~'+fmtEUR(requiredCoreSpend||0)+' de gasto núcleo → ~'+fmtEUR(requiredRevenue||0)+' de receita → <strong>~'+(requiredSales!=null?requiredSales:"—")+' vendas</strong> (ticket médio atual '+(avgTicket!=null?fmtEUR(avgTicket):"—")+'). ROAS núcleo da semana: <strong style="color:'+roasColor+'">'+(roasWeek!=null?roasWeek.toFixed(2)+"x":"—")+'</strong> (piso mínimo '+minFloor.toFixed(1)+'x) · meta de horas de tráfego: '+hoursTarget+'h/semana</div>' +
     '</div>';
   }
   async function renderMetaSemanal(){
     var section = document.getElementById("metaSemanalSection");
     if (!section) return;
-    var targets = state.myOffers.filter(function(o){ return o.weeklySalesTarget!=null && Number(o.weeklySalesTarget)>0; });
+    var targets = state.myOffers.filter(function(o){ return o.weeklyProfitTarget!=null && Number(o.weeklyProfitTarget)>0; });
     if (!targets.length){ section.innerHTML = ""; return; }
     try{
       var weekStart = startOfWeekISO(new Date());

@@ -923,6 +923,7 @@
         <button class="btn chip" id="btnOffersPausadas" data-runningfilter="pausadas" type="button">⏸️ Pausadas</button>
       </div>
       <div class="grid" id="attentionGrid" style="margin-top:10px"></div>
+      <div id="metaSemanalSection"></div>
       <div class="chart-card" style="margin-top:14px">
         <h4>Gasto × Receita × Resultado por oferta rodando</h4>
         <div class="chart-wrap">
@@ -1772,6 +1773,7 @@
 
   var OFFERS_FIELDS = { country:"country", createdAt:"created_at", creativeCount:"creative_count", daysActive:"days_active", isExample:"is_example", keyword:"keyword", link:"link", siteLink:"site_link", checkoutLink:"checkout_link", niche:"niche", notes:"notes", status:"status", title:"title", previewImages:"preview_images" };
   var MYOFFERS_FIELDS = { allocatedBudget:"allocated_budget", basedOnId:"based_on_id", campaignStart:"campaign_start", campaignLive:"campaign_live", lifetimeSpent:"lifetime_spent", checkoutStarted:"checkout_started", clicks:"clicks", copy:"copy", createdAt:"created_at", creatives:"creatives", impressions:"impressions", niche:"niche", notes:"notes", priceBump:"price_bump", priceTripwire:"price_tripwire", progress:"progress", revenue:"revenue", sales:"sales", spent:"spent", status:"status", title:"title",
+    weeklySalesTarget:"weekly_sales_target", weeklyHoursTarget:"weekly_hours_target", weeklyBudgetCore:"weekly_budget_core", weeklyBudgetTest:"weekly_budget_test", targetRoas:"target_roas", minRoasFloor:"min_roas_floor",
     country:"country", language:"language", coverImageUrl:"cover_image_url", active:"active", stage:"stage",
     salePrice:"sale_price", costAmount:"cost_amount", checkoutFeePct:"checkout_fee_pct",
     positioning:"positioning", promise:"promise", targetAudience:"target_audience", salesMechanism:"sales_mechanism",
@@ -2852,6 +2854,90 @@
     });
   }
 
+  // ---------- Meta da semana (gamificação) ----------
+  // Mostra um card de "quest semanal" pra cada oferta que tiver meta definida
+  // (weeklySalesTarget != null). Separa gasto "núcleo" (campanhas de escala,
+  // julgadas pelo ROAS) de gasto "teste" (campanhas com "UGC" no nome —
+  // orçamento de descoberta de criativo, não entra na conta do ROAS alvo).
+  var METASEMANAL_WEEKDAY_LABELS = ["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"];
+  function isTestCampaignName(name){ return /ugc|teste|test\b/i.test(name||""); }
+  function startOfWeekISO(d){
+    var dt = new Date(d); var day = dt.getDay(); var diff = (day===0?-6:1-day); // segunda como 1º dia
+    dt.setDate(dt.getDate()+diff); dt.setHours(0,0,0,0);
+    return dt;
+  }
+  function metaSemanalCardHtml(o, dayBuckets, salesWeek, coreSpentWeek, testSpentWeek, todayIdx){
+    var salesTarget = Number(o.weeklySalesTarget)||0;
+    var hoursTarget = Number(o.weeklyHoursTarget)||0;
+    var budgetCore = Number(o.weeklyBudgetCore)||0;
+    var budgetTest = Number(o.weeklyBudgetTest)||0;
+    var targetRoas = Number(o.targetRoas)||0;
+    var minFloor = Number(o.minRoasFloor)||0;
+    var roasWeek = coreSpentWeek>0 ? (dayBuckets.reduce(function(s,d){return s+d.revenue;},0)/coreSpentWeek) : null;
+    var salesPct = salesTarget>0 ? Math.min(100, (salesWeek/salesTarget*100)) : 0;
+    var corePct = budgetCore>0 ? Math.min(100, (coreSpentWeek/budgetCore*100)) : 0;
+    var testPct = budgetTest>0 ? Math.min(100, (testSpentWeek/budgetTest*100)) : 0;
+    // streak: dias consecutivos (a partir de segunda) com pelo menos 1 venda
+    var streak = 0;
+    for (var i=0;i<=todayIdx;i++){ if (dayBuckets[i].sales>0) streak++; else if (i<todayIdx) streak = 0; }
+    var roasColor = roasWeek==null ? "var(--fg-muted)" : (roasWeek>=targetRoas ? "var(--good)" : (roasWeek>=minFloor ? "var(--warn)" : "var(--bad, #e5484d)"));
+    var dayChips = dayBuckets.map(function(d, i){
+      var state_ = i>todayIdx ? "future" : (d.sales>0 ? "hit" : "miss");
+      var bg = state_==="future" ? "var(--surface-2)" : (state_==="hit" ? "var(--good-soft, rgba(34,197,94,.18))" : "var(--warn-soft, rgba(234,179,8,.18))");
+      var fg = state_==="future" ? "var(--fg-muted)" : (state_==="hit" ? "var(--good)" : "var(--warn)");
+      var emoji = state_==="future" ? "⬜" : (state_==="hit" ? "✅" : "▫️");
+      return '<div style="flex:1;text-align:center;padding:6px 2px;border-radius:8px;background:'+bg+'">' +
+        '<div style="font-size:.68rem;color:var(--fg-muted)">'+METASEMANAL_WEEKDAY_LABELS[i]+'</div>' +
+        '<div style="font-size:1rem;line-height:1.3">'+emoji+'</div>' +
+        '<div style="font-size:.66rem;color:'+fg+'">'+(state_==="future"?"":d.sales+"v")+'</div>' +
+      '</div>';
+    }).join("");
+    return '<div class="chart-card" style="margin-top:14px">' +
+      '<h4>🎮 Meta da semana — '+escapeHtml(o.title||"")+(streak>0?' <span style="font-weight:400;color:var(--warn)">· 🔥 '+streak+(streak===1?" dia":" dias")+' seguidos com venda</span>':'')+'</h4>' +
+      '<div class="mini-bars" style="margin-top:8px">' +
+        '<div class="mini-bar-row"><span class="mini-label">Vendas</span><div class="mini-track"><div class="mini-fill revenue" style="width:'+salesPct+'%"></div></div><span class="mini-val">'+salesWeek+' / '+salesTarget+'</span></div>' +
+        '<div class="mini-bar-row"><span class="mini-label">Orçamento núcleo</span><div class="mini-track"><div class="mini-fill spent" style="width:'+corePct+'%"></div></div><span class="mini-val">'+fmtEUR(coreSpentWeek)+' / '+fmtEUR(budgetCore)+'</span></div>' +
+        '<div class="mini-bar-row"><span class="mini-label">Orçamento teste (UGC)</span><div class="mini-track"><div class="mini-fill spent" style="width:'+testPct+'%;opacity:.6"></div></div><span class="mini-val">'+fmtEUR(testSpentWeek)+' / '+fmtEUR(budgetTest)+'</span></div>' +
+      '</div>' +
+      '<div style="display:flex;gap:4px;margin-top:12px">'+dayChips+'</div>' +
+      '<div class="hint" style="margin-top:10px">ROAS núcleo da semana: <strong style="color:'+roasColor+'">'+(roasWeek!=null?roasWeek.toFixed(2)+"x":"—")+'</strong> · meta '+targetRoas.toFixed(1)+'x (piso mínimo '+minFloor.toFixed(1)+'x) · meta de horas de tráfego: '+hoursTarget+'h/semana</div>' +
+    '</div>';
+  }
+  async function renderMetaSemanal(){
+    var section = document.getElementById("metaSemanalSection");
+    if (!section) return;
+    var targets = state.myOffers.filter(function(o){ return o.weeklySalesTarget!=null && Number(o.weeklySalesTarget)>0; });
+    if (!targets.length){ section.innerHTML = ""; return; }
+    try{
+      var weekStart = startOfWeekISO(new Date());
+      var weekStartISO = weekStart.toISOString().slice(0,10);
+      var now = new Date();
+      var todayIdx = Math.min(6, Math.floor((now - weekStart) / 86400000));
+      var cards = await Promise.all(targets.map(async function(o){
+        var dayBuckets = Array.from({length:7}, function(){ return { sales:0, revenue:0 }; });
+        var coreSpentWeek = 0, testSpentWeek = 0;
+        try{
+          var campRows = await sbRequest("GET", "my_offer_campaigns?select=investment,period_start,campaign_name&offer_id=eq."+encodeURIComponent(o.id)+"&period_start=gte."+weekStartISO, null, null) || [];
+          campRows.forEach(function(r){
+            var inv = Number(r.investment)||0;
+            if (isTestCampaignName(r.campaign_name)) testSpentWeek += inv; else coreSpentWeek += inv;
+          });
+        }catch(e){ console.error("meta semanal: campanhas falhou", e); }
+        try{
+          var saleRows = await sbRequest("GET", "hotmart_sales?select=approved_date,net_value_eur&offer_id=eq."+encodeURIComponent(o.id)+"&status=eq.APPROVED&approved_date=gte."+weekStart.toISOString(), null, null) || [];
+          saleRows.forEach(function(r){
+            var dIdx = Math.min(6, Math.max(0, Math.floor((new Date(r.approved_date) - weekStart) / 86400000)));
+            dayBuckets[dIdx].sales += 1;
+            dayBuckets[dIdx].revenue += Number(r.net_value_eur)||0;
+          });
+        }catch(e){ console.error("meta semanal: vendas falhou", e); }
+        var salesWeek = dayBuckets.reduce(function(s,d){ return s+d.sales; }, 0);
+        return metaSemanalCardHtml(o, dayBuckets, salesWeek, coreSpentWeek, testSpentWeek, todayIdx);
+      }));
+      section.innerHTML = cards.join("");
+    }catch(e){ console.error("renderMetaSemanal failed", e); }
+  }
+
   function renderPainel(){
     // Direct Response (Hotmart): valores vêm direto das ofertas (revenue = líquido já recebido).
     var drRevenue = state.myOffers.reduce(function(s,o){ return s + (o.niche!==ETSY_NICHE ? (Number(o.revenue)||0) : 0); }, 0);
@@ -2977,6 +3063,7 @@
         ? '<div class="empty" style="grid-column:1/-1">Nenhuma oferta pausada com histórico de anúncio ainda.</div>'
         : '<div class="empty" style="grid-column:1/-1">Nenhuma oferta rodando agora — assim que uma campanha tiver data de início e algum dado de gasto/venda, ela aparece aqui.</div>');
     renderChartRunning(running);
+    renderMetaSemanal();
 
     var withCampaign = state.myOffers.filter(function(o){ return !!o.campaignStart; })
       .sort(function(a,b){

@@ -164,8 +164,11 @@ Deno.serve(async (req: Request) => {
     for (const acc of adAccounts) {
       const rate = await getRateToEur(acc.currency);
 
+      // time_increment=1 pede uma linha POR DIA (não um total agregado dos
+      // 30 dias) -- é isso que permite calcular gasto da SEMANA depois,
+      // tanto no painel quanto na meta semanal/degraus de lucro.
       const url = `https://graph.facebook.com/v21.0/${acc.id}/insights` +
-        `?level=campaign&date_preset=last_30d&time_increment=all_days&fields=${fields}&access_token=${accessToken}`;
+        `?level=campaign&date_preset=last_30d&time_increment=1&fields=${fields}&access_token=${accessToken}`;
       const metaResp = await fetch(url);
       const metaJson = await metaResp.json();
       if (!metaResp.ok) {
@@ -223,7 +226,7 @@ Deno.serve(async (req: Request) => {
           synced_at: now,
         };
 
-        await fetch(`${SUPABASE_URL}/rest/v1/my_offer_campaigns?on_conflict=platform,external_campaign_id`, {
+        await fetch(`${SUPABASE_URL}/rest/v1/my_offer_campaigns?on_conflict=platform,external_campaign_id,period_start`, {
           method: "POST",
           headers: {
             apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`,

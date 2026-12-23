@@ -299,6 +299,17 @@
   .mini-fill{height:100%; border-radius:999px}
   .mini-fill.spent{background:var(--warn)}
   .mini-fill.revenue{background:var(--good)}
+  /* Barras do card "Meta da semana" -- rótulo+valor empilhados em cima da
+     barra (em vez do grid de 3 colunas acima), porque os rótulos aqui são
+     mais longos ("Orçamento núcleo", "Vendas (rumo à meta)") e quebravam
+     feio em telas estreitas. */
+  .goal-row{margin-bottom:11px}
+  .goal-row:last-child{margin-bottom:0}
+  .goal-row-top{display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-bottom:5px}
+  .goal-row-top .l{font-size:.74rem; color:var(--fg-muted)}
+  .goal-row-top .v{font-size:.8rem; font-family:var(--font-mono); font-weight:700; white-space:nowrap}
+  .goal-track{height:9px; border-radius:999px; background:var(--surface-2); border:1px solid var(--border); overflow:hidden}
+  .goal-fill{height:100%; border-radius:999px; min-width:2px}
 
   .rank-list{display:flex; flex-direction:column; gap:10px}
   .rank-item{background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:13px 14px; display:flex; flex-direction:column; gap:8px}
@@ -2920,11 +2931,11 @@
     }).join("");
     return '<div class="chart-card" style="margin-top:14px">' +
       '<h4>🎮 Meta da semana — '+escapeHtml(o.title||"")+(streak>0?' <span style="font-weight:400;color:var(--warn)">· 🔥 '+streak+(streak===1?" dia":" dias")+' seguidos com venda</span>':'')+'</h4>' +
-      '<div class="mini-bars" style="margin-top:8px">' +
-        '<div class="mini-bar-row"><span class="mini-label">💰 Lucro</span><div class="mini-track"><div class="mini-fill revenue" style="width:'+profitPct+'%"></div></div><span class="mini-val" style="color:'+profitColor+'">'+fmtEUR(profitWeek)+' / '+fmtEUR(profitTarget)+'</span></div>' +
-        '<div class="mini-bar-row"><span class="mini-label">Vendas (rumo à meta)</span><div class="mini-track"><div class="mini-fill revenue" style="width:'+salesPct+'%;opacity:.75"></div></div><span class="mini-val">'+salesWeek+' / '+(requiredSales!=null?requiredSales:"—")+'</span></div>' +
-        '<div class="mini-bar-row"><span class="mini-label">Orçamento núcleo</span><div class="mini-track"><div class="mini-fill spent" style="width:'+corePct+'%"></div></div><span class="mini-val">'+fmtEUR(coreSpentWeek)+' / '+fmtEUR(budgetCore)+'</span></div>' +
-        '<div class="mini-bar-row"><span class="mini-label">Orçamento teste (UGC)</span><div class="mini-track"><div class="mini-fill spent" style="width:'+testPct+'%;opacity:.6"></div></div><span class="mini-val">'+fmtEUR(testSpentWeek)+' / '+fmtEUR(budgetTest)+'</span></div>' +
+      '<div style="margin-top:10px">' +
+        '<div class="goal-row"><div class="goal-row-top"><span class="l">💰 Lucro</span><span class="v" style="color:'+profitColor+'">'+fmtEUR(profitWeek)+' / '+fmtEUR(profitTarget)+'</span></div><div class="goal-track"><div class="goal-fill" style="width:'+profitPct+'%;background:'+profitColor+'"></div></div></div>' +
+        '<div class="goal-row"><div class="goal-row-top"><span class="l">Vendas (rumo à meta)</span><span class="v">'+salesWeek+' / '+(requiredSales!=null?requiredSales:"—")+'</span></div><div class="goal-track"><div class="goal-fill" style="width:'+salesPct+'%;background:var(--good);opacity:.75"></div></div></div>' +
+        '<div class="goal-row"><div class="goal-row-top"><span class="l">Orçamento núcleo</span><span class="v">'+fmtEUR(coreSpentWeek)+' / '+fmtEUR(budgetCore)+'</span></div><div class="goal-track"><div class="goal-fill" style="width:'+corePct+'%;background:var(--warn)"></div></div></div>' +
+        '<div class="goal-row"><div class="goal-row-top"><span class="l">Orçamento teste (UGC)</span><span class="v">'+fmtEUR(testSpentWeek)+' / '+fmtEUR(budgetTest)+'</span></div><div class="goal-track"><div class="goal-fill" style="width:'+testPct+'%;background:var(--warn);opacity:.6"></div></div></div>' +
       '</div>' +
       '<div style="display:flex;gap:4px;margin-top:12px">'+dayChips+'</div>' +
       '<div class="hint" style="margin-top:10px">Pra fechar a semana com '+fmtEUR(profitTarget)+' de lucro a '+targetRoas.toFixed(1)+'x de ROAS: preciso de ~'+fmtEUR(requiredCoreSpend||0)+' de gasto núcleo → ~'+fmtEUR(requiredRevenue||0)+' de receita → <strong>~'+(requiredSales!=null?requiredSales:"—")+' vendas</strong> (ticket médio atual '+(avgTicket!=null?fmtEUR(avgTicket):"—")+'). ROAS núcleo da semana: <strong style="color:'+roasColor+'">'+(roasWeek!=null?roasWeek.toFixed(2)+"x":"—")+'</strong> (piso mínimo '+minFloor.toFixed(1)+'x) · meta de horas de tráfego: '+hoursTarget+'h/semana</div>' +

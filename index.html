@@ -802,8 +802,9 @@
     <button data-view="paginavendas" aria-selected="false"><span class="ico">🖥️</span><span class="num">7</span>Página de Vendas</button>
     <button data-view="criativos" aria-selected="false"><span class="ico">🎬</span><span class="num">8</span>Criativos</button>
     <button data-view="campanhas" aria-selected="false"><span class="ico">📊</span><span class="num">9</span>Campanhas</button>
-    <button data-view="jabonesmeta" aria-selected="false"><span class="ico">🏆</span><span class="num">10</span>Meta Jabones</button>
-    <button data-view="caixa" aria-selected="false"><span class="ico">💰</span><span class="num">11</span>Caixa &amp; Fluxo</button>
+    <button data-view="vendas" aria-selected="false"><span class="ico">💵</span><span class="num">10</span>Vendas</button>
+    <button data-view="jabonesmeta" aria-selected="false"><span class="ico">🏆</span><span class="num">11</span>Meta Jabones</button>
+    <button data-view="caixa" aria-selected="false"><span class="ico">💰</span><span class="num">12</span>Caixa &amp; Fluxo</button>
     <div class="nav-group-label">Utilidades</div>
     <button data-view="calendario" aria-selected="false"><span class="ico">🗓️</span>Calendário</button>
     <button data-view="cadastros" aria-selected="false"><span class="ico">⚙️</span>Cadastros</button>
@@ -832,6 +833,7 @@
       <button data-view="portfolio"><span class="ico">🗂️</span><span class="lbl">Portfólio &amp; Estágios</span></button>
       <button data-view="paginavendas"><span class="ico">🖥️</span><span class="lbl">Página de Vendas</span></button>
       <button data-view="criativos"><span class="ico">🎬</span><span class="lbl">Criativos</span></button>
+      <button data-view="vendas"><span class="ico">💵</span><span class="lbl">Vendas</span></button>
       <button data-view="jabonesmeta"><span class="ico">🏆</span><span class="lbl">Meta Jabones</span></button>
       <button data-view="caixa"><span class="ico">💰</span><span class="lbl">Caixa &amp; Fluxo</span></button>
       <button data-view="calendario"><span class="ico">🗓️</span><span class="lbl">Calendário</span></button>
@@ -1467,6 +1469,19 @@
     </section>
   </section>
 
+  <!-- ===================== VENDAS (histórico Hotmart, todas as ofertas) ===================== -->
+  <section class="view" id="view-vendas">
+    <h3 class="section-title">Vendas</h3>
+    <div class="section-sub">histórico de vendas de todas as ofertas (Hotmart) — total sempre convertido pra EUR</div>
+    <section class="filters">
+      <select id="vdOffer"><option value="all">Todas as ofertas</option></select>
+      <select id="vdMonth"><option value="all">Todos os meses</option></select>
+      <select id="vdCurrency"><option value="all">Todas as moedas</option></select>
+    </section>
+    <section class="stats" id="statsVendas"></section>
+    <div class="mini-list" id="vendasList"></div>
+  </section>
+
   <!-- ===================== META JABONES (Jabones Viral Quest) ===================== -->
   <section class="view" id="view-jabonesmeta">
     <section class="hero jm-hero">
@@ -1800,6 +1815,7 @@
     if (name === "paginavendas" && typeof populateOfferSelect === "function") populateOfferSelect("pgOfferSelect", "— escolha uma oferta —");
     if (name === "criativos" && typeof populateOfferSelect === "function") populateOfferSelect("crOfferSelect", "— escolha uma oferta —");
     if (name === "campanhas" && typeof renderCampanhasDashboard === "function") renderCampanhasDashboard();
+    if (name === "vendas" && typeof renderVendasDashboard === "function") renderVendasDashboard();
     if (name === "jabonesmeta" && typeof renderJabonesMeta === "function") renderJabonesMeta();
     if (name === "caixa" && typeof renderCaixa === "function") renderCaixa();
     if (name === "etsyshop" && typeof loadEtsyDashboard === "function" && !state.etsyDash) loadEtsyDashboard({ days: state.etsyDashDays });
@@ -5628,6 +5644,74 @@
     } else if (btn.dataset.act === "del-criativo"){
       try{ await sbDeleteRow("my_offer_creatives", btn.dataset.id); onCrOfferChange(); }catch(err){ console.error(err); }
     }
+  });
+
+  // ---------- Vendas (histórico Hotmart, todas as ofertas, filtro + total em EUR) ----------
+  var MONTH_NAMES_PT = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+  function vendasMonthLabel(m){
+    var parts = m.split("-");
+    var idx = parseInt(parts[1], 10) - 1;
+    return (MONTH_NAMES_PT[idx] || m) + "/" + parts[0];
+  }
+  function vendaItemHtml(s){
+    var dt = s.order_date ? s.order_date.slice(0, 10) : "—";
+    var origAmount = Number(s.net_value || 0);
+    var origFmt = origAmount.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    var statusOk = s.status === "APPROVED" || s.status === "COMPLETE";
+    var statusHtml = '<span style="color:'+(statusOk ? "var(--good)" : "var(--warn)")+'">'+escapeHtml(s.status || "—")+'</span>';
+    return '<div class="mini-item"><div class="mini-top"><strong>'+escapeHtml(s.product_name || "sem produto")+'</strong></div>' +
+      '<div class="mini-meta">'+dt+' · líquido '+s.currency_code+' '+origFmt+' → <strong>'+fmtEUR(Number(s.net_value_eur) || 0)+'</strong> · '+statusHtml+'</div>' +
+    '</div>';
+  }
+  function populateVendasFilters(){
+    var offerSel = document.getElementById("vdOffer"), monthSel = document.getElementById("vdMonth"), curSel = document.getElementById("vdCurrency");
+    if (!offerSel || offerSel.options.length > 1) return;
+    var rows = state.hotmartSales || [];
+    var names = [];
+    rows.forEach(function(s){ if (s.product_name && names.indexOf(s.product_name) === -1) names.push(s.product_name); });
+    names.sort().forEach(function(n){ var o = document.createElement("option"); o.value = n; o.textContent = n; offerSel.appendChild(o); });
+    var months = [];
+    rows.forEach(function(s){ var m = s.order_date ? s.order_date.slice(0, 7) : null; if (m && months.indexOf(m) === -1) months.push(m); });
+    months.sort().reverse().forEach(function(m){ var o = document.createElement("option"); o.value = m; o.textContent = vendasMonthLabel(m); monthSel.appendChild(o); });
+    var curs = [];
+    rows.forEach(function(s){ if (s.currency_code && curs.indexOf(s.currency_code) === -1) curs.push(s.currency_code); });
+    curs.sort().forEach(function(c){ var o = document.createElement("option"); o.value = c; o.textContent = c; curSel.appendChild(o); });
+  }
+  function applyVendasFilters(){
+    var statsEl = document.getElementById("statsVendas"), listEl = document.getElementById("vendasList");
+    if (!statsEl || !listEl) return;
+    var offerV = document.getElementById("vdOffer").value;
+    var monthV = document.getElementById("vdMonth").value;
+    var curV = document.getElementById("vdCurrency").value;
+    var rows = (state.hotmartSales || []).filter(function(s){
+      if (offerV !== "all" && s.product_name !== offerV) return false;
+      if (monthV !== "all" && (!s.order_date || s.order_date.slice(0, 7) !== monthV)) return false;
+      if (curV !== "all" && s.currency_code !== curV) return false;
+      return true;
+    });
+    var totalEur = rows.reduce(function(s, r){ return s + (Number(r.net_value_eur) || 0); }, 0);
+    var okCount = rows.filter(function(r){ return r.status === "APPROVED" || r.status === "COMPLETE"; }).length;
+    statsEl.innerHTML =
+      '<div class="stat"><div class="n mono">'+fmtEUR(totalEur)+'</div><div class="l">total no filtro (EUR)</div></div>' +
+      '<div class="stat"><div class="n mono">'+rows.length+'</div><div class="l">vendas no filtro</div></div>' +
+      '<div class="stat"><div class="n mono">'+okCount+'</div><div class="l">aprovadas/completas</div></div>';
+    listEl.innerHTML = rows.length ? rows.map(vendaItemHtml).join("") : '<div class="empty">Nenhuma venda no filtro selecionado.</div>';
+  }
+  async function renderVendasDashboard(force){
+    var statsEl = document.getElementById("statsVendas"), listEl = document.getElementById("vendasList");
+    if (!statsEl) return;
+    if (!state.hotmartSales || force){
+      listEl.innerHTML = '<div class="hint">Carregando vendas…</div>';
+      try{
+        state.hotmartSales = await sbRequest("GET", "hotmart_sales?select=transaction,status,product_name,offer_id,currency_code,gross_value,net_value,net_value_eur,order_date,approved_date&order=order_date.desc", null, null) || [];
+      }catch(err){ console.error(err); listEl.innerHTML = '<div class="empty">Erro ao carregar vendas.</div>'; return; }
+      populateVendasFilters();
+    }
+    applyVendasFilters();
+  }
+  ["vdOffer","vdMonth","vdCurrency"].forEach(function(id){
+    var el = document.getElementById(id);
+    if (el) el.addEventListener("change", applyVendasFilters);
   });
 
   // ---------- Campanhas (dashboard cross-offer) + UTM ----------

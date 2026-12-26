@@ -1121,9 +1121,9 @@
 
   <!-- ===================== OFERTAS ===================== -->
   <section class="view" id="view-ofertas">
-    <section class="stats" id="statsOfertas"></section>
+    <section class="stats" id="statsOfertas" style="display:none"></section>
 
-    <details class="panel" id="addPanelOferta" open>
+    <details class="panel" id="addPanelOferta" style="display:none">
       <summary>Criar oferta nova</summary>
       <div class="panel-body">
         <form class="add-form" id="addFormOferta">
@@ -1189,8 +1189,8 @@
     </div>
 
     <section>
-      <h3 class="section-title">🚀 Rodando (low ticket)</h3>
-      <div class="section-sub">as ofertas que você realmente já colocou no ar</div>
+      <h3 class="section-title">🚀 Ofertas que já rodei</h3>
+      <div class="section-sub">toda oferta com campanha de anúncio lançada — ativa ou pausada</div>
       <section class="grid" id="gridOfertas" style="margin-top:10px"></section>
     </section>
 
@@ -2445,6 +2445,16 @@
   }
   var SEMAFORO_EMOJI = {verde:"🟢", amarelo:"🟡", vermelho:"🔴", azul:"🔵"};
 
+  function isOfferActiveNow(o){
+    // campaignLive vem direto do status real da campanha no Meta (ACTIVE
+    // agora, nao so "teve gasto em algum dia dos ultimos 30"). Pra ofertas
+    // sem campanha no Meta (ex: lançadas só manualmente), cai no fallback
+    // de status/active antigo.
+    if (o.campaignLive === true) return true;
+    if (o.campaignLive === false) return false;
+    return !!o.campaignStart && o.status === "ativa" && o.active !== false &&
+      (Number(o.spent)>0 || Number(o.revenue)>0 || Number(o.sales)>0);
+  }
   function daysSinceCampaign(o){
     if (!o.campaignStart) return null;
     var start = new Date(o.campaignStart + "T00:00:00").getTime();
@@ -2663,6 +2673,7 @@
         '<div><div class="n" style="color:'+(resultado>=0?'var(--good)':'var(--warn)')+'">'+fmtEUR(resultado)+'</div><div class="l">resultado</div></div>' +
         '<div><div class="n">'+(roas!=null?roas.toFixed(2)+"x":"—")+'</div><div class="l">ROAS</div></div>' +
         '<div><div class="n">'+sales+'</div><div class="l">vendas</div></div>' +
+        '<div><div class="n">'+(sales>0?fmtEUR(revenue/sales):"—")+'</div><div class="l">ticket médio</div></div>' +
       '</div>' +
       '<div class="mini-bars">' +
         '<div class="mini-bar-row"><span class="mini-label">Gasto</span><div class="mini-track"><div class="mini-fill spent" style="width:'+spentPct+'%"></div></div><span class="mini-val">'+fmtEUR(spent)+'</span></div>' +
@@ -2712,18 +2723,20 @@
     if (typeof renderPainel === "function") renderPainel();
     if (typeof renderEtsyShop === "function") renderEtsyShop();
     var all = filteredOfertas();
-    var list = all.filter(function(o){ return !o.isLibrary; });
+    // "já rodei" = teve campanha de anúncio lançada (campaignStart preenchido),
+    // ativa ou pausada — não é mais o toggle manual isLibrary.
+    var list = all.filter(function(o){ return !!o.campaignStart; })
+      .sort(function(a,b){ return new Date(b.campaignStart) - new Date(a.campaignStart); });
     var libList = all.filter(function(o){ return o.isLibrary; });
     var grid = document.getElementById("gridOfertas");
     var gridLib = document.getElementById("gridOfertasLibrary");
     if (!list.length){
       grid.innerHTML = '<div class="empty" style="grid-column:1/-1">' +
-        '<strong>'+(state.myOffers.length ? "Nada encontrado com esses filtros" : "Nenhuma oferta criada ainda")+'</strong>' +
-        (state.myOffers.length ? "Ajuste a busca ou os filtros acima." :
-          "Use o painel acima pra montar sua primeira oferta — copy, criativo e, se quiser, baseada em algo que você minerou no Garimpo.") +
+        '<strong>Nenhuma oferta rodada ainda</strong>' +
+        "Assim que uma oferta tiver data de início de campanha no Meta, ela aparece aqui automaticamente." +
       '</div>';
     } else {
-      grid.innerHTML = list.map(myOfferCardHtml).join("");
+      grid.innerHTML = list.map(function(o){ return runningOfferCardHtml(o, !isOfferActiveNow(o)); }).join("");
     }
     if (gridLib) {
       gridLib.innerHTML = libList.length ? libList.map(myOfferCardHtml).join("") :

@@ -1623,8 +1623,17 @@
           <label>Dias até a venda ficar disponível (D+)
             <input type="number" name="releaseDays" min="0" step="1">
           </label>
+          <label>Margem extra de segurança (dias, além do D+)
+            <input type="number" name="reserveBufferDays" min="0" step="1">
+          </label>
+          <label>Gasto diário planejado — USD (todas as ofertas em USD)
+            <input type="number" name="dailySpendUsd" min="0" step="0.5">
+          </label>
+          <label>Gasto diário planejado — EUR (todas as ofertas em EUR)
+            <input type="number" name="dailySpendEur" min="0" step="0.5">
+          </label>
           <div class="actions">
-            <span></span>
+            <span class="hint">o piso de reserva = gasto diário × (D+ dias de liberação + margem extra) — é o mínimo que precisa estar "disponível agora" antes de aumentar orçamento</span>
             <button type="submit" class="btn btn-accent">Salvar configuração</button>
           </div>
         </form>
@@ -1713,6 +1722,9 @@
     jmPriceSimple: 5.99,
     jmBudgetUsaDaily: 5,
     jmBudgetLatamDaily: 5,
+    cxReserveBufferDays: 4,
+    cxDailySpendUsd: 0,
+    cxDailySpendEur: 0,
     goal: 0,
     etsyAdsSpentEur: 0,
     etsyRevenueEur: 0,
@@ -1894,7 +1906,7 @@
   var SETTINGS_FIELDS = { goal:"goal", goalStartDate:"goal_start_date", goalEndDate:"goal_end_date", etsyAdsSpentEur:"etsy_ads_spent_eur", etsyRevenueEur:"etsy_revenue_eur", etsyFeesEur:"etsy_fees_eur", etsyPeriodLabel:"etsy_period_label",
     etsyRevenueLifetimeEur:"etsy_revenue_lifetime_eur", etsyFeesLifetimeEur:"etsy_fees_lifetime_eur", etsyAdsLifetimeEur:"etsy_ads_lifetime_eur",
     jmWeeklyGoal:"jabones_weekly_goal", jmPriceKit:"jabones_price_kit", jmPriceSimple:"jabones_price_simple", jmBudgetUsaDaily:"jabones_budget_usa_daily", jmBudgetLatamDaily:"jabones_budget_latam_daily",
-    cashReleaseDays:"cash_release_days" };
+    cashReleaseDays:"cash_release_days", cxReserveBufferDays:"cx_reserve_buffer_days", cxDailySpendUsd:"cx_daily_spend_usd", cxDailySpendEur:"cx_daily_spend_eur" };
   var GOAL_DEFAULT_START = "2026-11-11";
   var GOAL_DEFAULT_END = "2027-02-11";
 
@@ -1995,6 +2007,9 @@
       state.jmBudgetUsaDaily = Number(sddata.jmBudgetUsaDaily)||5;
       state.jmBudgetLatamDaily = Number(sddata.jmBudgetLatamDaily)||5;
       state.cashReleaseDays = Number(sddata.cashReleaseDays)||14;
+      state.cxReserveBufferDays = Number(sddata.cxReserveBufferDays)||4;
+      state.cxDailySpendUsd = Number(sddata.cxDailySpendUsd)||0;
+      state.cxDailySpendEur = Number(sddata.cxDailySpendEur)||0;
       applyGoalInputsFromState();
       renderGarimpo(); renderOfertas(); populateBasedOnSelect();
       renderCalendario(); renderCadastros(); renderPainel(); renderJabonesMeta(); renderCaixa();
@@ -2060,6 +2075,9 @@
           state.jmBudgetUsaDaily = Number(sdata.jmBudgetUsaDaily)||5;
           state.jmBudgetLatamDaily = Number(sdata.jmBudgetLatamDaily)||5;
           state.cashReleaseDays = Number(sdata.cashReleaseDays)||14;
+          state.cxReserveBufferDays = Number(sdata.cxReserveBufferDays)||4;
+          state.cxDailySpendUsd = Number(sdata.cxDailySpendUsd)||0;
+          state.cxDailySpendEur = Number(sdata.cxDailySpendEur)||0;
           applyGoalInputsFromState();
         }
         renderGarimpo(); renderOfertas(); populateBasedOnSelect();
@@ -4197,11 +4215,15 @@
       if (e.entryType === "gasto") weekAdsSpend += (Number(e.grossAmount) || 0);
       if (e.entryType === "saque") weekSaques += (Number(e.grossAmount) || 0);
     });
+    var dailySpend = currency === "EUR" ? (Number(state.cxDailySpendEur)||0) : (Number(state.cxDailySpendUsd)||0);
+    var reserveDays = (Number(state.cashReleaseDays)||14) + (Number(state.cxReserveBufferDays)||0);
+    var reserveFloor = dailySpend * reserveDays;
     return {
       currency: currency, count: entries.length,
       disponivel: disponivel, bloqueado: bloqueado, prox7: prox7, prox30: prox30,
       weekSalesNet: weekSalesNet, weekAdsSpend: weekAdsSpend, weekSaques: weekSaques,
-      weekResult: weekSalesNet - weekAdsSpend
+      weekResult: weekSalesNet - weekAdsSpend,
+      dailySpend: dailySpend, reserveDays: reserveDays, reserveFloor: reserveFloor
     };
   }
   function cxEntryTypeLabel(type){
@@ -4230,15 +4252,25 @@
     '</div>';
   }
   function cxCurrencyPanelHtml(stats){
+    var hasFloor = stats.dailySpend > 0;
+    var safe = !hasFloor || stats.disponivel >= stats.reserveFloor;
+    var floorColor = safe ? "var(--good)" : "var(--warn)";
     return '<article class="card" style="margin-bottom:12px">' +
       '<div class="jm-mission-head"><strong>'+cxSym(stats.currency)+' '+stats.currency+'</strong>' +
         '<span class="jm-mission-budget">'+stats.count+' lançamento(s)</span></div>' +
       '<section class="stats" style="margin-top:10px">' +
-        '<div class="stat" style="border-top-color:var(--good)"><div class="n">'+cxFmtMoney(stats.currency, stats.disponivel)+'</div><div class="l">Disponível agora pra reinvestir</div></div>' +
+        '<div class="stat" style="border-top-color:'+(hasFloor?floorColor:'var(--good)')+'"><div class="n" style="color:'+(hasFloor?floorColor:'inherit')+'">'+cxFmtMoney(stats.currency, stats.disponivel)+'</div><div class="l">Disponível agora pra reinvestir</div></div>' +
         '<div class="stat"><div class="n">'+cxFmtMoney(stats.currency, stats.bloqueado)+'</div><div class="l">Preso (ainda no prazo D+'+(Number(state.cashReleaseDays)||14)+')</div></div>' +
         '<div class="stat"><div class="n">'+cxFmtMoney(stats.currency, stats.prox7)+'</div><div class="l">Libera nos próximos 7 dias</div></div>' +
         '<div class="stat"><div class="n">'+cxFmtMoney(stats.currency, stats.prox30)+'</div><div class="l">Libera nos próximos 30 dias</div></div>' +
       '</section>' +
+      (hasFloor ?
+        '<div class="hint" style="margin-top:8px; color:'+floorColor+'">' +
+          (safe ? '✅ Acima do piso de reserva — ' : '⚠️ Abaixo do piso de reserva — ') +
+          'piso = '+cxFmtMoney(stats.currency, stats.dailySpend)+'/dia × '+stats.reserveDays+' dias (D+'+(Number(state.cashReleaseDays)||14)+' + '+(Number(state.cxReserveBufferDays)||0)+' de margem) = '+cxFmtMoney(stats.currency, stats.reserveFloor) +
+          (safe ? '. Dá pra considerar aumentar orçamento se a oferta validou.' : '. Não aumente orçamento agora — espere liberar mais caixa.') +
+        '</div>'
+        : '<div class="hint" style="margin-top:8px">configure o "gasto diário planejado" em ⚙️ pra calcular o piso mínimo de reserva antes de escalar</div>') +
       '<div class="jm-mission-nums" style="margin-top:10px">' +
         '<span>Semana atual — faturado: <strong>'+cxFmtMoney(stats.currency, stats.weekSalesNet)+'</strong></span>' +
         '<span>gasto em anúncios: <strong>'+cxFmtMoney(stats.currency, stats.weekAdsSpend)+'</strong></span>' +
@@ -4277,6 +4309,12 @@
 
     var rd = document.querySelector('#cxSettingsFormEl [name=releaseDays]');
     if (rd && document.activeElement !== rd) rd.value = Number(state.cashReleaseDays)||14;
+    var rb = document.querySelector('#cxSettingsFormEl [name=reserveBufferDays]');
+    if (rb && document.activeElement !== rb) rb.value = Number(state.cxReserveBufferDays)||4;
+    var dsU = document.querySelector('#cxSettingsFormEl [name=dailySpendUsd]');
+    if (dsU && document.activeElement !== dsU) dsU.value = Number(state.cxDailySpendUsd)||0;
+    var dsE = document.querySelector('#cxSettingsFormEl [name=dailySpendEur]');
+    if (dsE && document.activeElement !== dsE) dsE.value = Number(state.cxDailySpendEur)||0;
   }
   async function addCashEntry(data){
     data.createdAt = Date.now();
@@ -4375,7 +4413,12 @@
   if (cxSettingsFormElEl) cxSettingsFormElEl.addEventListener("submit", function(e){
     e.preventDefault();
     var fd = new FormData(e.target);
-    saveCashSettings({ cashReleaseDays: Number(fd.get("releaseDays"))||14 });
+    saveCashSettings({
+      cashReleaseDays: Number(fd.get("releaseDays"))||14,
+      cxReserveBufferDays: Number(fd.get("reserveBufferDays"))||0,
+      cxDailySpendUsd: Number(fd.get("dailySpendUsd"))||0,
+      cxDailySpendEur: Number(fd.get("dailySpendEur"))||0
+    });
     if (cxSettingsFormWrapEl) cxSettingsFormWrapEl.classList.add("hidden");
   });
 

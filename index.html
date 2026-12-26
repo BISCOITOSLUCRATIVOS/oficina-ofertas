@@ -389,6 +389,23 @@
   .hero-liquido.neg{color:var(--warn)}
   .hero-liquido:not(.neg){color:var(--good)}
   .hero-result-card{margin-top:4px}
+
+  /* ---------- Resumo do topo (gasto / faturado / lucro líquido) ---------- */
+  .hero-summary{background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:16px; box-shadow:0 1px 2px rgba(0,0,0,.03), 0 8px 24px -12px rgba(0,0,0,.12)}
+  .summary-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:8px}
+  .summary-item{text-align:center; padding:8px 4px; min-width:0}
+  .summary-item .n{font-family:var(--font-mono); font-weight:700; line-height:1.1; font-size:1.3rem; word-break:break-word}
+  .summary-item .l{font-size:.68rem; color:var(--fg-muted); margin-top:4px}
+  .summary-item.profit .n.pos{color:var(--good)}
+  .summary-item.profit .n.neg{color:var(--warn)}
+  @media (max-width:360px){ .summary-item .n{font-size:1.1rem} }
+
+  /* ---------- Dois gráficos lado a lado, mesmo no mobile ---------- */
+  .charts-row-2col{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+  .charts-row-2col .chart-card{padding:10px; min-width:0}
+  .charts-row-2col .chart-card h4{font-size:.76rem; margin-bottom:6px}
+  .chart-wrap.sm{height:140px}
+  @media (max-width:360px){ .chart-wrap.sm{height:120px} }
   .goal-chip-row{display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:10px}
   .goal-chip{display:inline-flex; align-items:center; gap:6px; padding:8px 16px; border-radius:999px; border:1px solid var(--border); background:var(--surface-2); cursor:pointer; font:inherit; font-weight:600; color:inherit; transition:border-color .2s ease, background .2s ease}
   .goal-chip:hover{border-color:var(--accent); background:var(--accent-soft)}
@@ -846,6 +863,28 @@
 <main>
   <!-- ===================== PAINEL ===================== -->
   <section class="view active" id="view-painel">
+    <section class="hero-summary" id="heroSummary"></section>
+
+    <section>
+      <div class="charts-row-2col">
+        <div class="chart-card">
+          <h4>Faturamento × investido × resultado</h4>
+          <div class="chart-wrap sm">
+            <canvas id="chartResult"></canvas>
+            <div class="chart-empty" id="chartResultEmpty" style="display:none">Sem faturamento ou investimento registrado ainda.</div>
+          </div>
+        </div>
+        <div class="chart-card">
+          <h4>Faturamento por canal</h4>
+          <div class="chart-wrap sm">
+            <canvas id="chartChannel"></canvas>
+            <div class="chart-empty" id="chartChannelEmpty" style="display:none">Sem faturamento registrado ainda.</div>
+          </div>
+        </div>
+      </div>
+      <div class="channel-breakdown" id="channelBreakdown" style="margin-top:12px"></div>
+    </section>
+
     <section class="hero">
       <div class="hero-body">
         <h2 class="disp">Rumo à primeira meta</h2>
@@ -878,57 +917,7 @@
       </div>
     </section>
 
-    <section class="hero-result-card">
-      <div class="chart-card">
-        <h4>Faturamento × investido × faturamento real (resultado)</h4>
-        <div class="chart-wrap">
-          <canvas id="chartResult"></canvas>
-          <div class="chart-empty" id="chartResultEmpty" style="display:none">Sem faturamento ou investimento registrado ainda.</div>
-        </div>
-      </div>
-    </section>
-
     <section class="stats" id="statsPainel"></section>
-
-    <section>
-      <div class="charts-row" style="margin-top:4px">
-        <div class="chart-card" style="flex:1 1 260px; max-width:420px">
-          <h4>Faturamento por canal</h4>
-          <div class="chart-wrap">
-            <canvas id="chartChannel"></canvas>
-            <div class="chart-empty" id="chartChannelEmpty" style="display:none">Sem faturamento registrado ainda.</div>
-          </div>
-          <div class="channel-breakdown" id="channelBreakdown"></div>
-        </div>
-      </div>
-    </section>
-
-    <section>
-      <h3 class="section-title">Visão geral</h3>
-      <div class="charts-row">
-        <div class="chart-card">
-          <h4>Ofertas do garimpo por status</h4>
-          <div class="chart-wrap">
-            <canvas id="chartStatus"></canvas>
-            <div class="chart-empty" id="chartStatusEmpty" style="display:none">Registre ofertas no Garimpo pra ver o gráfico aqui.</div>
-          </div>
-        </div>
-        <div class="chart-card">
-          <h4>Budget, investido e faturado por oferta</h4>
-          <div class="chart-wrap">
-            <canvas id="chartBudget"></canvas>
-            <div class="chart-empty" id="chartBudgetEmpty" style="display:none">Lance um budget em "Minhas Ofertas" pra ver o gráfico aqui.</div>
-          </div>
-        </div>
-        <div class="chart-card">
-          <h4>Ofertas por estágio</h4>
-          <div class="chart-wrap">
-            <canvas id="chartStage"></canvas>
-            <div class="chart-empty" id="chartStageEmpty" style="display:none">Nenhuma oferta em Minhas Ofertas ainda.</div>
-          </div>
-        </div>
-      </div>
-    </section>
 
     <section>
       <h3 class="section-title">Ofertas rodando no momento</h3>
@@ -938,24 +927,11 @@
         <button class="btn chip" id="btnOffersPausadas" data-runningfilter="pausadas" type="button">⏸️ Pausadas</button>
       </div>
       <div class="grid" id="attentionGrid" style="margin-top:10px"></div>
-      <div id="metaSemanalSection"></div>
-      <div class="chart-card" style="margin-top:14px">
-        <h4>Gasto × Receita × Resultado por oferta rodando</h4>
-        <div class="chart-wrap">
-          <canvas id="chartRunning"></canvas>
-          <div class="chart-empty" id="chartRunningEmpty" style="display:none">Nenhuma oferta rodando com dados ainda.</div>
-        </div>
-      </div>
     </section>
 
     <section>
-      <h3 class="section-title">Pixel &amp; funil</h3>
-      <div class="section-sub">ofertas com campanha lançada, ranqueadas pelo sinal de validação</div>
-      <div class="rank-list" id="funnelRank" style="margin-top:10px"></div>
-    </section>
-
-    <section>
-      <h3 class="section-title">Próximos no calendário</h3>
+      <h3 class="section-title">📅 Calendário</h3>
+      <div class="section-sub" id="calTodayLabel">hoje</div>
       <div class="cal-list" id="upcomingList" style="margin-top:10px"></div>
     </section>
   </section>
@@ -2955,18 +2931,13 @@
       return;
     }
     chartChannel = new Chart(el.getContext("2d"), {
-      type: "bar",
-      data: { labels: ["Etsy", "Direct Response"], datasets: [{ data: data, backgroundColor: colors, borderRadius: 4, barThickness: 28 }] },
+      type: "doughnut",
+      data: { labels: ["Etsy", "Direct Response"], datasets: [{ data: data, backgroundColor: colors, borderColor: cssVar("--surface"), borderWidth: 2 }] },
       options: {
-        indexAxis: "y",
         responsive: true, maintainAspectRatio: false,
-        scales: {
-          x: { ticks: { color: f.color, font: { family: f.family, size: 10 } }, grid: { color: cssVar("--border") } },
-          y: { ticks: { color: f.color, font: { family: f.family, size: 12 } }, grid: { display: false } }
-        },
         plugins: {
-          legend: { display: false },
-          tooltip: { callbacks: { label: function(ctx){ return fmtEUR(ctx.parsed.x); } } }
+          legend: { position: "bottom", labels: { color: f.color, font: { family: f.family, size: 10 }, boxWidth: 8, padding: 6 } },
+          tooltip: { callbacks: { label: function(ctx){ return ctx.label + ": " + fmtEUR(ctx.parsed); } } }
         }
       }
     });
@@ -3167,11 +3138,18 @@
     }
 
     document.getElementById("statsPainel").innerHTML =
-      '<div class="stat"><div class="n mono">'+fmtEUR(totalRevenue)+'</div><div class="l">faturamento total</div></div>' +
-      '<div class="stat"><div class="n mono">'+fmtEUR(totalSpent)+'</div><div class="l">custos (tráfego + taxas/anúncios Etsy)</div></div>' +
       '<div class="stat"><div class="n mono">'+(roas!=null?roas.toFixed(2)+"x":"—")+'</div><div class="l">ROAS</div></div>' +
       '<div class="stat"><div class="n mono">'+(cpa!=null?fmtEUR(cpa):"—")+'</div><div class="l">CPA</div></div>' +
       '<div class="stat"><div class="n mono">'+(convRate!=null?convRate.toFixed(1)+"%":"—")+'</div><div class="l">taxa de conversão</div></div>';
+    var heroSummaryEl = document.getElementById("heroSummary");
+    if (heroSummaryEl){
+      heroSummaryEl.innerHTML =
+        '<div class="summary-grid">' +
+          '<div class="summary-item spend"><div class="n mono">'+fmtEUR(totalSpent)+'</div><div class="l">gasto total (tráfego + taxas/anúncios)</div></div>' +
+          '<div class="summary-item revenue"><div class="n mono">'+fmtEUR(totalRevenue)+'</div><div class="l">faturado total</div></div>' +
+          '<div class="summary-item profit"><div class="n mono '+(lucro>=0?"pos":"neg")+'">'+fmtEUR(lucro)+'</div><div class="l">lucro líquido</div></div>' +
+        '</div>';
+    }
     renderChartResult(totalRevenue, totalSpent, lucro);
     renderChartChannel(etsyRevenue, drRevenue);
 
@@ -3212,41 +3190,16 @@
       (state.runningFilter === "pausadas"
         ? '<div class="empty" style="grid-column:1/-1">Nenhuma oferta pausada com histórico de anúncio ainda.</div>'
         : '<div class="empty" style="grid-column:1/-1">Nenhuma oferta rodando agora — assim que uma campanha tiver data de início e algum dado de gasto/venda, ela aparece aqui.</div>');
-    renderChartRunning(running);
-    renderMetaSemanal();
-
-    var withCampaign = state.myOffers.filter(function(o){ return !!o.campaignStart; })
-      .sort(function(a,b){
-        var rank = {verde:0, amarelo:1, vermelho:2, azul:3};
-        return rank[offerSignal(a).level] - rank[offerSignal(b).level];
-      });
-    var rankEl = document.getElementById("funnelRank");
-    rankEl.innerHTML = withCampaign.length ? withCampaign.map(function(o){
-      var sig = offerSignal(o);
-      var rates = funnelRates(o);
-      var sales = Number(o.sales)||0;
-      return '<div class="rank-item">' +
-        '<div class="rank-top">' +
-          '<span class="title">'+escapeHtml(o.title||"Sem título")+'</span>' +
-          '<span class="rank-signal '+sig.level+'">'+SEMAFORO_EMOJI[sig.level]+' '+escapeHtml(sig.label)+'</span>' +
-        '</div>' +
-        '<div class="rank-metrics">' +
-          '<span class="rank-label">CTR: <strong class="mono">'+(rates.ctr==null?"—":rates.ctr.toFixed(1)+"%")+'</strong></span>' +
-          '<span class="rank-label">checkouts: <strong class="mono">'+(o.checkoutStarted==null?"—":o.checkoutStarted)+'</strong></span>' +
-          '<span class="rank-label">vendas: <strong class="mono">'+sales+'</strong></span>' +
-        '</div>' +
-      '</div>';
-    }).join("") : '<div class="empty">Nenhuma oferta com campanha lançada ainda — assim que uma for ao ar, ela aparece aqui ranqueada.</div>';
-
+    var calTodayEl = document.getElementById("calTodayLabel");
+    if (calTodayEl) {
+      var hoje = new Date();
+      calTodayEl.textContent = "hoje: " + fmtDateBR(todayStr()) + " · próximas atividades";
+    }
     var upcoming = state.events.filter(function(e){ return e.date >= todayStr(); })
       .sort(function(a,b){ return a.date.localeCompare(b.date); }).slice(0,4);
     var uList = document.getElementById("upcomingList");
     uList.innerHTML = upcoming.length ? upcoming.map(calItemHtml).join("") :
       '<div class="empty">Nada agendado — use a aba Calendário pra marcar seu próximo lançamento.</div>';
-
-    renderChartStatus();
-    renderChartBudget();
-    renderChartStage();
   }
 
   // ===================== LOJA ETSY GLFDIGITAL =====================

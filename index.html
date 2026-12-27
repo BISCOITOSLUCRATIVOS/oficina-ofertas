@@ -320,6 +320,8 @@
   .rank-signal.amarelo{background:var(--warn-soft); color:var(--warn)}
   .rank-signal.vermelho{background:var(--warn-soft); color:var(--warn)}
   .rank-signal.azul{background:var(--info-soft); color:var(--info)}
+  .rank-signal.paused{background:var(--surface-2); color:var(--fg-muted)}
+  button.rank-signal{border:none; cursor:pointer; font-family:inherit}
   .rank-metrics{display:flex; flex-wrap:wrap; gap:14px}
   .rank-label{font-size:.78rem; color:var(--fg-muted)}
   .metrics{display:flex; gap:14px}
@@ -582,6 +584,15 @@
   }
   .chart-card .chart-wrap{ position:relative; height:190px }
   .chart-card .chart-empty{ color:var(--fg-muted); font-size:.8rem; text-align:center; padding:40px 0 }
+  .funnel-wrap{display:flex; flex-direction:column; align-items:center; gap:4px; padding:6px 0}
+  .funnel-stage{width:100%; display:flex; flex-direction:column; align-items:center; cursor:default}
+  .funnel-bar{height:40px; border-radius:6px; display:flex; align-items:center; justify-content:center; gap:10px; color:#fff; font-weight:700; font-size:.82rem; transition:filter .15s, transform .15s; box-shadow:0 1px 0 rgba(0,0,0,.08) inset}
+  .funnel-bar:hover{filter:brightness(1.08); transform:scale(1.01)}
+  .funnel-bar .fb-n{font-family:var(--mono, monospace)}
+  .funnel-bar .fb-pct{opacity:.85; font-weight:600}
+  .funnel-drop{font-size:.68rem; color:var(--warn); margin:1px 0 3px}
+  .funnel-label{font-size:.72rem; color:var(--fg-muted); margin-top:2px; text-align:center}
+  .funnel-empty{color:var(--fg-muted); font-size:.85rem; text-align:center; padding:30px 10px}
 
   /* ---------- Oferta — drawer de detalhes (abas Visão Geral / Produto / ... ) ---------- */
   .drawer-overlay{position:fixed; inset:0; background:rgba(20,16,10,.45); z-index:60; display:none; justify-content:flex-end}
@@ -789,11 +800,11 @@
   <div class="header-top">
     <div class="header-title-block">
       <svg class="df-mark" width="34" height="34" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-        <path d="M12 18 L24 6 L36 18 L24 42 Z" fill="var(--info-soft)" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
-        <path d="M12 18 L36 18 M18 18 L24 6 L30 18 M18 18 L24 42 M30 18 L24 42" stroke="currentColor" stroke-width="1.3" opacity=".55"/>
+        <path d="M24 4 L40 16 L34 42 L14 42 L8 16 Z" fill="var(--info-soft)" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M8 16 L40 16 M24 4 L16 16 L24 42 M24 4 L32 16 L24 42 M14 42 L24 24 L34 42" stroke="currentColor" stroke-width="1.3" opacity=".55"/>
       </svg>
       <div>
-        <div class="eyebrow">Garimpo → Oficina</div>
+        <div class="eyebrow">Soft Favela</div>
         <h1 id="pageTitle">Oficina de Ofertas</h1>
       </div>
     </div>
@@ -930,8 +941,27 @@
     </section>
 
     <section>
-      <h3 class="section-title">📅 Calendário</h3>
+      <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px">
+        <div>
+          <h3 class="section-title">🔻 Funil da oferta</h3>
+          <div class="section-sub">visitas → seções vistas → clique no CTA → clique no checkout, com dados reais do rastreamento instalado no site</div>
+        </div>
+        <select id="funnelOfferSelect" style="max-width:260px"></select>
+      </div>
+      <div id="funnelChart" style="margin-top:12px"></div>
+    </section>
+
+    <section>
+      <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px">
+        <h3 class="section-title">📅 Calendário</h3>
+        <div style="display:flex; gap:6px; align-items:center">
+          <button type="button" class="btn" id="dashCalPrevBtn" style="padding:3px 9px">←</button>
+          <strong class="mono" id="dashCalMonthLabel" style="min-width:110px; text-align:center; font-size:.85rem"></strong>
+          <button type="button" class="btn" id="dashCalNextBtn" style="padding:3px 9px">→</button>
+        </div>
+      </div>
       <div class="section-sub" id="calTodayLabel">hoje</div>
+      <div class="cal-grid-wrap" id="dashCalGridWrap" style="margin-top:8px"></div>
       <div class="cal-list" id="upcomingList" style="margin-top:10px"></div>
     </section>
   </section>
@@ -1874,7 +1904,7 @@
     country:"country", language:"language", coverImageUrl:"cover_image_url", active:"active", stage:"stage",
     salePrice:"sale_price", costAmount:"cost_amount", checkoutFeePct:"checkout_fee_pct",
     positioning:"positioning", promise:"promise", targetAudience:"target_audience", salesMechanism:"sales_mechanism",
-    etsyUrl:"etsy_url", isLibrary:"is_library" };
+    etsyUrl:"etsy_url", isLibrary:"is_library", funnelSlug:"funnel_slug" };
 
   // ---------- Fase 1: tabelas-filha da oferta (Produto, Página de Vendas,
   // Criativos, Campanhas, Histórico) — vivem em tabelas próprias ligadas por
@@ -2683,7 +2713,7 @@
           '<div class="title">'+escapeHtml(o.title||"Sem título")+(isPaused?' <span class="status pausada" style="margin-left:6px">⏸️ Pausada</span>':'')+'</div>' +
           '<div class="running-since">'+(isPaused ? "rodou "+daysLabel : "rodando "+daysLabel)+(o.campaignStart?' · desde '+fmtDateBR(o.campaignStart):'')+'</div>' +
         '</div>' +
-        '<span class="rank-signal '+sig.level+'">'+SEMAFORO_EMOJI[sig.level]+'</span>' +
+        '<button type="button" class="rank-signal '+(o.active===false?"paused":sig.level)+'" data-act="oactivetoggle" data-id="'+o.id+'" title="'+(o.active===false?"Pausada — clique pra reativar":"Ativa — clique pra pausar")+'">'+(o.active===false?"⏸️":SEMAFORO_EMOJI[sig.level])+'</button>' +
       '</div>' +
       '<div class="running-stats">' +
         '<div><div class="n">'+fmtEUR(spent)+'</div><div class="l">'+gastoLabel+'</div></div>' +
@@ -3090,6 +3120,100 @@
     }catch(e){ console.error("renderMetaSemanal failed", e); }
   }
 
+  // ===================== FUNIL DA OFERTA (dados reais do rastreamento) =====================
+  var FUNNEL_STATS_URL = SUPABASE_URL + "/functions/v1/funnel-stats";
+  var FUNNEL_STAGE_DEFS = [
+    { key:"sessions", label:"Visitas no site" },
+    { key:"dentro", label:"Viu a seção da oferta" },
+    { key:"bonos", label:"Viu os bônus" },
+    { key:"precio", label:"Chegou na seção de preço" },
+    { key:"cta", label:"Clicou em algum CTA" },
+    { key:"checkout", label:"Clicou pra finalizar no checkout" }
+  ];
+  var FUNNEL_BAR_COLORS = ["#2E6FF2","#3C7BF0","#4B87EE","#5F93E8","#E0A530","#D9534F"];
+  function funnelEligibleOffers(){
+    return state.myOffers.filter(function(o){
+      if (!o.campaignStart) return false;
+      var sig = offerSignal(o);
+      return sig.label.indexOf("morta") === -1;
+    }).sort(function(a,b){ return new Date(b.campaignStart) - new Date(a.campaignStart); });
+  }
+  function populateFunnelOfferSelect(){
+    var sel = document.getElementById("funnelOfferSelect");
+    if (!sel) return;
+    var list = funnelEligibleOffers();
+    var current = sel.value;
+    sel.innerHTML = list.length ? list.map(function(o){
+      return '<option value="'+o.id+'">'+escapeHtml(o.title||"Sem título")+'</option>';
+    }).join("") : '<option value="">nenhuma oferta rodada ainda</option>';
+    var stillThere = list.some(function(o){ return o.id === current; });
+    sel.value = stillThere ? current : (list[0] ? list[0].id : "");
+    loadFunnelStats(sel.value);
+  }
+  var funnelLoadToken = 0;
+  async function loadFunnelStats(offerId){
+    var box = document.getElementById("funnelChart");
+    if (!box) return;
+    var offer = state.myOffers.find(function(o){ return o.id === offerId; });
+    if (!offer){
+      box.innerHTML = '<div class="funnel-empty">Escolha uma oferta pra ver o funil.</div>';
+      return;
+    }
+    if (!offer.funnelSlug){
+      box.innerHTML = '<div class="funnel-empty">Essa oferta ainda não tem o rastreamento de funil instalado no site — só o Jabones Virales tem, por enquanto. Pra outra oferta, é só repetir a instalação do script e preencher o "funnel_slug" dela.</div>';
+      return;
+    }
+    box.innerHTML = '<div class="funnel-empty">carregando…</div>';
+    var myToken = ++funnelLoadToken;
+    try{
+      var resp = await fetch(FUNNEL_STATS_URL + "?offer_slug=" + encodeURIComponent(offer.funnelSlug));
+      var data = await resp.json();
+      if (myToken !== funnelLoadToken) return; // resposta de uma seleção antiga, ignora
+      renderFunnelChart(box, data);
+    }catch(e){
+      console.error("loadFunnelStats failed", e);
+      if (myToken === funnelLoadToken) box.innerHTML = '<div class="funnel-empty">Não consegui carregar o funil agora. Tenta de novo em instantes.</div>';
+    }
+  }
+  function renderFunnelChart(box, data){
+    var stages = data && data.stages;
+    if (!stages || !stages.sessions){
+      box.innerHTML = '<div class="funnel-empty">Ainda sem visitas registradas no rastreamento dessa oferta — assim que o site começar a receber tráfego, o funil aparece aqui sozinho.</div>';
+      return;
+    }
+    var total = stages.sessions;
+    var html = '<div class="funnel-wrap">';
+    var prevVal = null;
+    FUNNEL_STAGE_DEFS.forEach(function(def, i){
+      var val = stages[def.key] || 0;
+      var pctTotal = total>0 ? (val/total*100) : 0;
+      var widthPct = Math.max(14, pctTotal); // nunca fica fino demais a ponto de sumir
+      if (i>0 && prevVal!=null){
+        var drop = prevVal>0 ? (100 - (val/prevVal*100)) : 0;
+        if (prevVal>0) html += '<div class="funnel-drop">↓ '+drop.toFixed(0)+'% saiu aqui</div>';
+      }
+      html += '<div class="funnel-stage">' +
+        '<div class="funnel-bar" style="width:'+widthPct.toFixed(1)+'%; background:'+FUNNEL_BAR_COLORS[i]+'" title="'+escapeHtml(def.label)+': '+val+' ('+pctTotal.toFixed(1)+'% do total)">' +
+          '<span class="fb-n">'+val+'</span><span class="fb-pct">'+pctTotal.toFixed(0)+'%</span>' +
+        '</div>' +
+        '<div class="funnel-label">'+escapeHtml(def.label)+'</div>' +
+      '</div>';
+      prevVal = val;
+    });
+    var byOffer = data.by_checkout_offer || {};
+    var offerKeys = Object.keys(byOffer);
+    if (offerKeys.length){
+      html += '<div class="funnel-label" style="margin-top:8px">Cliques no checkout por produto: ' +
+        offerKeys.map(function(k){ return escapeHtml(k)+' ('+byOffer[k]+')'; }).join(" · ") + '</div>';
+    }
+    html += '</div>';
+    box.innerHTML = html;
+  }
+  var funnelOfferSelectEl = document.getElementById("funnelOfferSelect");
+  if (funnelOfferSelectEl) funnelOfferSelectEl.addEventListener("change", function(e){
+    loadFunnelStats(e.target.value);
+  });
+
   function renderPainel(){
     // Direct Response (Hotmart): valores vêm direto das ofertas (revenue = líquido já recebido).
     var drRevenue = state.myOffers.reduce(function(s,o){ return s + (o.niche!==ETSY_NICHE ? (Number(o.revenue)||0) : 0); }, 0);
@@ -3171,7 +3295,8 @@
     document.getElementById("statsPainel").innerHTML =
       '<div class="stat"><div class="n mono">'+(roas!=null?roas.toFixed(2)+"x":"—")+'</div><div class="l">ROAS</div></div>' +
       '<div class="stat"><div class="n mono">'+(cpa!=null?fmtEUR(cpa):"—")+'</div><div class="l">CPA</div></div>' +
-      '<div class="stat"><div class="n mono">'+(convRate!=null?convRate.toFixed(1)+"%":"—")+'</div><div class="l">taxa de conversão</div></div>';
+      '<div class="stat"><div class="n mono">'+(convRate!=null?convRate.toFixed(1)+"%":"—")+'</div><div class="l">taxa de conversão</div></div>' +
+      '<div class="stat"><div class="n mono" style="color:'+(lucro>=0?'var(--good)':'var(--warn)')+'">'+fmtEUR(lucro)+'</div><div class="l">lucro real (faturamento − custo de tráfego)</div></div>';
     var heroSummaryEl = document.getElementById("heroSummary");
     if (heroSummaryEl){
       heroSummaryEl.innerHTML =
@@ -3231,6 +3356,8 @@
     var uList = document.getElementById("upcomingList");
     uList.innerHTML = upcoming.length ? upcoming.map(calItemHtml).join("") :
       '<div class="empty">Nada agendado — use a aba Calendário pra marcar seu próximo lançamento.</div>';
+    if (typeof renderCalendario === "function") renderCalendario();
+    if (typeof populateFunnelOfferSelect === "function") populateFunnelOfferSelect();
   }
 
   // ===================== LOJA ETSY GLFDIGITAL =====================
@@ -3704,6 +3831,12 @@
     var el = document.getElementById("calList");
     el.innerHTML = list.length ? list.map(calItemHtml).join("") :
       '<div class="empty">Nada marcado em '+MONTH_NAMES[calCursor.m]+'. Use o painel acima pra adicionar, ou navegue pra outro mês.</div>';
+    // Mini-calendário do Dashboard — mesmo state.events, mesmo calCursor, sempre
+    // em sincronia com a aba Calendário (é a mesma função de render pra ambos).
+    var dLabel = document.getElementById("dashCalMonthLabel");
+    if (dLabel) dLabel.textContent = MONTH_NAMES[calCursor.m].slice(0,3) + "/" + calCursor.y;
+    var dGrid = document.getElementById("dashCalGridWrap");
+    if (dGrid) dGrid.innerHTML = buildCalendarGrid();
   }
   document.getElementById("calPrevBtn").addEventListener("click", function(){
     calCursor.m--; if (calCursor.m<0){ calCursor.m=11; calCursor.y--; } renderCalendario();
@@ -3713,6 +3846,29 @@
   });
   document.getElementById("calTodayBtn").addEventListener("click", function(){
     var d = new Date(); calCursor.y = d.getFullYear(); calCursor.m = d.getMonth(); renderCalendario();
+  });
+  var dashCalPrevBtnEl = document.getElementById("dashCalPrevBtn");
+  if (dashCalPrevBtnEl) dashCalPrevBtnEl.addEventListener("click", function(){
+    calCursor.m--; if (calCursor.m<0){ calCursor.m=11; calCursor.y--; } renderCalendario();
+  });
+  var dashCalNextBtnEl = document.getElementById("dashCalNextBtn");
+  if (dashCalNextBtnEl) dashCalNextBtnEl.addEventListener("click", function(){
+    calCursor.m++; if (calCursor.m>11){ calCursor.m=0; calCursor.y++; } renderCalendario();
+  });
+  var dashCalGridWrapEl = document.getElementById("dashCalGridWrap");
+  if (dashCalGridWrapEl) dashCalGridWrapEl.addEventListener("click", function(e){
+    var cell = e.target.closest(".cal-cell[data-date]");
+    if (!cell) return;
+    var ds = cell.dataset.date;
+    switchView("calendario");
+    var evts = state.events.filter(function(x){ return x.date === ds; });
+    if (!evts.length){
+      var panel = document.getElementById("addPanelEvent");
+      panel.open = true;
+      var dateInput = document.querySelector('#addFormEvent input[name=date]');
+      if (dateInput) dateInput.value = ds;
+      panel.scrollIntoView({behavior:"smooth", block:"start"});
+    }
   });
   document.getElementById("addFormEvent").addEventListener("submit", function(e){
     e.preventDefault();

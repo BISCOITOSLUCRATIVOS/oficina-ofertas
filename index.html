@@ -874,28 +874,6 @@
 <main>
   <!-- ===================== PAINEL ===================== -->
   <section class="view active" id="view-painel">
-    <section class="hero-summary" id="heroSummary"></section>
-
-    <section>
-      <div class="charts-row-2col">
-        <div class="chart-card">
-          <h4>Faturamento × investido × resultado</h4>
-          <div class="chart-wrap sm">
-            <canvas id="chartResult"></canvas>
-            <div class="chart-empty" id="chartResultEmpty" style="display:none">Sem faturamento ou investimento registrado ainda.</div>
-          </div>
-        </div>
-        <div class="chart-card">
-          <h4>Faturamento por canal</h4>
-          <div class="chart-wrap sm">
-            <canvas id="chartChannel"></canvas>
-            <div class="chart-empty" id="chartChannelEmpty" style="display:none">Sem faturamento registrado ainda.</div>
-          </div>
-        </div>
-      </div>
-      <div class="channel-breakdown" id="channelBreakdown" style="margin-top:12px"></div>
-    </section>
-
     <section class="hero">
       <div class="hero-body">
         <h2 class="disp">Rumo à primeira meta</h2>
@@ -926,6 +904,28 @@
           <button class="btn btn-accent" id="goalSaveBtn" style="align-self:flex-end">Salvar meta</button>
         </div>
       </div>
+    </section>
+
+    <section class="hero-summary" id="heroSummary"></section>
+
+    <section>
+      <div class="charts-row-2col">
+        <div class="chart-card">
+          <h4>Faturamento × investido × resultado</h4>
+          <div class="chart-wrap sm">
+            <canvas id="chartResult"></canvas>
+            <div class="chart-empty" id="chartResultEmpty" style="display:none">Sem faturamento ou investimento registrado ainda.</div>
+          </div>
+        </div>
+        <div class="chart-card">
+          <h4>Faturamento por canal</h4>
+          <div class="chart-wrap sm">
+            <canvas id="chartChannel"></canvas>
+            <div class="chart-empty" id="chartChannelEmpty" style="display:none">Sem faturamento registrado ainda.</div>
+          </div>
+        </div>
+      </div>
+      <div class="channel-breakdown" id="channelBreakdown" style="margin-top:12px"></div>
     </section>
 
     <section class="stats" id="statsPainel"></section>

@@ -3241,17 +3241,17 @@
     var cpa = totalSales > 0 ? (totalSpent / totalSales) : null;
     var convRate = totalClicks > 0 ? (totalSales / totalClicks * 100) : null;
     var goal = state.goal || 0;
-    var pct = goal>0 ? Math.min(100, (totalRevenue/goal*100)) : 0;
+    var pct = goal>0 ? Math.max(0, Math.min(100, (lucro/goal*100))) : 0;
     var barFill = document.getElementById("goalBarHoriz");
     if (barFill) barFill.style.width = pct.toFixed(1) + "%";
     var pctEl = document.getElementById("goalPct"); if (pctEl) pctEl.textContent = Math.round(pct) + "%";
     var sub = document.getElementById("goalSub");
     if (sub) sub.textContent = goal>0 ?
-      (fmtEUR(totalRevenue) + " faturados de " + fmtEUR(goal) + " de meta") :
-      "defina sua meta e acompanhe o faturamento das ofertas";
+      (fmtEUR(lucro) + " de lucro real de " + fmtEUR(goal) + " de meta") :
+      "defina sua meta e acompanhe o lucro real das ofertas";
     var liquidoEl = document.getElementById("goalLiquido");
     if (liquidoEl) {
-      liquidoEl.textContent = "Faturamento real no momento (faturado − investido): " + fmtEUR(lucro);
+      liquidoEl.textContent = "Lucro real no momento (faturado − investido): " + fmtEUR(lucro);
       liquidoEl.className = "hero-liquido" + (lucro<0 ? " neg" : "");
     }
     var chipValEl = document.getElementById("goalChipValue");
